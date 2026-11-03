@@ -14,6 +14,8 @@
         "Grounding: passages beside the question, 6 passages, 8k context, temperature 0.3 \u2014 zero fabricated citations in testing",
         "serve.py: guide + Bunker Bot + Kiwix on one address for phones, LAN and Tailscale",
         "Answer-quality eval harness (docs/bunker-bot-eval)",
+        "Model recommendations re-measured: gemma4:26b best answers (32 GB+), qwen3-coder:30b best balance on 24 GB, gemma4:12b for 16 GB; thinking off for chat",
+        "Fix: offline mode installs on USB/NAS/ZIP copies (precache failed when home.html was absent)",
         "Fixes: Simple English Wikipedia preset, macOS kiwix-tools instructions, offline cache never stores live AI/Kiwix responses; mac-setup tunes Ollama and installs the embedding model"
       ]
     },

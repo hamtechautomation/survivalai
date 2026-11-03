@@ -205,7 +205,7 @@
       <li><span class="cl-tag tag-improve">Improve</span>Grounding: reference passages sit next to the question with stricter "quote, don't guess" rules, six passages instead of four, an 8k context (the old 4k default silently cut passages off) and a steadier default temperature (0.3). Fabricated citations in testing dropped to zero</li>
       <li><span class="cl-tag tag-new">New</span><code>serve.py</code> — serve the guide, Bunker Bot and Kiwix from one address, so phones and tablets on your network (or over Tailscale) get the AI too</li>
       <li><span class="cl-tag tag-new">New</span>Answer-quality eval (<code>docs/bunker-bot-eval</code>) — scores answers for required facts, unsafe claims and fabricated citations</li>
-      <!-- MODEL-RECOMMENDATION -->
+      <li><span class="cl-tag tag-improve">Improve</span>Model recommendations re-measured: <code>gemma4:26b</code> gave the best answers (needs 32GB+ to stay on the GPU), <code>qwen3-coder:30b</code> is the best balance on 24GB, <code>gemma4:12b</code> for 16GB. Thinking mode is switched off for chat — same answers, 2.5× slower</li>
     </ul>
 
     <div class="cl-group-title">Library &amp; Setup</div>
@@ -213,7 +213,8 @@
       <li><span class="cl-tag tag-fix">Fix</span>Simple English Wikipedia downloads again (Kiwix renamed the file)</li>
       <li><span class="cl-tag tag-fix">Fix</span>macOS kiwix-tools instructions — there is no Homebrew formula; use the official build from download.kiwix.org</li>
       <li><span class="cl-tag tag-improve">Improve</span><code>mac-setup.sh</code> tunes the Ollama service (8k context, flash attention, 8-bit KV cache, keep-alive) and installs the embedding model</li>
-      <li><span class="cl-tag tag-fix">Fix</span>The offline cache never stores live AI or Kiwix responses</li>
+      <li><span class="cl-tag tag-fix">Fix</span><strong>Offline mode works on USB, NAS and ZIP copies again</strong> — the offline cache failed to install whenever one file (the public landing page) was missing, which it always is in a downloaded copy</li>
+      <li><span class="cl-tag tag-fix">Fix</span>The offline cache never stores live AI or Kiwix responses, and Bunker Bot's search index is revalidated so returning visitors get updates</li>
     </ul>
   </div>
 
