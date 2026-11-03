@@ -182,7 +182,7 @@ sh get-knowledge.sh --recheck
 sh get-library.sh core
 
 # or hand-pick several: sh get-library.sh wikimed gutenberg wikibooks</code></pre>
-  <p style="font-size:.85rem;color:var(--text-2)">Every archive lands in <code>./zim/</code>. If <a href="https://kiwix.org" target="_blank" rel="noopener">kiwix-tools</a> is installed (<code>brew install kiwix-tools</code> on macOS, <code>apt install kiwix-tools</code> on Debian/Raspberry Pi), the scripts also build <code>zim/library.xml</code> automatically — a combined catalogue so <code>kiwix-serve --library zim/library.xml</code> serves every downloaded archive from one page with search across all of them, instead of opening each .zim individually in the Kiwix desktop app.</p>
+  <p style="font-size:.85rem;color:var(--text-2)">Every archive lands in <code>./zim/</code>. If <a href="https://kiwix.org" target="_blank" rel="noopener">kiwix-tools</a> is installed (on macOS, the <code>kiwix-tools_macos</code> build from <a href="https://download.kiwix.org/release/kiwix-tools/" target="_blank" rel="noopener">download.kiwix.org</a>; <code>apt install kiwix-tools</code> on Debian/Raspberry Pi), the scripts also build <code>zim/library.xml</code> automatically — a combined catalogue so <code>kiwix-serve --library zim/library.xml</code> serves every downloaded archive from one page with search across all of them, instead of opening each .zim individually in the Kiwix desktop app.</p>
 
   <p style="font-size:.78rem;color:var(--text-3);margin-top:1.5rem">ZIM files and Kiwix are produced by the <a href="https://kiwix.org" target="_blank" rel="noopener">Kiwix</a> non-profit and are free to use and share. Wikipedia content is CC BY-SA; Project Gutenberg texts are public domain. Browse the full catalogue at <a href="https://library.kiwix.org" target="_blank" rel="noopener">library.kiwix.org</a>.</p>
 
@@ -216,7 +216,7 @@ sh get-library.sh core
    the current one). file = the filename pattern to look for. */
 const TIER1=[
  {name:'Medical Wikipedia (WikiMed)',size:'~2 GB',desc:'73,000+ medical & health articles from Wikipedia’s medicine project. The single most valuable offline reference for a survival setting.',url:'https://download.kiwix.org/zim/wikipedia/',file:'wikipedia_en_medicine_maxi_*.zim'},
- {name:'Simple English Wikipedia',size:'~3 GB',desc:'The full encyclopedia written in plain, clear language — most of Wikipedia’s breadth at a fraction of the size. Great first pick.',url:'https://download.kiwix.org/zim/wikipedia/',file:'wikipedia_en_simple_all_maxi_*.zim'},
+ {name:'Simple English Wikipedia',size:'~3 GB',desc:'The full encyclopedia written in plain, clear language — most of Wikipedia’s breadth at a fraction of the size. Great first pick.',url:'https://download.kiwix.org/zim/wikipedia/',file:'wikipedia_en-simple_all_maxi_*.zim'},
  {name:'iFixit Repair Guides',size:'~3 GB',desc:'Step-by-step repair manuals for tools, electronics, appliances and vehicles — keep your gear running.',url:'https://download.kiwix.org/zim/ifixit/',file:'ifixit_en_all_*.zim'},
  {name:'Wikivoyage',size:'~1 GB',desc:'Worldwide travel & regional guide — terrain, climate, getting around, local hazards by region.',url:'https://download.kiwix.org/zim/wikivoyage/',file:'wikivoyage_en_all_maxi_*.zim'},
  {name:'Wikibooks',size:'~6 GB',desc:'Open textbooks and how-to manuals: cookbooks, first aid, crafts, science, languages.',url:'https://download.kiwix.org/zim/wikibooks/',file:'wikibooks_en_all_maxi_*.zim'},

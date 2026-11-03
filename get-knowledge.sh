@@ -41,7 +41,7 @@ preset_info() {
     wikipedia-maxi)    echo "wikipedia|wikipedia_en_all_maxi_*.zim|Wikipedia — full, with images" ;;
     wikipedia-nopic)   echo "wikipedia|wikipedia_en_all_nopic_*.zim|Wikipedia — full, no images" ;;
     wikipedia-mini)    echo "wikipedia|wikipedia_en_all_mini_*.zim|Wikipedia — mini (intros only)" ;;
-    wikipedia-simple)  echo "wikipedia|wikipedia_en_simple_all_maxi_*.zim|Simple English Wikipedia" ;;
+    wikipedia-simple)  echo "wikipedia|wikipedia_en-simple_all_maxi_*.zim|Simple English Wikipedia" ;;
     wikimed)           echo "wikipedia|wikipedia_en_medicine_maxi_*.zim|Medical Wikipedia (WikiMed)" ;;
     gutenberg)         echo "gutenberg|gutenberg_en_all_*.zim|Project Gutenberg — full library" ;;
     wikibooks)         echo "wikibooks|wikibooks_en_all_maxi_*.zim|Wikibooks (open textbooks)" ;;

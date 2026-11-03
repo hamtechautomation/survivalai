@@ -186,12 +186,42 @@
     <p class="section-desc">Version history and update notes for The Last Light Survival Guide. This guide is a living document — content will be expanded and refined as better techniques are identified.</p>
   </div>
 
-  <!-- v1.1 — current -->
-  <div class="cl-section current" id="v1.1">
+  <!-- v1.2 — current -->
+  <div class="cl-section current" id="v1.2">
+    <div class="cl-version">
+      <span class="cl-version-number">v1.2</span>
+      <span class="cl-version-date">November 2026 — Bunker Bot cites the right page</span>
+      <span class="cl-version-badge badge-current">Current</span>
+    </div>
+    <p style="font-size:.85rem;color:var(--text-secondary);margin:.5rem 0 1rem">A measured overhaul of how Bunker Bot finds and quotes the bundled books — every change below was checked against a 15-question safety eval before shipping.</p>
+    <hr class="cl-divider">
+
+    <div class="cl-group-title">Bunker Bot &amp; Retrieval</div>
+    <ul class="cl-list">
+      <li><span class="cl-tag tag-fix">Fix</span><strong>Citations give the real page.</strong> The index used to number passages, not pages, so "p.182" pointed nowhere useful. Pages now match the PDF, and each citation chip opens the book at that page</li>
+      <li><span class="cl-tag tag-new">New</span><strong>Hybrid search</strong> — keyword search plus semantic search (<code>nomic-embed-text</code>), so "make river water safe to drink" finds the purification pages instead of the Bible. Falls back to keywords if the small embedding model isn't installed</li>
+      <li><span class="cl-tag tag-new">New</span><strong>Scanned books are now searchable</strong> — pages with no text layer or broken fonts are OCR'd at index time. Nuclear War Survival Skills went from 2 searchable passages to the whole book; the Ranger Handbook, FEMA wood-gas plans and USDA canning tables are readable too</li>
+      <li><span class="cl-tag tag-improve">Improve</span>Passages overlap and end on sentence boundaries; contents pages full of dot leaders no longer crowd out real answers</li>
+      <li><span class="cl-tag tag-improve">Improve</span>Grounding: reference passages sit next to the question with stricter "quote, don't guess" rules, six passages instead of four, an 8k context (the old 4k default silently cut passages off) and a steadier default temperature (0.3). Fabricated citations in testing dropped to zero</li>
+      <li><span class="cl-tag tag-new">New</span><code>serve.py</code> — serve the guide, Bunker Bot and Kiwix from one address, so phones and tablets on your network (or over Tailscale) get the AI too</li>
+      <li><span class="cl-tag tag-new">New</span>Answer-quality eval (<code>docs/bunker-bot-eval</code>) — scores answers for required facts, unsafe claims and fabricated citations</li>
+      <!-- MODEL-RECOMMENDATION -->
+    </ul>
+
+    <div class="cl-group-title">Library &amp; Setup</div>
+    <ul class="cl-list">
+      <li><span class="cl-tag tag-fix">Fix</span>Simple English Wikipedia downloads again (Kiwix renamed the file)</li>
+      <li><span class="cl-tag tag-fix">Fix</span>macOS kiwix-tools instructions — there is no Homebrew formula; use the official build from download.kiwix.org</li>
+      <li><span class="cl-tag tag-improve">Improve</span><code>mac-setup.sh</code> tunes the Ollama service (8k context, flash attention, 8-bit KV cache, keep-alive) and installs the embedding model</li>
+      <li><span class="cl-tag tag-fix">Fix</span>The offline cache never stores live AI or Kiwix responses</li>
+    </ul>
+  </div>
+
+  <!-- v1.1 -->
+  <div class="cl-section" id="v1.1">
     <div class="cl-version">
       <span class="cl-version-number">v1.1</span>
       <span class="cl-version-date">July 2026 — Post-launch expansion</span>
-      <span class="cl-version-badge badge-current">Current</span>
     </div>
     <p style="font-size:.85rem;color:var(--text-secondary);margin:.5rem 0 1rem">Everything shipped since going live at bunkerbot.co.uk: a cinematic front door, a smarter Bunker Bot, a terminal client, and tools that make your copy verifiable and spreadable.</p>
 
@@ -252,7 +282,6 @@
       <li><span class="cl-tag tag-new">New</span>Bundle King's American Dispensatory (PD herbal) and a compact Gray's Anatomy</li>
       <li><span class="cl-tag tag-new">New</span>Printable section posters — key diagrams sized for A3/tabloid printing</li>
       <li><span class="cl-tag tag-improve">Improve</span>More pre-built map regions and an on-page region search</li>
-      <li><span class="cl-tag tag-improve">Improve</span>Bunker Bot: clickable citation chips that open the cited page in the PDF library</li>
     </ul>
   </div>
 

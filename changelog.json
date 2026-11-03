@@ -1,7 +1,22 @@
 {
-  "version": "1.1.0",
-  "lastUpdated": "2026-07-04",
+  "version": "1.2.0",
+  "lastUpdated": "2026-11-03",
   "sections": [
+    {
+      "version": "1.2.0",
+      "date": "2026-11-03",
+      "title": "Bunker Bot cites the right page",
+      "changes": [
+        "Fix: citations give the real PDF page (the index numbered passages, not pages); citation chips open the book at that page",
+        "Hybrid search: keyword + semantic (nomic-embed-text), with keyword-only fallback",
+        "Scanned books OCR'd at index time \u2014 Nuclear War Survival Skills fully searchable (was 2 passages); Ranger Handbook, FEMA wood gas and canning tables readable",
+        "Overlapping, sentence-aligned passages; contents pages dropped from the index",
+        "Grounding: passages beside the question, 6 passages, 8k context, temperature 0.3 \u2014 zero fabricated citations in testing",
+        "serve.py: guide + Bunker Bot + Kiwix on one address for phones, LAN and Tailscale",
+        "Answer-quality eval harness (docs/bunker-bot-eval)",
+        "Fixes: Simple English Wikipedia preset, macOS kiwix-tools instructions, offline cache never stores live AI/Kiwix responses; mac-setup tunes Ollama and installs the embedding model"
+      ]
+    },
     {
       "version": "1.1.0",
       "date": "2026-07-04",

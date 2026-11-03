@@ -175,7 +175,7 @@
           <strong>Fast path — one command</strong>
           <p>Installs Ollama, detects your Mac's chip and RAM, picks the right model, pulls it, and proves it actually answers a prompt — nothing manual below needed.</p>
           <pre><code>curl -fsSL https://raw.githubusercontent.com/hamtechautomation/survivalai/main/mac-setup.sh | sh -s -- --ai-only</code></pre>
-          <p style="font-size:.78rem;color:var(--text-3)">Hardware limits it picks by: Apple Silicon (M1–M4) 16GB+ → <code>llama3:8b</code>, 8GB+ → <code>phi3:mini</code>, 4GB+ → <code>qwen2.5:0.5b</code>, less → <code>smollm2:135m</code>. Intel Macs: 8GB+ → <code>phi3:mini</code>, 4GB+ → <code>llama3.2:1b</code>, 2GB+ → <code>qwen2.5:0.5b</code>, less → <code>smollm2:135m</code> — even a 2009-era Mac mini gets a working local model. Override with <code>--model NAME</code>. Also sets it up as a login service, so it's running again after a reboot.</p>
+          <p style="font-size:.78rem;color:var(--text-3)">Hardware limits it picks by: Apple Silicon (M1–M4) 32GB+ → <code>gemma4:26b</code>, 24GB → <code>qwen3-coder:30b</code>, 16GB → <code>gemma4:12b</code>, 8GB+ → <code>phi3:mini</code>, 4GB+ → <code>qwen2.5:0.5b</code>, less → <code>smollm2:135m</code>. Intel Macs: 8GB+ → <code>phi3:mini</code>, 4GB+ → <code>llama3.2:1b</code>, 2GB+ → <code>qwen2.5:0.5b</code>, less → <code>smollm2:135m</code> — even a 2009-era Mac mini gets a working local model. Override with <code>--model NAME</code>. Also sets it up as a login service, so it's running again after a reboot.</p>
         </div>
       </div>
       <p style="margin-top:1rem">Or step by step:</p>
@@ -262,20 +262,18 @@
     <h2>2. Pull a Model</h2>
     <p>After Ollama is installed, download a language model. This requires internet and can take several minutes depending on model size and your connection speed.</p>
 
-    <pre><code># Recommended default — good balance of speed and capability
-ollama pull llama3
+    <pre><code># Always: the small embedding model behind Bunker Bot's semantic search (274MB)
+ollama pull nomic-embed-text
 
-# Or a specific size variant:
-ollama pull llama3:8b     # 4.7GB — faster, less capable
-ollama pull llama3:70b    # 40GB — slower, much more capable
-
-# Alternative models:
-ollama pull gemma3        # Google's Gemma 3
-ollama pull phi3          # Microsoft's Phi-3 Mini — excellent for low-RAM systems
-ollama pull mistral       # Mistral 7B — very fast and capable</code></pre>
+# Then ONE chat model sized to your machine (see the table in section 5):
+ollama pull gemma4:12b       # 8GB  — 16GB Macs/PCs; long, thorough answers
+ollama pull qwen3-coder:30b  # 18GB — best balance on a 24GB Mac in our testing
+ollama pull gemma4:26b       # 18GB — best answers in testing; wants 32GB+ RAM
+ollama pull phi3:mini        # 2.3GB — 8GB machines and older hardware</code></pre>
+    <p style="font-size:.85rem;color:var(--text-2)">Picks come from Bunker Bot's answer-quality eval (15 survival questions scored for required facts, unsafe claims and fabricated citations — <code>docs/bunker-bot-eval</code>), run on a 24GB Mac mini in November 2026.</p>
 
     <p>After downloading, test the model:</p>
-    <pre><code>ollama run llama3
+    <pre><code>ollama run gemma4:12b
 # Type: "What are the top 5 priorities in a survival situation?"
 # Type /bye to exit</code></pre>
 
@@ -378,16 +376,22 @@ start "" "C:\Users\%USERNAME%\AppData\Local\Programs\Ollama\ollama.exe" serve</c
           <tr><td>Old/tiny hardware — the floor</td><td>~450MB+</td><td>smollm2:135m</td><td>0.3GB</td><td>Minimal but real; below this, use Bunker Bot's search-only mode (no model, still cites the books)</td></tr>
         </tbody>
         <tbody class="tier-mid">
-          <tr><td>Mid (modern laptop, Apple M1/M2)</td><td>8–16GB</td><td>llama3:8b</td><td>4.7GB</td><td>Very good — default recommendation</td></tr>
-          <tr><td>Mid</td><td>8–16GB</td><td>phi3:medium</td><td>7.9GB</td><td>Excellent for its size</td></tr>
-          <tr><td>Mid</td><td>16GB</td><td>mistral:7b</td><td>4.1GB</td><td>Fast and capable</td></tr>
+          <tr><td>Mid (modern laptop, Apple M1–M4)</td><td>16GB</td><td>gemma4:12b</td><td>8GB</td><td>Very good — 21/23 facts in testing, thorough but slower (~45 s/answer)</td></tr>
+          <tr><td>Mid</td><td>8–16GB</td><td>llama3.1:8b</td><td>4.9GB</td><td>Fast (~18 s) but invented figures in testing ("boil for 6 hours") — check its answers</td></tr>
         </tbody>
         <tbody class="tier-high">
-          <tr><td>High (workstation, gaming PC with GPU)</td><td>24GB+</td><td>llama3:70b</td><td>40GB</td><td>Excellent — near GPT-4 quality</td></tr>
-          <tr><td>High</td><td>32GB+</td><td>mixtral:8x7b</td><td>26GB</td><td>Very capable, mixture of experts</td></tr>
-          <tr><td>High (M2/M3 Ultra Mac)</td><td>64GB+</td><td>llama3:70b (quantized)</td><td>40GB</td><td>Best available offline model</td></tr>
+          <tr><td>High (24GB Mac, 24GB GPU)</td><td>24GB</td><td>qwen3-coder:30b</td><td>18GB</td><td>Best balance on 24GB in testing — 21–23/23 facts, ~17 s/answer (mixture of experts)</td></tr>
+          <tr><td>High</td><td>32GB+</td><td>gemma4:26b</td><td>18GB</td><td>Best answers in testing (23/23). On 24GB it spills onto the CPU (~105 s/answer)</td></tr>
+          <tr><td>High</td><td>32GB+</td><td>qwen3.6:27b</td><td>17GB</td><td>Strong dense model; slow unless it fits entirely in GPU memory</td></tr>
         </tbody>
       </table>
+    </div>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">⚙️</span>
+      <div class="callout-content">
+        <strong>Why a "big enough" Mac can still be slow.</strong> macOS only lets the GPU use about two-thirds of your RAM (~16GB on a 24GB Mac). A model bigger than that runs partly on the CPU — check with <code>ollama ps</code>: anything other than <em>100% GPU</em> will be several times slower. Close memory-hungry apps (browsers, games) before loading an 18GB model. Thinking-capable models (gemma4, qwen3.6, deepseek-r1) also spend 20–30 s reasoning before they answer; Bunker Bot turns that off for chat.
+      </div>
     </div>
 
     <div class="callout callout-amber">

@@ -1,5 +1,5 @@
 /* The Last Light Survival Guide — Service Worker v4 */
-const CACHE = 'last-light-v67';
+const CACHE = 'last-light-v68';
 
 /* Pre-cache: all HTML, CSS, JS, icons, manifest.
    pdf-chunks.json (~30MB) is intentionally excluded from pre-cache to avoid
@@ -104,6 +104,12 @@ self.addEventListener('fetch', event => {
      directly so partial-content responses aren't mangled by cache logic. */
   if (url.pathname.endsWith('.pmtiles')) return;
 
+  /* serve.py proxies Ollama (/api/) and kiwix-serve (/kiwix/) on the same
+     origin — live data that must never be cached (a cached /api/tags would
+     freeze the model list; Kiwix pages would fill the device's quota). */
+  if (url.origin === self.location.origin &&
+      (url.pathname.startsWith('/api/') || url.pathname.startsWith('/kiwix/'))) return;
+
   /* PDF files — not pre-cached, but serve from cache if the user manually saved one offline */
   if (url.pathname.match(/\/pdfs\/.+\.pdf$/)) {
     event.respondWith(cacheFirst(event.request));
@@ -111,7 +117,7 @@ self.addEventListener('fetch', event => {
   }
 
   /* pdf-chunks.json is 5.7MB — network-first, cache on demand only */
-  if (url.pathname.endsWith('pdf-chunks.json')) {
+  if (url.pathname.endsWith('pdf-chunks.json') || url.pathname.includes('/search/pdf-embeddings.')) {
     event.respondWith(networkFirstWithCache(event.request));
     return;
   }
