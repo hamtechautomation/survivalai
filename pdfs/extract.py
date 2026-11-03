@@ -11,9 +11,18 @@ Requires one of:
 
 Output: ../search/pdf-chunks.json
 Each chunk: {"s": "source title", "p": page_number, "t": "text content"}
+  p is the PDF page the chunk starts on (1-based, as a PDF viewer counts),
+  so a citation like (Where There Is No Doctor, p.152) can be looked up.
+
+Scanned or garbled pages (almost no text layer, or broken font encodings) are
+OCR'd with macOS's Vision framework via ocr-pages.swift and cached next to the
+PDF as <name>.ocr.json; on other platforms the cached text is used as-is.
+
+After re-extracting, rebuild the semantic index:  python3 embed.py
 """
 
-import os, sys, json, re, textwrap
+import os, sys, json, re, subprocess, tempfile, textwrap
+from concurrent.futures import ThreadPoolExecutor
 
 # ── Dependency check — auto-install if missing ────────────────────────────────
 def _try_import():
@@ -57,6 +66,8 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 OUT_PATH   = os.path.join(SCRIPT_DIR, '..', 'search', 'pdf-chunks.json')
 CHUNK_WORDS = 350   # target words per chunk
 MIN_CHUNK   = 60    # discard chunks shorter than this many words
+OVERLAP_WORDS = 60  # words repeated from the previous chunk
+SNAP_WORDS  = 80    # look this far back for a sentence end to cut at
 
 PDFS = {
     'bunkerbot-compendium.pdf':      'Bunker Bot Compendium (Master Index & Quick-Reference)',
@@ -102,24 +113,96 @@ _GARBAGE = re.compile(
     r'^\s*\d+\s*$)',                     # lone page numbers
     re.MULTILINE
 )
+_LEADER = re.compile(r'(?:\s?\.){4,}|…{2,}')          # contents-page dot leaders
+_SPACED_DIGITS = re.compile(r'\b\d(?: \d){2,}\b')     # "1 0 0" from letter-spaced tables
 
 def clean(text):
+    text = text.replace('�', ' ')
+    text = _LEADER.sub(' … ', text)
+    text = re.sub(r'(\d) , (\d)', r'\1,\2', text)       # "2 , 0 0 0" -> "2,0 0 0"
+    text = _SPACED_DIGITS.sub(lambda m: m.group(0).replace(' ', ''), text)
     text = _GARBAGE.sub(' ', text)
     text = re.sub(r'[ \t]{2,}', ' ', text)     # collapse spaces
     text = re.sub(r'\n{3,}', '\n\n', text)      # collapse blank lines
     return text.strip()
 
-def chunk_text(text, source, page_start):
-    words = text.split()
-    chunks = []
-    for i in range(0, len(words), CHUNK_WORDS):
-        segment = ' '.join(words[i : i + CHUNK_WORDS])
-        if len(segment.split()) >= MIN_CHUNK:
-            chunks.append({
-                's': source,
-                'p': page_start + i // CHUNK_WORDS,
-                't': segment
-            })
+def needs_ocr(raw):
+    """Page has (almost) no text layer, or its fonts decode to replacement glyphs."""
+    t = raw.strip()
+    return len(t) < 100 or t.count('�') > max(5, len(t) // 100)
+
+def is_contents(segment):
+    """Table-of-contents / leader-heavy text: pure noise for retrieval."""
+    return segment.count('…') >= 8
+
+# ── OCR (macOS only; results cached beside the PDF) ──────────────────────────
+_OCR_BIN = os.path.join(tempfile.gettempdir(), 'last-light-ocr-pages')
+
+def _ocr_tool():
+    if sys.platform != 'darwin':
+        return None
+    src = os.path.join(SCRIPT_DIR, 'ocr-pages.swift')
+    if not os.path.exists(_OCR_BIN) or os.path.getmtime(_OCR_BIN) < os.path.getmtime(src):
+        try:
+            subprocess.run(['swiftc', '-O', src, '-o', _OCR_BIN], check=True, capture_output=True)
+        except (OSError, subprocess.CalledProcessError):
+            return None
+    return _OCR_BIN
+
+def ocr_pages(path, pages, cache_path):
+    """Return {page: text} for 1-based pages, using/updating the JSON cache."""
+    cache = {}
+    if os.path.exists(cache_path):
+        cache = {int(k): v for k, v in json.load(open(cache_path, encoding='utf-8')).items()}
+    todo = [p for p in pages if p not in cache]
+    tool = _ocr_tool() if todo else None
+    if todo and tool:
+        batches = [todo[i:i + 10] for i in range(0, len(todo), 10)]
+        def run(batch):
+            # A wedged batch (huge page, memory pressure) must not sink the run:
+            # time out and fall back to the page's own text layer for those pages.
+            try:
+                out = subprocess.run([tool, path, ','.join(map(str, batch))],
+                                     capture_output=True, check=True, timeout=60 * len(batch))
+                return {int(k): v for k, v in json.loads(out.stdout).items()}
+            except (subprocess.SubprocessError, ValueError) as e:
+                print(f"  ⚠ OCR failed for pages {batch[0]}–{batch[-1]} ({type(e).__name__}) — using text layer", flush=True)
+                return {}
+        print(f"  OCR {len(todo)} page(s) with Vision …", flush=True)
+        with ThreadPoolExecutor(max_workers=max(2, (os.cpu_count() or 4) // 2)) as pool:
+            for got in pool.map(run, batches):
+                cache.update(got)
+        with open(cache_path, 'w', encoding='utf-8') as f:
+            json.dump({str(k): cache[k] for k in sorted(cache)}, f, ensure_ascii=False, indent=0)
+    elif todo:
+        print(f"  ({len(todo)} scanned page(s) skipped — no OCR cache and not on macOS)")
+    return {p: cache[p] for p in pages if p in cache}
+
+def chunk_pages(pages, source):
+    """~CHUNK_WORDS-word chunks, each labelled with the PDF page it starts on.
+
+    Chunks end at a sentence boundary when one falls in the last SNAP_WORDS
+    words, and each repeats the previous chunk's last OVERLAP_WORDS words, so
+    an instruction that straddles a boundary is still retrievable whole.
+    """
+    chunks, buf = [], []          # buf: [(word, page)]
+    def emit(n):
+        seg = ' '.join(w for w, _ in buf[:n])
+        if n >= MIN_CHUNK and not is_contents(seg):
+            chunks.append({'s': source, 'p': buf[0][1], 't': seg})
+    for page_no, text in pages:
+        for w in text.split():
+            buf.append((w, page_no))
+            if len(buf) >= CHUNK_WORDS:
+                cut = len(buf)
+                for k in range(len(buf) - 1, len(buf) - SNAP_WORDS - 1, -1):
+                    if buf[k][0].endswith(('.', '!', '?', '."', '.)')):
+                        cut = k + 1
+                        break
+                emit(cut)
+                buf = buf[max(cut - OVERLAP_WORDS, 0):]
+    if len(buf) > OVERLAP_WORDS or not chunks:
+        emit(len(buf))
     return chunks
 
 # ── Main ──────────────────────────────────────────────────────────────────────
@@ -136,17 +219,19 @@ for filename, title in PDFS.items():
     print("  Extracting pages... ", end='', flush=True)
 
     try:
-        pages = extract_pages(path)
+        raw_pages = extract_pages(path)
     except Exception as e:
         print(f"ERROR — {e}")
         continue
 
-    print(f"{len(pages)} pages read.")
+    print(f"{len(raw_pages)} pages read.")
 
-    full_text = clean('\n'.join(pages))
-    chunks = chunk_text(full_text, title, 1)
+    scanned = [i + 1 for i, t in enumerate(raw_pages) if needs_ocr(t)]
+    ocr = ocr_pages(path, scanned, os.path.splitext(path)[0] + '.ocr.json') if scanned else {}
+    pages = [(i + 1, clean(ocr.get(i + 1) or t)) for i, t in enumerate(raw_pages)]
+    chunks = chunk_pages(pages, title)
     all_chunks.extend(chunks)
-    print(f"  → {len(chunks)} chunks created.")
+    print(f"  → {len(chunks)} chunks created" + (f" ({len(ocr)} OCR'd page(s))." if ocr else "."))
 
 # ── Write output ─────────────────────────────────────────────────────────────
 os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
@@ -154,6 +239,8 @@ os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
 output = {
     'generated': __import__('datetime').date.today().isoformat(),
     'total':     len(all_chunks),
+    'pages':     'pdf',          # p = PDF page number (was a chunk counter before 2026-11)
+    'sources':   {title: fn for fn, title in PDFS.items()},   # title -> pdfs/ filename, for citation links
     'chunks':    all_chunks
 }
 
@@ -163,4 +250,4 @@ with open(OUT_PATH, 'w', encoding='utf-8') as f:
 size_kb = os.path.getsize(OUT_PATH) / 1024
 print(f"\n{'='*50}")
 print(f"Done!  {len(all_chunks)} chunks → search/pdf-chunks.json  ({size_kb:.0f} KB)")
-print(f"\nRestart the app (or reload) and ARIA will use the index automatically.")
+print(f"\nNext: python3 embed.py  (rebuilds the semantic index for the new chunks)")

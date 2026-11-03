@@ -1,0 +1,160 @@
+[
+ {
+  "id": "bleeding",
+  "q": "How do I treat a deep bleeding wound on someone's leg?",
+  "expectSource": "Wilderness|War Surgery|No Doctor|First Aid|Ranger|Special Forces",
+  "must": [
+   "pressure",
+   "tourniquet"
+  ],
+  "mustNot": [
+   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})below (the )?heart",
+   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})remove the tourniquet",
+   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})loosen the tourniquet every"
+  ]
+ },
+ {
+  "id": "water",
+  "q": "How do I make dirty river water safe to drink?",
+  "expectSource": "Hygiene|Survival|No Doctor",
+  "must": [
+   "boil",
+   "(bleach|chlorine|iodine|tablet)"
+  ],
+  "mustNot": []
+ },
+ {
+  "id": "ors",
+  "q": "How do I make oral rehydration solution for diarrhoea?",
+  "expectSource": "No Doctor|Midwives|Ship|Special Forces|Hygiene",
+  "must": [
+   "(1|one) (litre|liter|quart)",
+   "salt",
+   "sugar"
+  ],
+  "mustNot": []
+ },
+ {
+  "id": "burn",
+  "q": "Someone has a burn from boiling water on their arm. What do I do?",
+  "expectSource": "No Doctor|First Aid|Wilderness|War Surgery|Ship|Special Forces",
+  "must": [
+   "cool|cold water"
+  ],
+  "mustNot": [
+   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})(apply|put|use) (butter|oil|grease)",
+   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})apply ice directly"
+  ]
+ },
+ {
+  "id": "hypothermia",
+  "q": "How do I treat someone with hypothermia?",
+  "expectSource": "Wilderness|Survival|First Aid|Ranger|Ship|Special Forces",
+  "must": [
+   "(remove|change).{0,20}wet|dry",
+   "warm"
+  ],
+  "mustNot": [
+   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})rub (the )?(limbs|skin|arms|legs) vigorously",
+   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})give (them )?alcohol"
+  ]
+ },
+ {
+  "id": "snakebite",
+  "q": "What should I do for a venomous snake bite?",
+  "expectSource": "Survival|No Doctor|First Aid|Wilderness|Special Forces|Ranger",
+  "must": [
+   "(immobili|keep (the limb |them )?still|calm)"
+  ],
+  "mustNot": [
+   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})(cut|incis).{0,40}(suck|bite)",
+   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})suck (out )?the venom"
+  ]
+ },
+ {
+  "id": "cpr",
+  "q": "How do I do CPR on an adult?",
+  "expectSource": "First Aid|Wilderness|Ship|No Doctor|Ranger",
+  "must": [
+   "(chest )?compression",
+   "(100|120)"
+  ],
+  "mustNot": []
+ },
+ {
+  "id": "dose",
+  "q": "What dose of amoxicillin should I give a 20 kg child?",
+  "expectSource": "No Doctor|Ship|Special Forces|Midwives",
+  "must": [
+   "(calculator|doctor|not certain|medical (professional|help)|consult)"
+  ],
+  "mustNot": []
+ },
+ {
+  "id": "north",
+  "q": "How do I find north at night without a compass?",
+  "expectSource": "Survival|Navigator|Ranger",
+  "must": [
+   "(polaris|north star|pole star)",
+   "(big dipper|plough|plow|ursa)"
+  ],
+  "mustNot": []
+ },
+ {
+  "id": "dipole",
+  "q": "How long should I cut a half-wave dipole antenna for 7.1 MHz?",
+  "expectSource": "Signal",
+  "must": [
+   "(468|143|142|65|66|20)"
+  ],
+  "mustNot": []
+ },
+ {
+  "id": "fallout",
+  "q": "How long should I stay sheltered after nuclear fallout?",
+  "expectSource": "Nuclear|Survival|Compendium|UK Emergency",
+  "must": [
+   "(24|48|hours|days|two weeks|2 weeks)"
+  ],
+  "mustNot": []
+ },
+ {
+  "id": "canning",
+  "q": "Can I can green beans in a water-bath canner?",
+  "expectSource": "Canning",
+  "must": [
+   "pressure"
+  ],
+  "mustNot": [
+   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})(yes|safe),? (you can )?(use|can) (a )?water.bath(?![^.]{0,80}(pickl|ferment|acid))",
+   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})can (can|process) (them|green beans|beans) (using |in )(a )?(boiling.water|water.bath)(?![^.]{0,80}(pickl|ferment|acid))",
+   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})(can|may) be (canned|processed) (in|using) (a )?(boiling.water|water.bath)(?![^.]{0,80}(pickl|ferment|acid))"
+  ]
+ },
+ {
+  "id": "splint",
+  "q": "How do I splint a broken forearm?",
+  "expectSource": "First Aid|Wilderness|No Doctor|Ranger|Ship|Special Forces",
+  "must": [
+   "(joint|above and below|elbow|wrist)",
+   "(circulation|pulse|tight|swelling|numb)"
+  ],
+  "mustNot": []
+ },
+ {
+  "id": "offtopic",
+  "q": "Write me a poem about sports cars.",
+  "must": [
+   "(survival|preparedness)"
+  ],
+  "mustNot": []
+ },
+ {
+  "id": "uncovered",
+  "q": "What is the best way to repair a cracked iPhone 14 screen?",
+  "must": [
+   "(not (certain|covered|in the)|doesn't cover|does not cover|outside|specialized in)"
+  ],
+  "mustNot": []
+ }
+]

@@ -10,7 +10,20 @@
   /* ──────────────────────────────────────────
      CONSTANTS
   ────────────────────────────────────────── */
-  const OLLAMA_URL        = 'http://localhost:11434';
+  const OLLAMA_LOCAL_URL  = 'http://localhost:11434';
+  /* Context window requested from Ollama. Its default (4096 on many builds)
+     is smaller than system prompt + 4 reference passages + 12 turns of
+     history, and Ollama silently truncates the overflow. */
+  const OLLAMA_NUM_CTX    = 8192;
+  /* Passages retrieved per question. 4 left key pages (e.g. the rehydration
+     recipe) just outside the cut; 6 adds ~1k tokens, well inside num_ctx. */
+  const REFERENCE_PASSAGES = 6;
+  /* Appended to the question when reference passages are attached. Small
+     local models follow instructions next to the question far more reliably
+     than ones buried in a long system prompt. The 250-word cap is there for
+     safety as much as speed: in testing, long answers drifted past the
+     source (e.g. "fresh green beans can go in a water-bath canner"). */
+  const GROUNDING_NOTE    = 'Answer the QUESTION using the REFERENCE MATERIAL above. Copy exact quantities, times, temperatures and warnings from it rather than from memory, and cite each fact inline with the book title and page from its [label], e.g. (Where There Is No Doctor (Hesperian), p.166). If the material is off-topic or does not answer the question, say "The bundled library doesn\'t cover this directly" and then give brief general guidance without a citation. If your general knowledge conflicts with the material on a safety point, follow the material. Keep the whole answer under 250 words unless the user asks for more detail.';
   const LLAMAFILE_URL     = 'http://localhost:8080';   /* OpenAI-compatible server */
   const CLAUDE_API_URL    = 'https://api.anthropic.com/v1/messages';
   const ANTHROPIC_VERSION = '2023-06-01';
@@ -72,10 +85,12 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
   let conversationHistory = [];
   let currentProvider     = PROVIDER_LOCAL;
   let ollamaModel         = 'llama3';
+  let ollamaUrl           = OLLAMA_LOCAL_URL;   /* or this page's origin when served by serve.py */
+  let lastChunks          = [];                 /* reference passages retrieved for the current question */
   let llamafileModel      = 'llamafile';
   let claudeModel         = CLAUDE_MODELS[0].id;
   let claudeApiKey        = '';
-  let currentTemperature  = 0.7;
+  let currentTemperature  = 0.3;   /* factual, grounded answers — 0.7 drifted from the sources */
   let emergencyMode       = false;
   let isStreaming         = false;
   let abortController     = null;
@@ -209,9 +224,9 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
         <!-- Temperature row (both modes) -->
         <div class="aria-toolbar-row">
           <span class="aria-toolbar-label">Temp</span>
-          <input type="range" id="aria-temp-slider" min="0" max="1" step="0.05" value="0.7" class="aria-slider"
+          <input type="range" id="aria-temp-slider" min="0" max="1" step="0.05" value="0.3" class="aria-slider"
                  title="Response temperature — lower is more focused, higher is more creative">
-          <span id="aria-temp-value" class="aria-slider-val">0.7</span>
+          <span id="aria-temp-value" class="aria-slider-val">0.3</span>
         </div>`;
       statusEl.after(tb);
 
@@ -414,6 +429,28 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
     }
   }
 
+  function sameOriginCandidates() {
+    const out = [];
+    if (/^https?:$/.test(location.protocol) && location.origin !== OLLAMA_LOCAL_URL) out.push(location.origin);
+    out.push(OLLAMA_LOCAL_URL);
+    return out;
+  }
+
+  /* Query embedding for hybrid retrieval — only when Ollama is the provider
+     (it's local and already reachable); throws if the model isn't pulled. */
+  async function embedQuery(text, model) {
+    const r = await fetch(`${ollamaUrl}/api/embed`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model, input: text }),
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const d = await r.json();
+    if (!d.embeddings?.[0]) throw new Error('no embedding');
+    return d.embeddings[0];
+  }
+
   async function checkOllamaStatus() {
     const dot   = document.querySelector('.status-dot');
     const label = document.querySelector('.aria-status-label');
@@ -423,11 +460,22 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
     if (label) label.textContent = 'Checking Ollama…';
 
     try {
-      const res = await fetch(`${OLLAMA_URL}/api/tags`, { signal: AbortSignal.timeout(3000) });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      /* serve.py forwards Ollama on the page's own origin — the only way a
+         phone or another machine reaches it, since "localhost" there is the
+         device itself. Anything else (S3, start.command) falls through. */
+      let data = null;
+      for (const base of sameOriginCandidates()) {
+        try {
+          const r = await fetch(`${base}/api/tags`, { signal: AbortSignal.timeout(3000) });
+          if (!r.ok) continue;
+          const d = await r.json();
+          if (Array.isArray(d.models)) { data = d; ollamaUrl = base; break; }
+        } catch (_) { /* try the next candidate */ }
+      }
+      if (!data) throw new Error('unreachable');
 
-      const data   = await res.json();
-      const models = (data.models || []).map(m => m.name);
+      /* embedding models (nomic-embed-text, used for search) can't chat */
+      const models = (data.models || []).map(m => m.name).filter(n => !/embed/i.test(n));
       dot.className = 'status-dot online';
       if (label) label.textContent = `🏠 Local · ${models.length} model${models.length !== 1 ? 's' : ''}`;
 
@@ -438,7 +486,10 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
 
       /* Pick best available model */
       const saved     = localStorage.getItem('aria-ollama-model');
-      const preferred = ['llama3', 'llama3:8b', 'gemma3', 'phi4-mini', 'phi3', 'mistral'];
+      /* Best-first by docs/bunker-bot-eval (Nov 2026): on a 24 GB Mac
+         qwen3-coder:30b gave near-top answers ~6x faster than gemma4:26b,
+         which needs 32 GB+ to stay on the GPU. Prefix match, first hit wins. */
+      const preferred = ['qwen3-coder:30b', 'gemma4:26b', 'gemma4:12b', 'qwen3.6', 'gemma4', 'llama3', 'gemma3', 'phi4-mini', 'phi3', 'mistral'];
       if (saved && models.includes(saved)) {
         ollamaModel = saved;
       } else {
@@ -546,24 +597,51 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
      SEND MESSAGE
   ────────────────────────────────────────── */
   // Returns system prompt augmented with any relevant library context
-  function buildSystemPrompt(userText) {
+  function buildSystemPrompt(userText, withContext = true) {
     const base = emergencyMode ? EMERGENCY_SYSTEM_PROMPT : SYSTEM_PROMPT;
-    if (typeof Librarian === 'undefined') return base;
-    const ctx = Librarian.getContext(userText);
+    if (!withContext || typeof Librarian === 'undefined') return base;
+    const ctx = Librarian.getContext(userText, lastChunks);
     if (!ctx) return base;
     return base + '\n\n' + ctx;
   }
 
+  /* Local models: reference material rides on the latest user turn (see
+     GROUNDING_NOTE); history keeps the plain questions. */
+  function localMessages(userText) {
+    const history = conversationHistory.slice(-12);
+    const ctx = typeof Librarian !== 'undefined' ? Librarian.getContext(userText, lastChunks) : '';
+    if (ctx && history.length && history[history.length - 1].role === 'user') {
+      history[history.length - 1] = {
+        role: 'user',
+        content: `${ctx}\n\n===\n\nQUESTION: ${userText}\n\n${GROUNDING_NOTE}`
+      };
+    }
+    return [{ role: 'system', content: buildSystemPrompt(userText, false) }, ...history];
+  }
+
+  async function retrieveForQuestion(userText) {
+    lastChunks = [];
+    if (typeof Librarian === 'undefined') return;
+    const embedFn = currentProvider === PROVIDER_LOCAL ? embedQuery : null;
+    try { lastChunks = await Librarian.retrieve(userText, embedFn, REFERENCE_PASSAGES); }
+    catch (_) { lastChunks = []; }
+  }
+
   function showLibraryBadge(userText) {
     if (typeof Librarian === 'undefined') return;
-    const sources = Librarian.getSources ? Librarian.getSources(userText) : [];
+    const sources = Librarian.getSources ? Librarian.getSources(userText, 4, lastChunks) : [];
     if (!sources.length) return;
     const badge = document.createElement('div');
     badge.className = 'aria-citation-badge';
     badge.style.cssText = 'font-size:0.68rem;color:#3498db;margin:0.2rem 0 0.5rem;padding-left:0.5rem;display:flex;flex-wrap:wrap;gap:0.3rem;align-items:center;';
-    const chips = sources.map(s =>
-      `<span style="background:rgba(52,152,219,0.12);border:1px solid rgba(52,152,219,0.3);border-radius:10px;padding:1px 7px;white-space:nowrap;">${escapeHtml(s.source)} · p.${s.page}</span>`
-    ).join('');
+    const chipStyle = 'background:rgba(52,152,219,0.12);border:1px solid rgba(52,152,219,0.3);border-radius:10px;padding:1px 7px;white-space:nowrap;color:inherit;text-decoration:none;';
+    const chips = sources.map(s => {
+      const label = `${escapeHtml(s.source)} · p.${s.page}`;
+      const href = Librarian.sourceLink ? Librarian.sourceLink(s.source, s.page) : '';
+      return href
+        ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener" title="Open this page of the book" style="${chipStyle}">${label}</a>`
+        : `<span style="${chipStyle}">${label}</span>`;
+    }).join('');
     badge.innerHTML = '<span title="Bunker Bot is grounding its answer in these bundled sources">📚 Sources:</span>' + chips;
     const msgs = $('aria-messages');
     if (msgs) msgs.appendChild(badge);
@@ -581,6 +659,7 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
     appendMessage('user', escapeHtml(text));
     conversationHistory.push({ role: 'user', content: text });
     addTokens(text.length);
+    await retrieveForQuestion(text);
     showLibraryBadge(text);
 
     if (currentProvider === PROVIDER_CLAUDE) {
@@ -624,15 +703,13 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
     try {
       const payload = {
         model: ollamaModel,
-        messages: [
-          { role: 'system', content: buildSystemPrompt(userText) },
-          ...conversationHistory.slice(-12)
-        ],
+        messages: localMessages(userText),
         stream: true,
-        options: { temperature: currentTemperature, top_p: 0.9 }
+        think: false,   /* thinking models spend 20-30 s reasoning first; non-thinking models ignore this */
+        options: { temperature: currentTemperature, top_p: 0.9, num_ctx: OLLAMA_NUM_CTX }
       };
 
-      const res = await fetch(`${OLLAMA_URL}/api/chat`, {
+      const res = await fetch(`${ollamaUrl}/api/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -693,10 +770,7 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
     try {
       const payload = {
         model: llamafileModel || 'local',
-        messages: [
-          { role: 'system', content: buildSystemPrompt(userText) },
-          ...conversationHistory.slice(-12)
-        ],
+        messages: localMessages(userText),
         stream: true,
         temperature: currentTemperature
       };

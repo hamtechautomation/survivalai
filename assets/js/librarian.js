@@ -87,6 +87,8 @@ const Librarian = (() => {
 
   // ── PDF RAG ───────────────────────────────────────────────
   let pdfChunks  = null;
+  let pdfSources = {};          // source title → PDF filename (citation links)
+  let pdfPageNumbers = false;   // chunk .p is a real PDF page (index built after 2026-11)
   let pdfLoaded  = false;
   let pdfLoading = false;
 
@@ -101,6 +103,8 @@ const Librarian = (() => {
       onProgress?.('Parsing index...');
       const data = await r.json();
       pdfChunks = data.chunks || [];
+      pdfSources = data.sources || {};
+      pdfPageNumbers = data.pages === 'pdf';
       pdfLoaded = pdfChunks.length > 0;
       onProgress?.(pdfLoaded ? `Loaded ${pdfChunks.length} chunks.` : 'Empty index.');
     } catch (e) {
@@ -140,6 +144,10 @@ const Librarian = (() => {
     diarrhea: ['diarrhoea','dehydration','rehydration','dysentery'],
     diarrhoea:['diarrhea','dehydration','rehydration','dysentery'],
     dehydration: ['rehydration','fluids','salts'],
+    rehydration: ['drink','salt','sugar','dehydration'],
+    ors:      ['rehydration','salts','drink','dehydration'],
+    drink:    ['potable','purify','purification'],
+    dirty:    ['contaminated','purify'],
     hypothermia: ['cold','exposure','shivering','warming'],
     frostbite:['freezing','thaw','extremities'],
     heatstroke: ['hyperthermia','cooling','dehydration'],
@@ -283,11 +291,68 @@ const Librarian = (() => {
       .map(s => pdfChunks[s.i]);
   }
 
+  // ── Semantic index (optional — built by pdfs/embed.py) ──
+  // BM25 misses questions worded differently from the books ("make river
+  // water safe to drink" never says "purification"), so when the int8
+  // embedding matrix is present and the caller can embed the query (Ollama),
+  // both rankings are fused with reciprocal-rank fusion. In a 15-question
+  // eval this fixed the retrieval misses and removed fabricated citations.
+  let emb = null, embMeta = null, embTried = false;
+
+  async function loadEmbeddings() {
+    if (embTried) return !!emb;
+    embTried = true;
+    if (!pdfLoaded) return false;
+    try {
+      const inSub = window.location.pathname.match(/\/(sections|pdfs)\//);
+      const base = (inSub ? '../' : '') + 'search/pdf-embeddings';
+      const meta = await (await fetch(base + '.json')).json();
+      const fp = `${pdfChunks.length}:` + pdfChunks.filter((_, i) => i % 1000 === 0).map(c => `${c.s}|${c.p}`).join(',');
+      if (meta.fingerprint !== fp) return false;   // stale: chunks rebuilt since embed.py ran
+      const r = await fetch(base + '.bin');
+      if (!r.ok) return false;
+      const m = new Int8Array(await r.arrayBuffer());
+      if (m.length !== meta.count * meta.dims) return false;
+      emb = m; embMeta = meta;
+    } catch { emb = null; }
+    return !!emb;
+  }
+
+  function vectorSearch(qv, topK) {
+    const d = embMeta.dims, n = embMeta.count;
+    let norm = 0;
+    for (let j = 0; j < d; j++) norm += qv[j] * qv[j];
+    norm = Math.sqrt(norm) || 1;
+    const q = Float32Array.from(qv, x => x / norm);
+    const scores = new Float32Array(n);
+    for (let i = 0, o = 0; i < n; i++, o += d) {
+      let s = 0;
+      for (let j = 0; j < d; j++) s += emb[o + j] * q[j];
+      scores[i] = s;
+    }
+    const idx = Array.from({ length: n }, (_, i) => i);
+    return idx.sort((a, b) => scores[b] - scores[a]).slice(0, topK);
+  }
+
+  // Hybrid retrieval. embedFn(text) → Promise<number[]> (or throws); without
+  // it, or without the index, this is exactly searchChunks().
+  async function retrieve(query, embedFn, topK = 4) {
+    const bm = searchChunks(query, 20);
+    if (!embedFn || !(await loadEmbeddings())) return bm.slice(0, topK);
+    let vec;
+    try { vec = vectorSearch(await embedFn(embMeta.queryPrefix + query, embMeta.model), 20); }
+    catch { return bm.slice(0, topK); }
+    const pos = new Map(pdfChunks.map((c, i) => [c, i]));
+    const rrf = new Map();
+    bm.forEach((c, r) => { const i = pos.get(c); rrf.set(i, (rrf.get(i) || 0) + 1 / (60 + r)); });
+    vec.forEach((i, r) => { rrf.set(i, (rrf.get(i) || 0) + 1 / (60 + r)); });
+    return [...rrf.entries()].sort((a, b) => b[1] - a[1]).slice(0, topK).map(([i]) => pdfChunks[i]);
+  }
+
   // Returns formatted context string for injection into Bunker Bot system prompt
-  function getContext(query) {
+  function getContext(query, chunks = searchChunks(query)) {
     const parts = [];
 
-    const chunks = searchChunks(query);
     if (chunks.length) {
       const block = chunks.map(c => `[${c.s}, p.${c.p}]\n${c.t}`).join('\n---\n');
       parts.push('REFERENCE MATERIAL (from bundled library — use this to support your answer):\n' + block);
@@ -315,16 +380,25 @@ const Librarian = (() => {
   }
 
   // Distinct sources (with page) backing a query — for UI citation chips
-  function getSources(query, topK = 4) {
+  function getSources(query, topK = 4, chunks = searchChunks(query, topK)) {
     const seen = new Set();
     const out = [];
-    for (const c of searchChunks(query, topK)) {
+    for (const c of chunks) {
       const key = c.s + '|' + c.p;
       if (seen.has(key)) continue;
       seen.add(key);
       out.push({ source: c.s, page: c.p });
     }
     return out;
+  }
+
+  // Link for a citation chip: the bundled PDF opened at the cited page.
+  // Older indexes numbered chunks, not pages, so they link to the book only.
+  function sourceLink(source, page) {
+    const file = pdfSources[source];
+    if (!file) return '';
+    const inSub = window.location.pathname.match(/\/(sections|pdfs)\//);
+    return `${inSub ? '../' : ''}pdfs/${encodeURIComponent(file)}${pdfPageNumbers ? '#page=' + page : ''}`;
   }
 
   function isPdfIndexed() { return pdfLoaded && pdfChunks.length > 0; }
@@ -349,7 +423,7 @@ const Librarian = (() => {
     loadEntries, addEntry, updateEntry, removeEntry,
     exportLibrary, importLibrary,
     getNotes, saveNotes,
-    loadPdfChunks, getContext, getSources, isPdfIndexed, getPdfChunkCount,
+    loadPdfChunks, retrieve, getContext, getSources, sourceLink, isPdfIndexed, getPdfChunkCount,
     downloadAll
   };
 })();

@@ -20,7 +20,7 @@ Zero dependencies — Python 3 standard library only. Runs on a Raspberry Pi.
 
 Environment:
     BUNKERBOT_MODEL   override the model name (else first Ollama model)
-    BUNKERBOT_TEMP    sampling temperature (default 0.4)
+    BUNKERBOT_TEMP    sampling temperature (default 0.3)
     ANTHROPIC_API_KEY use Claude
     NO_COLOR          disable colour
 """
@@ -32,7 +32,21 @@ OLLAMA = 'http://localhost:11434'
 LLAMAFILE = 'http://localhost:8080'
 CLAUDE_URL = 'https://api.anthropic.com/v1/messages'
 CLAUDE_MODEL = 'claude-opus-4-8'
-TEMP = float(os.environ.get('BUNKERBOT_TEMP', '0.4'))
+TEMP = float(os.environ.get('BUNKERBOT_TEMP', '0.3'))
+# Same best-first order as bunker-bot.js (docs/bunker-bot-eval); embedding
+# models are never picked for chat.
+PREFERRED = ['qwen3-coder:30b', 'gemma4:26b', 'gemma4:12b', 'qwen3.6', 'gemma4', 'llama3',
+             'gemma3', 'phi4-mini', 'phi3', 'mistral']
+NUM_CTX = 8192   # Ollama's 4096 default silently truncates prompt + passages + history
+# Same note as bunker-bot.js: small local models follow it far better next to
+# the question than inside the system prompt.
+GROUNDING_NOTE = ('Answer the QUESTION using the REFERENCE MATERIAL above. Copy exact quantities, times, '
+                  'temperatures and warnings from it rather than from memory, and cite each fact inline with '
+                  'the book title and page from its [label], e.g. (Where There Is No Doctor (Hesperian), p.166). '
+                  'If the material is off-topic or does not answer the question, say "The bundled library '
+                  'doesn\'t cover this directly" and then give brief general guidance without a citation. If '
+                  'your general knowledge conflicts with the material on a safety point, follow the material. '
+                  'Keep the whole answer under 250 words unless the user asks for more detail.')
 TOPK = 4
 
 # ── colour ────────────────────────────────────────────────────────────────────
@@ -264,8 +278,11 @@ def detect_provider():
         return ('claude', CLAUDE_MODEL)
     tags = _get(f'{OLLAMA}/api/tags')
     if tags and tags.get('models'):
-        model = os.environ.get('BUNKERBOT_MODEL') or tags['models'][0]['name']
-        return ('ollama', model)
+        names = [m['name'] for m in tags['models'] if 'embed' not in m['name']]
+        if names:
+            model = os.environ.get('BUNKERBOT_MODEL') or next(
+                (n for p in PREFERRED for n in names if n.startswith(p)), names[0])
+            return ('ollama', model)
     lf = _get(f'{LLAMAFILE}/v1/models')
     if lf:
         return ('llamafile', os.environ.get('BUNKERBOT_MODEL', 'local'))
@@ -278,8 +295,8 @@ def _post_stream(url, payload, headers):
 
 def stream_ollama(model, messages):
     resp = _post_stream(f'{OLLAMA}/api/chat',
-        {'model': model, 'messages': messages, 'stream': True,
-         'options': {'temperature': TEMP, 'top_p': 0.9}},
+        {'model': model, 'messages': messages, 'stream': True, 'think': False,
+         'options': {'temperature': TEMP, 'top_p': 0.9, 'num_ctx': NUM_CTX}},
         {'Content-Type': 'application/json'})
     for line in resp:
         line = line.strip()
@@ -342,9 +359,14 @@ def load_library():
 def answer(lib, provider, model, history, question, emergency):
     ctx, sources = lib.context(question)
     base = EMERGENCY_PROMPT if emergency else SYSTEM_PROMPT
-    system = base + ('\n\n' + ctx if ctx else '')
+    if provider == 'claude':
+        system = base + ('\n\n' + ctx if ctx else '')
+        user = question
+    else:  # local models: passages ride on the question
+        system = base
+        user = f'{ctx}\n\n===\n\nQUESTION: {question}\n\n{GROUNDING_NOTE}' if ctx else question
     messages = [{'role': 'system', 'content': system}] + history[-12:] + \
-               [{'role': 'user', 'content': question}]
+               [{'role': 'user', 'content': user}]
     if provider is None:
         # search-only fallback: surface the reference material itself
         if not ctx:
