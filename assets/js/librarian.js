@@ -98,7 +98,10 @@ const Librarian = (() => {
     try {
       onProgress?.('Fetching PDF index...');
       const inSub = window.location.pathname.match(/\/(sections|pdfs)\//);
-      const r = await fetch((inSub ? '../' : '') + 'search/pdf-chunks.json');
+      /* no-cache = revalidate (a cheap 304 when unchanged). The site is served
+         with a 1-year max-age, so a plain fetch would keep a stale index —
+         e.g. one with pre-2026-11 fake page numbers — in the HTTP cache forever. */
+      const r = await fetch((inSub ? '../' : '') + 'search/pdf-chunks.json', { cache: 'no-cache' });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       onProgress?.('Parsing index...');
       const data = await r.json();
@@ -306,10 +309,10 @@ const Librarian = (() => {
     try {
       const inSub = window.location.pathname.match(/\/(sections|pdfs)\//);
       const base = (inSub ? '../' : '') + 'search/pdf-embeddings';
-      const meta = await (await fetch(base + '.json')).json();
+      const meta = await (await fetch(base + '.json', { cache: 'no-cache' })).json();
       const fp = `${pdfChunks.length}:` + pdfChunks.filter((_, i) => i % 1000 === 0).map(c => `${c.s}|${c.p}`).join(',');
       if (meta.fingerprint !== fp) return false;   // stale: chunks rebuilt since embed.py ran
-      const r = await fetch(base + '.bin');
+      const r = await fetch(base + '.bin', { cache: 'no-cache' });
       if (!r.ok) return false;
       const m = new Int8Array(await r.arrayBuffer());
       if (m.length !== meta.count * meta.dims) return false;
