@@ -1,5 +1,5 @@
 /* The Last Light Survival Guide — Service Worker v4 */
-const CACHE = 'last-light-v69';
+const CACHE = 'last-light-v70';
 
 /* Pre-cache: all HTML, CSS, JS, icons, manifest.
    pdf-chunks.json (~30MB) is intentionally excluded from pre-cache to avoid
@@ -78,7 +78,10 @@ const PRECACHE = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(PRECACHE.map(u => new Request(u, { cache: 'reload' }))))
+      /* One by one, not addAll: addAll rejects if ANY file is missing, and
+         home.html (the public landing page) isn't in USB/NAS/zip copies — so
+         the worker never installed and those copies had no offline cache. */
+      .then(cache => Promise.allSettled(PRECACHE.map(u => cache.add(new Request(u, { cache: 'reload' })))))
       .then(() => self.skipWaiting())
   );
 });
