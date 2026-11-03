@@ -13,6 +13,17 @@ Results land in `docs/bunker-bot-eval/results/<label>.json` (gitignored) with
 the full answers, retrieved sources and `prompt_eval_count` — if that number
 sits at your context limit, Ollama is truncating.
 
+Options (environment variables): `THINK=true|false` for thinking-capable
+models, `CASES=canning,ors` to run a subset, `GROUNDING='…'` to try a different
+grounding note without editing `bunker-bot.js`. After fixing a check in
+`cases.json`, `node docs/bunker-bot-eval/rescore.mjs --write` re-scores saved
+runs without re-running any model.
+
+Findings that shaped v1.2 (24 GB Mac mini M4 Pro, Nov 2026): the 250-word cap
+in the grounding note made canning answers safe in 3/3 runs (0/3 without it);
+thinking mode cost 2.5x the time for the same score; models over ~16 GB spill
+onto the CPU on a 24 GB Mac (see `ollama ps`).
+
 Run it before and after any change to prompts, retrieval, chunking or the
 model; one good-looking answer proves nothing. Read the failing answers, not
 just the score — the regexes are a tripwire, not a judge.
