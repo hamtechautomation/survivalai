@@ -36,3 +36,6 @@ marketing/
 
 # Test tooling installed by CI / locally
 node_modules/
+
+# Bunker Bot's Logbook kit: its own private repo (hamtechautomation/bunkerbot-logbook)
+BunkerBot_Local_Kit/
