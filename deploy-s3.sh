@@ -44,7 +44,10 @@ EXCLUDES="--exclude .git/* --exclude .claude/* --exclude node_modules/* \
   --exclude .env* --exclude *.sh --exclude *.md --exclude docs/* \
   --exclude infra/* --exclude marketing/* --exclude LICENSE* --exclude pmtiles \
   --exclude .github/* --exclude tests/* --exclude tools/* \
-  --exclude __pycache__/* --exclude */__pycache__/*"
+  --exclude __pycache__/* --exclude */__pycache__/* \
+  --exclude BunkerBot_Local_Kit/* --exclude p/*"
+# BunkerBot_Local_Kit/ is the private book: never upload it. p/* are the book's QR landing pages, uploaded in
+# step 2b from the kit; excluding them here stops --delete from wiping them.
 
 echo "1/3  Syncing site to s3://$BUCKET (1-year cache)…"
 # Long cache on everything — filenames are stable and you update rarely.
@@ -60,6 +63,17 @@ echo "2/3  No-cache for the service worker (the update trigger)…"
 # sw.js must always revalidate — it's how updates reach already-cached visitors.
 aws s3 cp sw.js "s3://$BUCKET/sw.js" \
   --content-type "application/javascript" --cache-control "no-cache" >/dev/null
+
+QR=BunkerBot_Local_Kit/plate/site/p
+if [ -d "$QR" ]; then
+  echo "2b   Book QR pages: $QR -> s3://$BUCKET/p/N (no .html, so bunkerbot.co.uk/p/61 works)…"
+  for f in "$QR"/*.html; do
+    n=$(basename "$f" .html)
+    aws s3 cp "$f" "s3://$BUCKET/p/$n" --content-type "text/html; charset=utf-8" \
+      --cache-control "public,max-age=86400" >/dev/null || exit 1
+  done
+  echo "      uploaded $(ls "$QR"/*.html | wc -l | tr -d ' ') pages"
+fi
 
 echo "3/3  CloudFront invalidation…"
 if [ -n "$CF_DIST" ]; then
