@@ -67,12 +67,14 @@ aws s3 cp sw.js "s3://$BUCKET/sw.js" \
 QR=BunkerBot_Local_Kit/plate/site/p
 if [ -d "$QR" ]; then
   echo "2b   Book QR pages: $QR -> s3://$BUCKET/p/N (no .html, so bunkerbot.co.uk/p/61 works)…"
+  set +f   # globbing back on for this loop only (noglob is set above for $EXCLUDES)
   for f in "$QR"/*.html; do
     n=$(basename "$f" .html)
     aws s3 cp "$f" "s3://$BUCKET/p/$n" --content-type "text/html; charset=utf-8" \
       --cache-control "public,max-age=86400" >/dev/null || exit 1
   done
   echo "      uploaded $(ls "$QR"/*.html | wc -l | tr -d ' ') pages"
+  set -f
 fi
 
 echo "3/3  CloudFront invalidation…"
