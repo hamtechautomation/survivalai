@@ -13,19 +13,63 @@
 (function (global) {
   'use strict';
 
+  // line icons (24-unit grid, drawn in currentColor) so pins, chips and popups share one look with the site
+  var ICON_PATHS = {
+    wildlife: 'M12 21v-7M8.5 10.5 12 14l3.5-3.5M8.5 10.5 6 5M8.5 10.5 4 9M6 5 4.5 3M6 5l2.5-1.5M15.5 10.5 18 5M15.5 10.5 20 9M18 5l1.5-2M18 5l-2.5-1.5',
+    river: 'M3 12c3-4.5 8-5.5 12-1.5 1 1 2 1 3 0l3-2.5v8l-3-2.5c-1-1-2-1-3 0-4 4-9 3-12-1.5zM8 11.2v.1',
+    fishing: 'M14 3v10.5a4 4 0 0 1-8 0V11l-2.5 2.5M14 3l-2 2',
+    station: 'M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0zM12 9v8',
+    forage: 'M5 19C5 10 11 5 19 5c0 8.5-5.5 14-14 14zM5 19l8.5-8.5',
+    water: 'M12 3s6 7 6 11.2a6 6 0 0 1-12 0C6 10 12 3 12 3z',
+    hazard: 'M12 3.5 2.5 20h19L12 3.5zM12 9.5v5M12 17.2v.3',
+    flood: 'M3 9c3-3 6 3 9 0s6 3 9 0M3 14c3-3 6 3 9 0s6 3 9 0M3 19c3-3 6 3 9 0s6 3 9 0',
+    shelter: 'M2.5 12 12 4l9.5 8M5.5 10v10h13V10M10 20v-5h4v5',
+    rescue: 'M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z',
+    summit: 'M3 20 12 4l9 16zM8.5 11l3.5 3 3.5-3',
+    town: 'M4 20V10l5-4 5 4v10M14 20v-7h6v7M3 20h18',
+    zones: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',
+    rain: 'M7 15a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 7.5a3.8 3.8 0 0 1 .5 7.5M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5',
+    snow: 'M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6l2.5-1.5M9.5 19.5 12 18l2.5 1.5',
+    layers: 'M12 3 2.5 8 12 13l9.5-5zM2.5 12.5 12 17.5l9.5-5M2.5 16.5 12 21.5l9.5-5',
+    tools: 'M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zM15.5 8.5l-2 5-5 2 2-5z',
+    sunrise: 'M4 18h16M7.5 14.5a4.5 4.5 0 0 1 9 0M12 4v4M9.5 6.5 12 4l2.5 2.5M4.5 11l1.5 1M19.5 11 18 12',
+    sunset: 'M4 18h16M7.5 14.5a4.5 4.5 0 0 1 9 0M12 4v4M9.5 5.5 12 8l2.5-2.5M4.5 11l1.5 1M19.5 11 18 12',
+    moon: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',
+    calendar: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',
+    radar: 'M12 12 19 5M5 19a10 10 0 0 1 0-14M8.5 15.5a5 5 0 0 1 0-7M12 12.01v.01M19 19a10 10 0 0 0 0-14',
+    pin: 'M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12zM12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+    expand: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+    scales: 'M12 4v16M7 20h10M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z',
+    bird: 'M3 13c3 0 5-1 7-3l4-4c2-2 5-1 6 1l-3 1-2 5c-1 3-4 5-8 5H4M10 18l-1 3M13 17l1 3',
+    nope: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.7 5.7l12.6 12.6',
+    clipboard: 'M8 4h8v3H8zM6 5.5H5v15h14v-15h-1M8.5 12h7M8.5 16h5',
+    hospital: 'M4 21V8h16v13M9 21v-5h6v5M12 10.5v4M10 12.5h4M2.5 21h19',
+    radio: 'M4 9h16v11H4zM7 9l9-5M15.5 14.5a2.5 2.5 0 1 0 0-.01M7 13h4M7 16h4',
+    phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z',
+    wind: 'M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7',
+    printer: 'M7 9V3h10v6M7 17H4v-8h16v8h-3M7 14h10v7H7z',
+    boot: 'M7 3h5v8l7 3a2 2 0 0 1 1.5 2V19H4V3h3zM4 16h16.5M12 7h-2',
+    signal: 'M4 20v-3M9 20v-7M14 20V9M19 20V4',
+    check: 'M4 12.5 9.5 18 20 6',
+    mapkey: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14'
+  };
+  function svgIcon(k) {
+    return '<svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + (ICON_PATHS[k] || '') + '"/></svg>';
+  }
+  // colours from the site's palette (assets/css/style.css): amber, green, blue, red, orange, warm white
   var CAT = {
-    wildlife: { label: 'Deer, game & wildlife', icon: '🦌', color: '#f4a261', on: true },
-    river:    { label: 'Rivers & lakes',   icon: '🐟', color: '#3a86ff', on: true },
-    fishing:  { label: 'Sea fishing marks', icon: '🎣', color: '#2ec4b6', on: false },
-    station:  { label: 'Weather stations', icon: '🌡️', color: '#4cc9f0', on: false },
-    forage:   { label: 'Foraging',         icon: '🌿', color: '#90be6d', on: false },
-    water:    { label: 'Water sources',    icon: '💧', color: '#00b4d8', on: false },
-    hazard:   { label: 'Hazards',          icon: '⚠️', color: '#e63946', on: true },
-    flood:    { label: 'Flood history',    icon: '🌊', color: '#9d4edd', on: false },
-    shelter:  { label: 'Bothies & refuges', icon: '🛖', color: '#c9a66b', on: false },
-    rescue:   { label: 'Rescue & A&E',     icon: '⛑️', color: '#ffffff', on: false },
-    summit:   { label: 'Summits',          icon: '▲',  color: '#ffd166', on: true },
-    town:     { label: 'Towns',            icon: '🏘️', color: '#e9e5d6', on: true }
+    wildlife: { label: 'Deer, game & wildlife', icon: svgIcon('wildlife'), color: '#c87a40', on: true },
+    river:    { label: 'Rivers & lakes',   icon: svgIcon('river'),   color: '#6a9fd0', on: true },
+    fishing:  { label: 'Sea fishing marks', icon: svgIcon('fishing'), color: '#5fb3a8', on: false },
+    station:  { label: 'Weather stations', icon: svgIcon('station'), color: '#9fc3e0', on: false },
+    forage:   { label: 'Foraging',         icon: svgIcon('forage'),  color: '#6cbf86', on: false },
+    water:    { label: 'Water sources',    icon: svgIcon('water'),   color: '#5aa7d6', on: false },
+    hazard:   { label: 'Hazards',          icon: svgIcon('hazard'),  color: '#e05a50', on: true },
+    flood:    { label: 'Flood history',    icon: svgIcon('flood'),   color: '#9a8cc8', on: false },
+    shelter:  { label: 'Bothies & refuges', icon: svgIcon('shelter'), color: '#e8c96e', on: false },
+    rescue:   { label: 'Rescue & A&E',     icon: svgIcon('rescue'),  color: '#eceee0', on: false },
+    summit:   { label: 'Summits',          icon: svgIcon('summit'),  color: '#e8c96e', on: true },
+    town:     { label: 'Towns',            icon: svgIcon('town'),    color: '#eceee0', on: true }
   };
   var ZONE_COLORS = {
     transition: '#56624a', dales: '#8a9a5b', nidderdale: '#7d6b4f', pennines: '#6b5440', nym: '#8b5a83',
@@ -89,7 +133,7 @@
     var ph = Math.acos(Math.sin(sdec) * Math.sin(mdec) + Math.cos(sdec) * Math.cos(mdec) * Math.cos(sra - mra)), inc = Math.atan2(sd * Math.sin(ph), dist - sd * Math.cos(ph)),
       ang = Math.atan2(Math.cos(sdec) * Math.sin(sra - mra), Math.sin(sdec) * Math.cos(mdec) - Math.cos(sdec) * Math.sin(mdec) * Math.cos(sra - mra));
     var frac = (1 + Math.cos(inc)) / 2, phase = 0.5 + 0.5 * inc * (ang < 0 ? -1 : 1) / Math.PI;
-    var names = [['🌑', 'New moon'], ['🌒', 'Waxing crescent'], ['🌓', 'First quarter'], ['🌔', 'Waxing gibbous'], ['🌕', 'Full moon'], ['🌖', 'Waning gibbous'], ['🌗', 'Last quarter'], ['🌘', 'Waning crescent']];
+    var names = [[svgIcon('moon'), 'New moon'], [svgIcon('moon'), 'Waxing crescent'], [svgIcon('moon'), 'First quarter'], [svgIcon('moon'), 'Waxing gibbous'], [svgIcon('moon'), 'Full moon'], [svgIcon('moon'), 'Waning gibbous'], [svgIcon('moon'), 'Last quarter'], [svgIcon('moon'), 'Waning crescent']];
     var idx = Math.round(phase * 8) % 8;
     return { fraction: frac, phase: phase, icon: names[idx][0], name: names[idx][1] };
   }
@@ -97,7 +141,7 @@
   function sunMoonLine(lat, lon) {
     var t = sunTimes(new Date(), lat, lon), m = moonInfo(new Date());
     var dayLen = t.sunrise && t.sunset ? (t.sunset - t.sunrise) / 36e5 : null;
-    return '🌅 ' + hm(t.sunrise) + ' · 🌇 ' + hm(t.sunset) + ' · last light ' + hm(t.dusk) + (dayLen ? ' · ' + Math.floor(dayLen) + 'h ' + Math.round((dayLen % 1) * 60) + 'm daylight' : '') +
+    return svgIcon('sunrise') + ' ' + hm(t.sunrise) + ' · ' + svgIcon('sunset') + ' ' + hm(t.sunset) + ' · last light ' + hm(t.dusk) + (dayLen ? ' · ' + Math.floor(dayLen) + 'h ' + Math.round((dayLen % 1) * 60) + 'm daylight' : '') +
       '<br>' + m.icon + ' ' + m.name + ', ' + Math.round(m.fraction * 100) + '% lit' + (m.fraction > 0.6 ? ': bright night, easier to move, harder to hide' : m.fraction < 0.2 ? ': dark night, carry a head torch' : '');
   }
 
@@ -225,14 +269,14 @@
 
       // ---- basemaps
       var base = {
-        'Terrain': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, subdomains: 'abc',
+        'Terrain': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, subdomains: 'abc', className: 'bb-tiles-night',
           attribution: 'Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | Style © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' }),
-        'Streets': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19,
+        'Streets': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: 'bb-tiles-night',
           attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }),
         'Satellite': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18,
           attribution: 'Imagery © Esri, Maxar, Earthstar Geographics' })
       };
-      var hillshade = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, opacity: 0.35,
+      var hillshade = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, opacity: 0.35, className: 'bb-tiles-shade',
         attribution: 'Hillshade © Esri' });
       var currentBase = base['Terrain'].addTo(map);
       var tileErrors = 0;
@@ -241,7 +285,7 @@
       });
 
       // ---- outline
-      var outline = L.geoJSON(D.outline, { style: { color: '#f5f0e1', weight: 2.5, fill: false, dashArray: '6 4' }, interactive: false }).addTo(map);
+      var outline = L.geoJSON(D.outline, { style: { color: '#e8c96e', weight: 2, fill: false, dashArray: '2 6', lineCap: 'round' }, interactive: false }).addTo(map);
 
       // ---- zones
       function zoneStyle(f) {
@@ -249,8 +293,8 @@
         if (state.mode === 'rain') fill = rainColor(mid(p.rain_mm));
         else if (state.mode === 'snow') fill = snowColor(mid(p.snow_days));
         else fill = (p.color || ZONE_COLORS[p.id]) || '#888';
-        return { color: p.base ? 'transparent' : '#10140f', weight: p.base ? 0 : 1.2, fillColor: fill,
-          fillOpacity: state.mode === 'terrain' ? (p.base ? 0.12 : 0.32) : (p.base ? 0.35 : 0.6) };
+        return { color: p.base ? 'transparent' : fill, weight: p.base ? 0 : 1.4, opacity: 0.85, fillColor: fill,
+          fillOpacity: state.mode === 'terrain' ? (p.base ? 0.06 : 0.2) : (p.base ? 0.3 : 0.55) };
       }
       var zoneLayer = L.geoJSON(D.zones, {
         style: zoneStyle,
@@ -269,13 +313,13 @@
         pointToLayer: function (f, latlng) {
           var p = f.properties, c = CAT[p.cat] || { color: '#fff', icon: '•' }, m;
           if (p.cat === 'town') {
-            m = L.circleMarker(latlng, { radius: 3, color: '#111', weight: 1, fillColor: c.color, fillOpacity: 1 });
+            m = L.circleMarker(latlng, { radius: 3, color: '#070a09', weight: 1.5, fillColor: c.color, fillOpacity: 1 });
             if (m.bindTooltip) m.bindTooltip(esc(p.name), { permanent: true, direction: 'right', className: 'bb-town', offset: [4, 0] });
           } else if (p.cat === 'summit') {
-            m = L.marker(latlng, { icon: L.divIcon({ className: 'bb-summit', html: '▲', iconSize: [14, 14] }), keyboard: true, title: p.name });
+            m = L.marker(latlng, { icon: L.divIcon({ className: 'bb-summit', html: svgIcon('summit'), iconSize: [14, 14] }), keyboard: true, title: p.name });
           } else {
             m = L.marker(latlng, { icon: L.divIcon({ className: 'bb-pin bb-' + p.cat + (p.protected ? ' bb-protected' : ''),
-              html: '<span>' + c.icon + '</span>', iconSize: [22, 22], iconAnchor: [11, 11] }), keyboard: true, title: p.name });
+              html: '<span>' + c.icon + '</span>', iconSize: [24, 24], iconAnchor: [12, 12] }), keyboard: true, title: p.name });
           }
           return m;
         },
@@ -354,12 +398,12 @@
         style: { color: '#4fa3c7', weight: 1.2, dashArray: '4 4', fillColor: '#2b7bb9', fillOpacity: 0.1 },
         onEachFeature: function (f, layer) {
           layer.on('click', function (e) { showSea(f.properties); if (e.originalEvent) L.DomEvent.stopPropagation(e); });
-          if (layer.bindTooltip) layer.bindTooltip('🌊 ' + esc(f.properties.name) + ': tap for sea fish', { sticky: true, className: 'bb-tip' });
+          if (layer.bindTooltip) layer.bindTooltip(svgIcon('flood') + ' ' + esc(f.properties.name) + ': tap for sea fish', { sticky: true, className: 'bb-tip' });
         }
       });
       var seaLabels = L.layerGroup();
       (D.seas || []).forEach(function (s) {
-        var m = L.marker(s.label, { icon: L.divIcon({ className: 'bb-sea-label', html: '<span>🌊 ' + esc(s.name.split(':')[0]) + '</span>', iconSize: null }), keyboard: true, title: s.name });
+        var m = L.marker(s.label, { icon: L.divIcon({ className: 'bb-sea-label', html: '<span>' + svgIcon('flood') + ' ' + esc(s.name.split(':')[0]) + '</span>', iconSize: null }), keyboard: true, title: s.name });
         m.on('click', function () { showSea(s); });
         seaLabels.addLayer(m);
       });
@@ -369,14 +413,14 @@
       // ---- UI: one toolbar, two drop-down menus
       var bar = el('div', 'bb-bar');
       var modeSel = el('div', 'bb-seg', '');
-      [['terrain', '⛰️', 'Zones'], ['rain', '🌧️', 'Rain'], ['snow', '❄️', 'Snow']].forEach(function (m) {
+      [['terrain', svgIcon('zones'), 'Zones'], ['rain', svgIcon('rain'), 'Rain'], ['snow', svgIcon('snow'), 'Snow']].forEach(function (m) {
         var b = el('button', 'bb-btn' + (m[0] === state.mode ? ' on' : ''), m[1] + '<span class="bb-lbl"> ' + m[2] + '</span>'); b.type = 'button';
         b.title = { terrain: 'Landscape zones', rain: 'Average rainfall', snow: 'Days with snow lying' }[m[0]];
         b.addEventListener('click', function () { state.mode = m[0]; modeSel.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); restyleZones(); });
         modeSel.appendChild(b);
       });
       bar.appendChild(modeSel);
-      var lifeBtn = el('button', 'bb-btn bb-life', '🐟<span class="bb-lbl"> Fish &amp; game</span>'); lifeBtn.type = 'button';
+      var lifeBtn = el('button', 'bb-btn bb-life', svgIcon('river') + '<span class="bb-lbl"> Fish &amp; game</span>'); lifeBtn.type = 'button';
       lifeBtn.title = 'What lives here: deer, game, river and sea fish by month';
       lifeBtn.addEventListener('click', function () { closeMenus(); showGuide(); });
       bar.appendChild(lifeBtn);
@@ -392,8 +436,8 @@
       function closeMenus() { menus.forEach(function (m) { m[1].classList.remove('open'); m[0].classList.remove('on'); m[0].setAttribute('aria-expanded', 'false'); }); }
       map.on('click movestart', closeMenus);
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenus(); });
-      var layersBox = menu('☰<span class="bb-lbl"> Layers</span>', 'Choose what to show');
-      var toolsBox = menu('🧭<span class="bb-lbl"> Tools</span>', 'Location, planning and view tools');
+      var layersBox = menu(svgIcon('layers') + '<span class="bb-lbl"> Layers</span>', 'Choose what to show');
+      var toolsBox = menu(svgIcon('tools') + '<span class="bb-lbl"> Tools</span>', 'Location, planning and view tools');
       ui.appendChild(bar);
 
       layersBox.appendChild(el('div', 'bb-menu-h', 'Show on map'));
@@ -409,11 +453,11 @@
         if (!present[k]) return; // only offer layers this region actually has
         chip(k, CAT[k].label, CAT[k].icon, CAT[k].color, state.cats[k], function (on) { if (on) groups[k].addTo(map); else map.removeLayer(groups[k]); });
       });
-      if ((D.seas || []).length) chip('sea', 'Sea areas', '🌊', '#4fa3c7', true, function (on) { [seaLayer, seaLabels].forEach(function (l) { if (on) l.addTo(map); else map.removeLayer(l); }); });
+      if ((D.seas || []).length) chip('sea', 'Sea areas', svgIcon('flood'), '#5aa7d6', true, function (on) { [seaLayer, seaLabels].forEach(function (l) { if (on) l.addTo(map); else map.removeLayer(l); }); });
       layersBox.appendChild(chips);
 
       var season = el('div', 'bb-season');
-      season.innerHTML = '<label>📅 Season: <b class="bb-mon">All year</b></label><input type="range" min="0" max="12" step="1" value="0" aria-label="Filter by month"><small>Greys out what is out of season.</small>';
+      season.innerHTML = '<label>' + svgIcon('calendar') + ' Season: <b class="bb-mon">All year</b></label><input type="range" min="0" max="12" step="1" value="0" aria-label="Filter by month"><small>Greys out what is out of season.</small>';
       var slider = season.querySelector('input'), monLbl = season.querySelector('.bb-mon');
       slider.addEventListener('input', function () { state.month = +slider.value; monLbl.textContent = state.month ? MONTHS[state.month - 1] : 'All year'; applyMonth(); });
       layersBox.appendChild(season);
@@ -423,27 +467,27 @@
       var baseSel = el('select', 'bb-select'); baseSel.setAttribute('aria-label', 'Background map');
       Object.keys(base).forEach(function (k) { var o = el('option', null, k); o.value = k; baseSel.appendChild(o); });
       baseSel.addEventListener('change', function () { map.removeLayer(currentBase); currentBase = base[baseSel.value].addTo(map); if (currentBase.bringToBack) currentBase.bringToBack(); });
-      var hsBtn = el('button', 'bb-btn', '🏔️ Hillshade'); hsBtn.type = 'button';
+      var hsBtn = el('button', 'bb-btn', svgIcon('summit') + ' Hillshade'); hsBtn.type = 'button';
       hsBtn.addEventListener('click', function () { if (map.hasLayer(hillshade)) { map.removeLayer(hillshade); hsBtn.classList.remove('on'); } else { hillshade.addTo(map); hsBtn.classList.add('on'); } });
-      var radarBtn = el('button', 'bb-btn bb-radar', '📡 Live rain radar'); radarBtn.type = 'button'; radarBtn.setAttribute('aria-pressed', 'false');
+      var radarBtn = el('button', 'bb-btn bb-radar', svgIcon('radar') + ' Live rain radar'); radarBtn.type = 'button'; radarBtn.setAttribute('aria-pressed', 'false');
       radarBtn.addEventListener('click', function () { if (state.radarTimer) stopRadar(radarBtn); else startRadar(radarBtn); });
       [baseSel, hsBtn, radarBtn].forEach(function (x) { bgRow.appendChild(x); });
       layersBox.appendChild(bgRow);
 
       var tools = el('div', 'bb-tools');
-      var locBtn = el('button', 'bb-btn', '📍 My location'); locBtn.type = 'button';
+      var locBtn = el('button', 'bb-btn', svgIcon('pin') + ' My location'); locBtn.type = 'button';
       locBtn.addEventListener('click', function () {
         closeMenus();
         if (!navigator.geolocation) return;
         navigator.geolocation.getCurrentPosition(function (pos) { var ll = L.latLng(pos.coords.latitude, pos.coords.longitude); map.setView(ll, 12); showPoint(ll); },
           function () { notice.textContent = 'Location permission denied.'; notice.classList.add('show'); }, { enableHighAccuracy: true, timeout: 10000 });
       });
-      var fsBtn = el('button', 'bb-btn', '⛶ Full screen'); fsBtn.type = 'button';
+      var fsBtn = el('button', 'bb-btn', svgIcon('expand') + ' Full screen'); fsBtn.type = 'button';
       fsBtn.addEventListener('click', function () { closeMenus(); container.classList.toggle('bb-full'); setTimeout(function () { map.invalidateSize(); }, 200); });
       var resetBtn = el('button', 'bb-btn', '⟲ Reset view'); resetBtn.type = 'button';
       resetBtn.addEventListener('click', function () { closeMenus(); if (D.bounds) map.fitBounds(D.bounds, { padding: [8, 8] }); else map.setView(D.center, D.zoom); });
       tools.appendChild(locBtn); tools.appendChild(fsBtn); tools.appendChild(resetBtn);
-      var losBtn = el('button', 'bb-btn', '📡 Line of sight'), rteBtn = el('button', 'bb-btn', '🥾 Route check'), relBtn = el('button', 'bb-btn', '📶 Relay hills');
+      var losBtn = el('button', 'bb-btn', svgIcon('radar') + ' Line of sight'), rteBtn = el('button', 'bb-btn', svgIcon('boot') + ' Route check'), relBtn = el('button', 'bb-btn', svgIcon('signal') + ' Relay hills');
       [losBtn, rteBtn, relBtn].forEach(function (b) { b.type = 'button'; b.addEventListener('click', closeMenus); tools.appendChild(b); });
       toolsBox.appendChild(tools);
 
@@ -461,7 +505,7 @@
         } else {
           h = '<b>Days with snow lying (approx.)</b><div class="bb-ramp" style="background:linear-gradient(90deg,' + SNOW_RAMP.join(',') + ')"></div><div class="bb-ramp-l"><span>&lt;5</span><span>45+</span></div><small>Typical winter; varies hugely year to year.</small>';
         }
-        legend.innerHTML = '<button type="button" class="bb-leg-t" aria-expanded="' + !legend.classList.contains('bb-leg-closed') + '">🗺️ Key</button><div class="bb-leg-b">' + h + '</div>';
+        legend.innerHTML = '<button type="button" class="bb-leg-t" aria-expanded="' + !legend.classList.contains('bb-leg-closed') + '">' + svgIcon('mapkey') + ' Key</button><div class="bb-leg-b">' + h + '</div>';
       }
       renderLegend();
 
@@ -495,17 +539,17 @@
         if (s) s.addEventListener('change', function () { slider.value = s.value; slider.dispatchEvent(new Event('input')); rerender(); });
       }
       function showSea(s) {
-        openPanel('<div class="bb-p-head"><div class="bb-p-sub">Sea area</div><div class="bb-p-zname">🌊 ' + esc(s.name) + '</div>'
+        openPanel('<div class="bb-p-head"><div class="bb-p-sub">Sea area</div><div class="bb-p-zname">' + svgIcon('flood') + ' ' + esc(s.name) + '</div>'
           + '<p class="bb-small">Best months to catch each species from the shore or a small boat. ' + monthPicker() + '</p></div>'
           + '<div class="bb-p-sub">Fish</div>' + spRows(s.fish)
           + (s.shell && s.shell.length ? '<div class="bb-p-sub">Shellfish &amp; seaweed</div>' + spRows(s.shell) : '')
           + (s.note ? '<div class="bb-adv bb-adv-info">' + esc(s.note) + '</div>' : '')
-          + rulesHtml() + '<p><button type="button" class="bb-mini bb-to-guide">🐟 Whole region: deer, game, rivers</button></p>');
+          + rulesHtml() + '<p><button type="button" class="bb-mini bb-to-guide">' + svgIcon('river') + ' Whole region: deer, game, rivers</button></p>');
         bindMonthPicker(function () { showSea(s); });
         panel.querySelector('.bb-to-guide').addEventListener('click', function () { showGuide('rivers'); });
       }
       function rulesHtml() {
-        return D.rules ? '<details class="bb-rules"><summary>⚖️ The rules here</summary><ul>' + D.rules.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></details>' : '';
+        return D.rules ? '<details class="bb-rules"><summary>' + svgIcon('scales') + ' The rules here</summary><ul>' + D.rules.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></details>' : '';
       }
       function rivers() { return D.points.features.filter(function (f) { return f.properties.cat === 'river'; }); }
       function flyTo(name) {
@@ -520,7 +564,7 @@
       var guideTab = 'rivers';
       function showGuide(tab) {
         guideTab = tab || guideTab;
-        var T = [['deer', '🦌 Deer'], ['game', '🐦 Game'], ['rivers', '🐟 Rivers'], ['sea', '🌊 Sea'], ['protected', '🚫 Protected']]
+        var T = [['deer', svgIcon('wildlife') + ' Deer'], ['game', svgIcon('bird') + ' Game'], ['rivers', svgIcon('river') + ' Rivers'], ['sea', svgIcon('flood') + ' Sea'], ['protected', svgIcon('nope') + ' Protected']]
           .filter(function (t) { return t[0] !== 'sea' || (D.seas || []).length; });
         var h = '<div class="bb-p-head"><div class="bb-p-sub">' + esc(D.title || '') + '</div><div class="bb-p-zname">What lives here</div>'
           + '<p class="bb-small">Highlighted months are open seasons or the best time to catch. ' + monthPicker() + '</p></div>'
@@ -532,10 +576,10 @@
           h += spRows(D.game || []) + '<p class="bb-small">Shotgun certificate and the landowner\'s permission. Game birds can\'t be shot on Sundays or Christmas Day in England and Wales.</p>';
         } else if (guideTab === 'rivers') {
           h += rivers().map(function (f) { var p = f.properties;
-            return '<div class="bb-card"><button type="button" class="bb-link" data-fly="' + esc(p.name) + '">📍 ' + esc(p.name) + '</button>' + fishChips(p.fish || []) + (p.note ? '<small>' + esc(p.note) + '</small>' : '') + (p.months ? monthStrip(p.months) : '') + '</div>'; }).join('');
+            return '<div class="bb-card"><button type="button" class="bb-link" data-fly="' + esc(p.name) + '">' + svgIcon('pin') + ' ' + esc(p.name) + '</button>' + fishChips(p.fish || []) + (p.note ? '<small>' + esc(p.note) + '</small>' : '') + (p.months ? monthStrip(p.months) : '') + '</div>'; }).join('');
         } else if (guideTab === 'sea') {
           h += (D.seas || []).map(function (s, i) { var now = inSeason(s.fish.concat(s.shell || []));
-            return '<div class="bb-card"><button type="button" class="bb-link" data-sea="' + i + '">🌊 ' + esc(s.name) + ' →</button><div class="bb-small">In ' + MONTHS[curMonth() - 1] + ':</div>'
+            return '<div class="bb-card"><button type="button" class="bb-link" data-sea="' + i + '">' + svgIcon('flood') + ' ' + esc(s.name) + ' →</button><div class="bb-small">In ' + MONTHS[curMonth() - 1] + ':</div>'
               + (now.length ? fishChips(now.map(function (x) { return x.sp; })) : '<div class="bb-small">Quiet month.</div>') + '</div>'; }).join('')
             + '<p class="bb-small">Tap a sea area for the full month-by-month calendar.</p>';
         } else {
@@ -558,11 +602,11 @@
           .filter(function (r) { return r.d < 20; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 3);
         var sea = nearSea(lat, lon);
         var h = '<div class="bb-p-life"><div class="bb-p-sub">Fish &amp; game near here</div>';
-        rs.forEach(function (r) { h += '<div class="bb-near-r"><button type="button" class="bb-link" data-fly="' + esc(r.f.properties.name) + '">🐟 ' + esc(r.f.properties.name) + '</button> <b>' + r.d.toFixed(1) + ' km ' + compass(r.b) + '</b>' + fishChips(r.f.properties.fish || []) + '</div>'; });
+        rs.forEach(function (r) { h += '<div class="bb-near-r"><button type="button" class="bb-link" data-fly="' + esc(r.f.properties.name) + '">' + svgIcon('river') + ' ' + esc(r.f.properties.name) + '</button> <b>' + r.d.toFixed(1) + ' km ' + compass(r.b) + '</b>' + fishChips(r.f.properties.fish || []) + '</div>'; });
         if (!rs.length) h += '<div class="bb-small">No mapped river or lake within 20 km.</div>';
         if (sea) { var now = inSeason(sea.fish.concat(sea.shell || []));
-          h += '<div class="bb-near-r"><button type="button" class="bb-link" data-sea-id="' + esc(sea.id) + '">🌊 ' + esc(sea.name) + ' →</button><div class="bb-small">In ' + MONTHS[curMonth() - 1] + ':</div>' + fishChips(now.map(function (x) { return x.sp; })) + '</div>'; }
-        if (D.deer && D.deer.length) h += '<div class="bb-near-r">🦌 Deer in the region: ' + D.deer.map(function (d) { return esc(d.sp.replace(' deer', '')); }).join(', ') + '</div>';
+          h += '<div class="bb-near-r"><button type="button" class="bb-link" data-sea-id="' + esc(sea.id) + '">' + svgIcon('flood') + ' ' + esc(sea.name) + ' →</button><div class="bb-small">In ' + MONTHS[curMonth() - 1] + ':</div>' + fishChips(now.map(function (x) { return x.sp; })) + '</div>'; }
+        if (D.deer && D.deer.length) h += '<div class="bb-near-r">' + svgIcon('wildlife') + ' Deer in the region: ' + D.deer.map(function (d) { return esc(d.sp.replace(' deer', '')); }).join(', ') + '</div>';
         return h + '<button type="button" class="bb-mini bb-to-guide">Full guide: seasons and rules</button></div>';
       }
       function bindLife() {
@@ -594,7 +638,7 @@
         return best;
       }
       var EA = 'https://environment.data.gov.uk/flood-monitoring';
-      var SEV = { 1: ['danger', '🔴 Severe flood warning: danger to life'], 2: ['danger', '🟠 Flood warning: act now'], 3: ['warn', '🟡 Flood alert: be prepared'], 4: ['info', 'Warning no longer in force'] };
+      var SEV = { 1: ['danger', '<i class="bb-dot" style="--c:#c84848"></i> Severe flood warning: danger to life'], 2: ['danger', '<i class="bb-dot" style="--c:#c87a40"></i> Flood warning: act now'], 3: ['warn', '<i class="bb-dot" style="--c:#e8c96e"></i> Flood alert: be prepared'], 4: ['info', 'Warning no longer in force'] };
       function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
       function loadFlood(lat, lon, my, out) {
         var FP = {
@@ -635,12 +679,12 @@
             var hi = ss && ss.typicalRangeHigh, lo = ss && ss.typicalRangeLow;
             var name = esc(s0.label || ref) + (s0.riverName ? ' (' + esc(s0.riverName) + ')' : '');
             var dkm = haversine([lat, lon], [s0.lat, s0.long]).toFixed(1);
-            if (!rd || rd.value == null) { rv.innerHTML = '🌊 Gauge: ' + name + ', ' + dkm + ' km. No recent reading.'; return addSrc(); }
+            if (!rd || rd.value == null) { rv.innerHTML = svgIcon('flood') + ' Gauge: ' + name + ', ' + dkm + ' km. No recent reading.'; return addSrc(); }
             var v = +rd.value, state2 = '', cls = 'ok';
             if (hi != null && v > hi) { state2 = 'ABOVE normal range (typical high ' + (+hi).toFixed(2) + ' m)'; cls = 'warn'; }
             else if (lo != null && v < lo) state2 = 'below normal range';
             else if (hi != null) state2 = 'within normal range (typical high ' + (+hi).toFixed(2) + ' m)';
-            rv.innerHTML = '<div class="bb-adv bb-adv-' + cls + '">🌊 <b>' + v.toFixed(2) + ' m</b> at ' + name + ', ' + dkm + ' km ' + compass(bearing([lat, lon], [s0.lat, s0.long])) + '. ' + state2
+            rv.innerHTML = '<div class="bb-adv bb-adv-' + cls + '">' + svgIcon('flood') + ' <b>' + v.toFixed(2) + ' m</b> at ' + name + ', ' + dkm + ' km ' + compass(bearing([lat, lon], [s0.lat, s0.long])) + '. ' + state2
               + ' <small>(' + esc(String(rd.dateTime || '').slice(11, 16)) + ')</small></div>';
             addSrc();
           });
@@ -663,7 +707,7 @@
             else if (sl[i] < sl[i - 1] && sl[i] <= sl[i + 1]) tides.push(['Low', t[i], sl[i]]);
           }
           if (!wv.length && !tides.length) { out.textContent = 'No marine data for this point (too far inland).'; return; }
-          var h = '<div class="bb-wx-row">' + (wv[i0] != null ? '🌊 Waves ' + (+wv[i0]).toFixed(1) + ' m' : '') + (sst[i0] != null ? ' · 🌡️ Sea ' + Math.round(sst[i0]) + ' °C' : '') + '</div>';
+          var h = '<div class="bb-wx-row">' + (wv[i0] != null ? svgIcon('flood') + ' Waves ' + (+wv[i0]).toFixed(1) + ' m' : '') + (sst[i0] != null ? ' · ' + svgIcon('station') + ' Sea ' + Math.round(sst[i0]) + ' °C' : '') + '</div>';
           if (tides.length) h += '<div class="bb-tides">' + tides.map(function (x) { return '<span><b>' + x[0] + '</b> ~' + x[1].slice(11, 16) + (x[1].slice(0, 10) !== t[i0].slice(0, 10) ? ' (tmrw)' : '') + '</span>'; }).join('') + '</div>';
           if (wv[i0] != null && wv[i0] >= 2) h += '<div class="bb-adv bb-adv-warn">Rough sea: keep off piers, breakwaters and wave-cut platforms.</div>';
           h += '<div class="bb-adv bb-adv-info">Tide times are a model estimate (±1 h), <b>not for navigation</b> or crossing tidal causeways. Use Admiralty EasyTide or local tide tables' + (D.tide_note ? ', and ' + esc(D.tide_note) : ', and leave a wide margin on causeways, sandbanks and estuaries') + '.</div>'
@@ -676,7 +720,7 @@
         getJSON(EA + '/id/floods?min-severity=3&county=' + encodeURIComponent(D.ea_counties.join(','))).then(function (j) {
           var items = (j.items || []), n1 = items.filter(function (x) { return x.severityLevel <= 2; }).length, n3 = items.length - n1;
           if (!items.length) return;
-          var b = el('button', 'bb-flood-badge' + (n1 ? ' sev' : ''), '⚠️ ' + (n1 ? n1 + ' flood warning' + (n1 > 1 ? 's' : '') : '') + (n1 && n3 ? ' · ' : '') + (n3 ? n3 + ' flood alert' + (n3 > 1 ? 's' : '') : '') + ' active');
+          var b = el('button', 'bb-flood-badge' + (n1 ? ' sev' : ''), svgIcon('hazard') + ' ' + (n1 ? n1 + ' flood warning' + (n1 > 1 ? 's' : '') : '') + (n1 && n3 ? ' · ' : '') + (n3 ? n3 + ' flood alert' + (n3 > 1 ? 's' : '') : '') + ' active');
           b.type = 'button';
           b.addEventListener('click', function () {
             ++reqId;
@@ -698,11 +742,11 @@
         h += '<div class="bb-p-head"><div class="bb-p-coords">' + lat.toFixed(4) + ', ' + lon.toFixed(4) + (os ? ' · <b>OS ' + os.ref + '</b>' : '') + '</div>';
         h += '<div class="bb-p-elev">Elevation: <b class="bb-elev">…</b></div>'
           + '<div class="bb-p-sun">' + sunMoonLine(lat, lon) + '</div>'
-          + '<div class="bb-p-tools">' + (os ? '<button type="button" class="bb-mini bb-copy">📋 Copy grid ref</button>' : '') + '<button type="button" class="bb-mini bb-print">🖨️ Print card</button></div></div>';
+          + '<div class="bb-p-tools">' + (os ? '<button type="button" class="bb-mini bb-copy">' + svgIcon('clipboard') + ' Copy grid ref</button>' : '') + '<button type="button" class="bb-mini bb-print">' + svgIcon('printer') + ' Print card</button></div></div>';
         if (zf) {
           var p = zf.properties;
           h += '<div class="bb-p-zone" style="--c:' + ((p.color || ZONE_COLORS[p.id]) || '#888') + '"><div class="bb-p-zname">' + esc(p.name) + ' <small>' + esc(p.type) + '</small></div>'
-            + '<div class="bb-p-stats"><span>⛰️ ' + range(p.elev, ' m') + '</span><span>🌧️ ' + range(p.rain_mm, ' mm/yr') + '</span><span>❄️ ' + range(p.snow_days, ' snow days') + '</span></div>'
+            + '<div class="bb-p-stats"><span>' + svgIcon('summit') + ' ' + range(p.elev, ' m') + '</span><span>' + svgIcon('rain') + ' ' + range(p.rain_mm, ' mm/yr') + '</span><span>' + svgIcon('snow') + ' ' + range(p.snow_days, ' snow days') + '</span></div>'
             + '<details open><summary>Terrain</summary><p>' + esc(p.terrain) + '</p></details>'
             + '<details open><summary>Weather pattern</summary><p>' + esc(p.weather) + '</p></details>'
             + '<details><summary>Food in this zone</summary><p>' + esc(p.food) + '</p></details>'
@@ -712,7 +756,7 @@
             + '<details><summary>Seasons & access</summary><p>' + esc(p.seasons) + ' ' + esc(p.access) + '</p></details></div>';
         } else {
           var atSea = seaAt(lat, lon);
-          h += atSea ? '<div class="bb-p-zone" style="--c:#4fa3c7"><div class="bb-p-zname">🌊 ' + esc(atSea.name) + ' <small>At sea</small></div></div>'
+          h += atSea ? '<div class="bb-p-zone" style="--c:#4fa3c7"><div class="bb-p-zname">' + svgIcon('flood') + ' ' + esc(atSea.name) + ' <small>At sea</small></div></div>'
             : '<div class="bb-p-zone"><div class="bb-p-zname">Outside the mapped region</div></div>';
         }
         h += lifeNearHtml(lat, lon);
@@ -725,15 +769,15 @@
         var ae = nearest('rescue', lat, lon, function (p) { return /^A&E/.test(p.name); });
         var wat = nearest('water', lat, lon);
         h += '<div class="bb-p-near"><div class="bb-p-sub">Nearest</div>';
-        [['⛑️', help], ['🏥', ae], ['💧', wat]].forEach(function (n) {
+        [[svgIcon('rescue'), help], [svgIcon('hospital'), ae], [svgIcon('water'), wat]].forEach(function (n) {
           if (n[1]) h += '<div>' + n[0] + ' ' + esc(n[1].f.properties.name) + ' <b>' + n[1].d.toFixed(1) + ' km ' + compass(n[1].b) + '</b></div>';
         });
         h += '<div class="bb-999">Emergency: <b>999</b>. Ask for <b>Police → Mountain Rescue</b> inland, or <b>Coastguard</b> at sea or on the coast. Give your OS grid reference' + (os ? ' (<b>' + os.ref + '</b>)' : '') + ', then stay put.</div></div>';
         if (D.info) {
           var I = D.info;
           h += '<details class="bb-p-info"><summary>Local alerts, radio & utilities</summary>'
-            + (I.radio ? '<div><b>📻 Local radio (FM)</b><ul>' + I.radio.map(function (r) { return '<li>' + esc(r[0]) + ': ' + esc(r[1]) + '</li>'; }).join('') + '</ul></div>' : '')
-            + (I.numbers ? '<div><b>☎️ Numbers</b><ul>' + I.numbers.map(function (r) { return '<li>' + esc(r[0]) + ': <b>' + esc(r[1]) + '</b></li>'; }).join('') + '</ul></div>' : '')
+            + (I.radio ? '<div><b>' + svgIcon('radio') + ' Local radio (FM)</b><ul>' + I.radio.map(function (r) { return '<li>' + esc(r[0]) + ': ' + esc(r[1]) + '</li>'; }).join('') + '</ul></div>' : '')
+            + (I.numbers ? '<div><b>' + svgIcon('phone') + ' Numbers</b><ul>' + I.numbers.map(function (r) { return '<li>' + esc(r[0]) + ': <b>' + esc(r[1]) + '</b></li>'; }).join('') + '</ul></div>' : '')
             + (I.notes ? '<div>' + I.notes.map(function (n) { return '<p>' + esc(n) + '</p>'; }).join('') + '</div>' : '')
             + '</details>';
         }
@@ -775,8 +819,8 @@
               return '<i style="height:' + Math.max(2, v) + '%" title="+' + i + 'h: ' + v + '%"></i>'; }).join('') + '</div><div class="bb-bars-l"><span>now</span><span>chance of rain, next 24 h</span><span>+24h</span></div>';
           }
           wxEl.innerHTML = '<div class="bb-wx-now"><b>' + Math.round(c.temperature_2m) + ' °C</b> <span>feels ' + Math.round(c.apparent_temperature) + ' °C</span> · ' + weatherText(c.weather_code) + '</div>'
-            + '<div class="bb-wx-row">💨 ' + Math.round(c.wind_speed_10m) + ' km/h ' + compass(c.wind_direction_10m) + ' (gusts ' + Math.round(c.wind_gusts_10m) + ')'
-            + (d ? ' · 🌅 ' + d.sunrise[0].slice(11) + ' · 🌇 ' + d.sunset[0].slice(11) + ' · ↕ ' + Math.round(d.temperature_2m_min[0]) + '…' + Math.round(d.temperature_2m_max[0]) + ' °C' : '') + '</div>'
+            + '<div class="bb-wx-row">' + svgIcon('wind') + ' ' + Math.round(c.wind_speed_10m) + ' km/h ' + compass(c.wind_direction_10m) + ' (gusts ' + Math.round(c.wind_gusts_10m) + ')'
+            + (d ? ' · ' + svgIcon('sunrise') + ' ' + d.sunrise[0].slice(11) + ' · ' + svgIcon('sunset') + ' ' + d.sunset[0].slice(11) + ' · ↕ ' + Math.round(d.temperature_2m_min[0]) + '…' + Math.round(d.temperature_2m_max[0]) + ' °C' : '') + '</div>'
             + bars + adv.map(function (a) { return '<div class="bb-adv bb-adv-' + a[0] + '">' + esc(a[1]) + '</div>'; }).join('')
             + '<small class="bb-src">Forecast: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</small>';
         }).catch(function () { if (my === reqId) wxEl.innerHTML = '<div class="bb-adv bb-adv-info">Live weather unavailable offline. Use the zone climate summary above.</div>'; });
@@ -805,7 +849,7 @@
         var t = 'M0 ' + H + ' ' + terr.map(function (v, i) { return 'L' + X(i) + ' ' + Y(v); }).join(' ') + ' L' + W + ' ' + H + ' Z';
         var ln = 'M' + X(0) + ' ' + Y(line[0]) + ' L' + X(line.length - 1) + ' ' + Y(line[line.length - 1]);
         var fz = fres ? 'M' + fres.map(function (v, i) { return X(i) + ' ' + Y(v); }).join(' L') : '';
-        return '<svg viewBox="0 0 ' + W + ' ' + (H + 14) + '" class="bb-prof" role="img" aria-label="Elevation profile"><path d="' + t + '" fill="#5b4a33" opacity=".85"/>' + (fz ? '<path d="M' + fz.slice(1) + '" stroke="#f59e0b" stroke-dasharray="3 3" fill="none" stroke-width="1"/>' : '') +
+        return '<svg viewBox="0 0 ' + W + ' ' + (H + 14) + '" class="bb-prof" role="img" aria-label="Elevation profile"><path d="' + t + '" fill="#5b4a33" opacity=".85"/>' + (fz ? '<path d="M' + fz.slice(1) + '" stroke="#c9a94e" stroke-dasharray="3 3" fill="none" stroke-width="1"/>' : '') +
           (line.length ? '<path d="' + ln + '" stroke="#4fc3f7" stroke-width="2" fill="none"/>' : '') + '<text x="0" y="' + (H + 12) + '" fill="#a9b0a8" font-size="10">0 km</text><text x="' + W + '" y="' + (H + 12) + '" fill="#a9b0a8" font-size="10" text-anchor="end">' + km.toFixed(1) + ' km</text>' +
           '<text x="2" y="10" fill="#a9b0a8" font-size="9">' + Math.round(mx) + ' m</text><text x="2" y="' + (H - 3) + '" fill="#a9b0a8" font-size="9">' + Math.round(mn) + ' m</text></svg>';
       }
@@ -813,7 +857,7 @@
       function startLOS() {
         stopPlanner(); losBtn.classList.add('on'); container.classList.add('bb-planning');
         var pts = [], hA = 1.5, hB = 1.5, fi = 0;
-        openPanel('<div class="bb-p-sub">📡 Radio line of sight</div><p>Tap <b>two points</b> on the map: your position and the other radio. The tool checks whether terrain (and the curve of the Earth) blocks the path.</p>');
+        openPanel('<div class="bb-p-sub">' + svgIcon('radar') + ' Radio line of sight</div><p>Tap <b>two points</b> on the map: your position and the other radio. The tool checks whether terrain (and the curve of the Earth) blocks the path.</p>');
         planner = { click: function (ll) {
           if (pts.length >= 2) { pts = []; plLayer.clearLayers(); }
           pts.push([ll.lat, ll.lng]); L.circleMarker(ll, { radius: 6, color: '#fff', weight: 2, fillColor: '#4fc3f7', fillOpacity: 1 }).addTo(plLayer);
@@ -821,7 +865,7 @@
           return true; } };
         function run() {
           var sp = samplePath(pts, 90);
-          openPanel('<div class="bb-p-sub">📡 Radio line of sight</div><div class="bb-los">Fetching terrain profile…</div>'); var my = reqId;
+          openPanel('<div class="bb-p-sub">' + svgIcon('radar') + ' Radio line of sight</div><div class="bb-los">Fetching terrain profile…</div>'); var my = reqId;
           elevations(sp.pts).then(function (el) { if (my !== reqId) return; draw(sp, el); }).catch(function () { if (my === reqId) panel.querySelector('.bb-los').textContent = 'Terrain data needs a connection.'; });
         }
         function draw(sp, el) {
@@ -832,12 +876,12 @@
             var clr = lh - (el[i] + bulge); if (i > 0 && i < el.length - 1 && (worst === null || clr - 0.6 * F1 < worst.c)) worst = { c: clr - 0.6 * F1, raw: clr, km: x, i: i };
           }
           var blocked = worst && worst.raw < 0, marginal = worst && !blocked && worst.c < 0;
-          var verdict = blocked ? '<div class="bb-adv bb-adv-danger">⛰️ <b>Blocked</b>: terrain is ' + Math.round(-worst.raw) + ' m above the line ' + worst.km.toFixed(1) + ' km from A. Move higher, or use a relay on a hill with a view of both.</div>'
-            : marginal ? '<div class="bb-adv bb-adv-warn">⚠️ <b>Marginal</b>: the line just clears the ground ' + worst.km.toFixed(1) + ' km from A. Expect weak, patchy signals; gain a few metres of height.</div>'
-            : '<div class="bb-adv bb-adv-ok">✅ <b>Clear line of sight</b> (' + D2.toFixed(1) + ' km). Range is then limited by power, antennas and trees and buildings.</div>';
+          var verdict = blocked ? '<div class="bb-adv bb-adv-danger">' + svgIcon('summit') + ' <b>Blocked</b>: terrain is ' + Math.round(-worst.raw) + ' m above the line ' + worst.km.toFixed(1) + ' km from A. Move higher, or use a relay on a hill with a view of both.</div>'
+            : marginal ? '<div class="bb-adv bb-adv-warn">' + svgIcon('hazard') + ' <b>Marginal</b>: the line just clears the ground ' + worst.km.toFixed(1) + ' km from A. Expect weak, patchy signals; gain a few metres of height.</div>'
+            : '<div class="bb-adv bb-adv-ok">' + svgIcon('check') + ' <b>Clear line of sight</b> (' + D2.toFixed(1) + ' km). Range is then limited by power, antennas and trees and buildings.</div>';
           if (worst && (blocked || marginal)) L.circleMarker(sp.pts[worst.i].slice(0, 2), { radius: 7, color: '#dc3c32', weight: 3, fillOpacity: 0 }).addTo(plLayer);
           var rangeNote = D2 <= 3 ? 'Within normal PMR446 range.' : D2 <= 10 ? 'PMR446 possible with clear line of sight; Meshtastic and 2 m comfortable.' : D2 <= 40 ? 'Beyond PMR446. Meshtastic hilltop links, 2 m/70 cm (licensed) or CB work with clear line of sight.' : 'Long path: licensed VHF/UHF with good antennas, a relay, or HF NVIS.';
-          openPanel('<div class="bb-p-sub">📡 Radio line of sight · ' + D2.toFixed(1) + ' km ' + compass(bearing(pts[0], pts[1])) + '</div>' + verdict +
+          openPanel('<div class="bb-p-sub">' + svgIcon('radar') + ' Radio line of sight · ' + D2.toFixed(1) + ' km ' + compass(bearing(pts[0], pts[1])) + '</div>' + verdict +
             profileSVG(D2, terr, line, fres) +
             '<div class="bb-row2"><label>Radio <select class="los-f">' + FREQS.map(function (q, k) { return '<option value="' + k + '"' + (k === fi ? ' selected' : '') + '>' + q[0] + '</option>'; }).join('') + '</select></label>' +
             '<label>Height A <select class="los-a">' + [1.5, 3, 6, 10].map(function (h) { return '<option' + (h === hA ? ' selected' : '') + '>' + h + '</option>'; }).join('') + '</select> m</label>' +
@@ -851,14 +895,14 @@
       function startRoute() {
         stopPlanner(); rteBtn.classList.add('on'); container.classList.add('bb-planning');
         var pts = [], line = null;
-        function intro() { openPanel('<div class="bb-p-sub">🥾 Route check</div><p>Tap points along your planned route (' + pts.length + ' so far). Then press <b>Analyse</b>.</p><div class="bb-p-tools"><button class="bb-mini r-go"' + (pts.length < 2 ? ' disabled' : '') + '>Analyse route</button><button class="bb-mini r-undo">Undo point</button><button class="bb-mini r-clr">Clear</button></div>');
+        function intro() { openPanel('<div class="bb-p-sub">' + svgIcon('boot') + ' Route check</div><p>Tap points along your planned route (' + pts.length + ' so far). Then press <b>Analyse</b>.</p><div class="bb-p-tools"><button class="bb-mini r-go"' + (pts.length < 2 ? ' disabled' : '') + '>Analyse route</button><button class="bb-mini r-undo">Undo point</button><button class="bb-mini r-clr">Clear</button></div>');
           panel.querySelector('.r-go').onclick = analyse; panel.querySelector('.r-undo').onclick = function () { pts.pop(); redraw(); intro(); }; panel.querySelector('.r-clr').onclick = function () { pts = []; redraw(); intro(); }; }
-        function redraw() { plLayer.clearLayers(); pts.forEach(function (p, i) { L.circleMarker(p, { radius: 5, color: '#fff', weight: 2, fillColor: i ? '#f59e0b' : '#3fae5a', fillOpacity: 1 }).addTo(plLayer); }); if (pts.length > 1) line = L.polyline(pts, { color: '#f59e0b', weight: 4 }).addTo(plLayer); }
+        function redraw() { plLayer.clearLayers(); pts.forEach(function (p, i) { L.circleMarker(p, { radius: 5, color: '#fff', weight: 2, fillColor: i ? '#c9a94e' : '#4b9e6a', fillOpacity: 1 }).addTo(plLayer); }); if (pts.length > 1) line = L.polyline(pts, { color: '#c9a94e', weight: 4 }).addTo(plLayer); }
         planner = { click: function (ll) { pts.push([ll.lat, ll.lng]); redraw(); intro(); return true; } };
         intro();
         function analyse() {
           var sp = samplePath(pts, Math.min(100, Math.max(20, Math.round(haversine(pts[0], pts[pts.length - 1]) * 6))));
-          openPanel('<div class="bb-p-sub">🥾 Route check</div><p>Fetching elevation…</p>'); var my = reqId;
+          openPanel('<div class="bb-p-sub">' + svgIcon('boot') + ' Route check</div><p>Fetching elevation…</p>'); var my = reqId;
           elevations(sp.pts).then(function (el) {
             if (my !== reqId) return;
             var up = 0, down = 0, sm = el.map(function (v, i) { return (el[Math.max(0, i - 1)] + v + el[Math.min(el.length - 1, i + 1)]) / 3; });
@@ -870,21 +914,21 @@
             var mid = sp.pts[Math.floor(sp.pts.length / 2)], resc = nearest('rescue', mid[0], mid[1], function (p) { return /MRT|FRA\b|SRT\b|Mountain Rescue|Fell Rescue|Cave Rescue|Search (and|&) Rescue|SAR\b/i.test(p.name) && !/^RNLI|^A&E/.test(p.name); });
             var s0 = osGridRef(pts[0][0], pts[0][1]), s1 = osGridRef(pts[pts.length - 1][0], pts[pts.length - 1][1]), hi = Math.max.apply(null, el);
             var t = sunTimes(new Date(), pts[0][0], pts[0][1]);
-            var html = '<div class="bb-route-card"><div class="bb-p-sub">🥾 Route card</div>' +
+            var html = '<div class="bb-route-card"><div class="bb-p-sub">' + svgIcon('boot') + ' Route card</div>' +
               '<table class="bb-rt"><tr><td>Start</td><td><b>' + (s0 ? 'OS ' + s0.ref : pts[0][0].toFixed(4) + ', ' + pts[0][1].toFixed(4)) + '</b></td></tr><tr><td>Finish</td><td><b>' + (s1 ? 'OS ' + s1.ref : '') + '</b></td></tr>' +
               '<tr><td>Distance</td><td><b>' + sp.km.toFixed(1) + ' km</b> (straight legs between your points)</td></tr><tr><td>Ascent / descent</td><td><b>' + Math.round(up) + ' m / ' + Math.round(down) + ' m</b>; high point ' + Math.round(hi) + ' m</td></tr>' +
               '<tr><td>Time (Naismith)</td><td><b>' + Math.floor(hrs) + 'h ' + Math.round((hrs % 1) * 60) + 'm</b> fit walker · <b>' + Math.floor(hrsW) + 'h ' + Math.round((hrsW % 1) * 60) + 'm</b> with a pack, children or in winter. Add rests.</td></tr>' +
               '<tr><td>Daylight today</td><td>Sunset ' + hm(t.sunset) + ', last light ' + hm(t.dusk) + '</td></tr>' +
               '<tr><td>Nearest MRT</td><td>' + (resc && resc.d < 80 ? esc(resc.f.properties.name) + ' (' + resc.d.toFixed(0) + ' km from midpoint)' : 'None on this map. Call 999 and ask for Police, then Mountain Rescue') + '</td></tr></table>' +
               profileSVG(sp.km, el, [], null) +
-              (hz.length ? hz.map(function (h) { return '<div class="bb-adv bb-adv-' + (h[0] === 'flood' ? 'warn' : 'danger') + '">' + (h[0] === 'flood' ? '🌊 Near a flood-prone area: ' : '⚠️ Hazard near route: ') + '<b>' + esc(h[1]) + '</b>' + (h[2] ? ' (' + esc(h[2]) + ')' : '') + '</div>'; }).join('') : '<div class="bb-adv bb-adv-ok">No mapped flood areas or hazards within 1–1.5 km of the route.</div>') +
+              (hz.length ? hz.map(function (h) { return '<div class="bb-adv bb-adv-' + (h[0] === 'flood' ? 'warn' : 'danger') + '">' + (h[0] === 'flood' ? svgIcon('flood') + ' Near a flood-prone area: ' : svgIcon('hazard') + ' Hazard near route: ') + '<b>' + esc(h[1]) + '</b>' + (h[2] ? ' (' + esc(h[2]) + ')' : '') + '</div>'; }).join('') : '<div class="bb-adv bb-adv-ok">No mapped flood areas or hazards within 1–1.5 km of the route.</div>') +
               '<div class="bb-small" style="margin-top:8px">Escape route: ____________________ · Leave this card with: ____________________ · Expected back: ________</div>' +
               '<p class="bb-small">Check live flood warnings and the forecast before you go. Naismith: 5 km/h plus 1 hour per 600 m of ascent; slower variant 4 km/h plus 1 h per 450 m.</p>' +
-              '<div class="bb-p-tools"><button class="bb-mini r-print">🖨️ Print route card</button><button class="bb-mini r-new">New route</button></div></div>';
+              '<div class="bb-p-tools"><button class="bb-mini r-print">' + svgIcon('printer') + ' Print route card</button><button class="bb-mini r-new">New route</button></div></div>';
             openPanel(html);
             panel.querySelector('.r-print').onclick = function () { container.classList.add('bb-printing'); window.print(); setTimeout(function () { container.classList.remove('bb-printing'); }, 500); };
             panel.querySelector('.r-new').onclick = function () { pts = []; redraw(); intro(); };
-          }).catch(function () { if (my === reqId) openPanel('<div class="bb-p-sub">🥾 Route check</div><p>Elevation data needs a connection. Distance: ' + sp.km.toFixed(1) + ' km ≈ ' + (sp.km / 4).toFixed(1) + ' h at 4 km/h on the flat.</p>'); });
+          }).catch(function () { if (my === reqId) openPanel('<div class="bb-p-sub">' + svgIcon('boot') + ' Route check</div><p>Elevation data needs a connection. Distance: ' + sp.km.toFixed(1) + ' km ≈ ' + (sp.km / 4).toFixed(1) + ' h at 4 km/h on the flat.</p>'); });
         }
       }
       // ---- Relay hills
@@ -896,7 +940,7 @@
           L.circle(ll, { radius: km * 1000, color: '#4fc3f7', weight: 1, fillColor: '#4fc3f7', fillOpacity: 0.06, dashArray: '4 6' }).addTo(plLayer);
           L.circleMarker(ll, { radius: 7, color: '#fff', weight: 2, fillColor: '#4fc3f7', fillOpacity: 1 }).bindTooltip(esc(f.properties.name)).addTo(plLayer);
           return '<tr><td>' + esc(f.properties.name) + '</td><td class="bb-num">' + h + ' m</td><td class="bb-num">≤ ' + Math.round(km) + ' km</td></tr>'; });
-        openPanel('<div class="bb-p-sub">📶 Relay hills</div><p>High, prominent summits make the best relay or mesh-node sites. Circles show the <b>theoretical radio horizon</b> to a handheld in the valleys (≈150 m below the hill), so the real range is lower wherever other hills are in the way. Use <b>Line of sight</b> to test a specific path.</p>' +
+        openPanel('<div class="bb-p-sub">' + svgIcon('signal') + ' Relay hills</div><p>High, prominent summits make the best relay or mesh-node sites. Circles show the <b>theoretical radio horizon</b> to a handheld in the valleys (≈150 m below the hill), so the real range is lower wherever other hills are in the way. Use <b>Line of sight</b> to test a specific path.</p>' +
           '<table class="bb-rt"><tr><th>Summit</th><th class="bb-num">Height</th><th class="bb-num">Horizon</th></tr>' + rows.join('') + '</table>' +
           '<p class="bb-small">Only transmit with a licence or on licence-free kit (PMR446, Meshtastic). A solar Meshtastic node in a weatherproof box needs the landowner\'s permission. See Signals & Radio.</p>');
         if (hills.length) map.fitBounds(L.latLngBounds(hills.map(function (f) { return [f.geometry.coordinates[1], f.geometry.coordinates[0]]; })).pad(0.5));
@@ -908,7 +952,7 @@
       // sun & moon chip for the map centre
       var smChip = el('div', 'bb-sunchip'); container.appendChild(smChip);
       function updSun() { var c = map.getCenter ? map.getCenter() : { lat: D.center[0], lng: D.center[1] }; var t = sunTimes(new Date(), c.lat, c.lng), m = moonInfo(new Date());
-        smChip.innerHTML = '🌅 ' + hm(t.sunrise) + ' · 🌇 ' + hm(t.sunset) + ' · ' + m.icon + ' ' + Math.round(m.fraction * 100) + '%'; smChip.title = m.name + '. Last light ' + hm(t.dusk); }
+        smChip.innerHTML = svgIcon('sunrise') + ' ' + hm(t.sunrise) + ' · ' + svgIcon('sunset') + ' ' + hm(t.sunset) + ' · ' + m.icon + ' ' + Math.round(m.fraction * 100) + '%'; smChip.title = m.name + '. Last light ' + hm(t.dusk); }
       updSun(); if (map.on) map.on('moveend', updSun);
 
       api.showPoint = showPoint;
@@ -927,11 +971,14 @@
     var load = opts.data && typeof opts.data === 'object' ? Promise.resolve(opts.data) : fetch(opts.data).then(function (r) { return r.json(); });
     return load.then(function (D) {
       var map = L.map(mapEl, { scrollWheelZoom: false, minZoom: 5, maxZoom: 9 }).setView([54.6, -3.2], 5);
-      L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, subdomains: 'abc',
+      L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, subdomains: 'abc', className: 'bb-tiles-night',
         attribution: 'Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | Style © OpenTopoMap (CC-BY-SA)' }).addTo(map);
       D.regions.forEach(function (r) {
         var live = r.status === 'live';
-        var m = L.marker([r.lat, r.lon], { icon: L.divIcon({ className: 'bb-hub-pin' + (live ? ' live' : ''), html: '<span>' + esc(r.name) + '</span>', iconSize: null }), title: r.name }).addTo(map);
+        // live regions get a short label; coming-soon ones are a quiet dot with a tooltip, so labels don't pile up
+        var short = r.name.split(':')[0].replace(' & the Lake District', '');
+        var m = L.marker([r.lat, r.lon], { icon: L.divIcon({ className: 'bb-hub-pin' + (live ? ' live' : ' soon'), html: live ? '<span>' + esc(short) + '</span>' : '<i></i>', iconSize: null }), title: r.name }).addTo(map);
+        if (!live && m.bindTooltip) m.bindTooltip(esc(r.name) + ': coming soon', { className: 'bb-tip' });
         m.bindPopup('<div class="bb-pop"><div class="bb-pop-title">' + esc(r.name) + '</div>' + (live ? '<p><a class="bb-go" href="' + esc(r.url) + '">Open the ' + esc(r.name) + ' survival map →</a></p>' : '<p>Coming soon.</p>') + '</div>');
       });
       return { map: map };

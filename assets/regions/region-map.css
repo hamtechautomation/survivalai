@@ -1,7 +1,7 @@
 /* BunkerBot Region Map: dark theme to match the site. Override the variables to re-theme. */
 .bb-map-root {
-  --bb-bg: #0b0f0e; --bb-panel: rgba(14, 19, 18, 0.96); --bb-line: rgba(255, 255, 255, 0.12);
-  --bb-text: #ece8dc; --bb-mute: #a9b0a8; --bb-accent: #f59e0b; --bb-red: #dc3c32;
+  --bb-bg: #070a09; --bb-panel: rgba(12, 17, 15, 0.96); --bb-line: #243028;
+  --bb-text: #eceee0; --bb-mute: #8a9e86; --bb-accent: #c9a94e; --bb-red: #c84848;   /* site palette, style.css */
   position: relative; width: 100%; height: min(78vh, 760px); min-height: 460px; border-radius: 14px; overflow: hidden;
   background: var(--bb-bg); color: var(--bb-text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Inter, sans-serif;
   border: 1px solid var(--bb-line);
@@ -94,8 +94,8 @@
 .bb-clim td { text-align: right; font-weight: 600; }
 .bb-months { display: flex; gap: 2px; margin-top: 8px; }
 .bb-months span { flex: 1; text-align: center; font-size: 10px; padding: 2px 0; border-radius: 3px; background: rgba(255, 255, 255, 0.06); color: #6f776f; }
-.bb-months span.on { background: #f59e0b; color: #14100a; font-weight: 700; }
-.bb-go { color: #f59e0b; font-weight: 700; }
+.bb-months span.on { background: var(--bb-accent); color: #14100a; font-weight: 700; }
+.bb-go { color: var(--bb-accent); font-weight: 700; }
 
 /* location panel */
 .bb-panel { position: absolute; z-index: 1001; right: 10px; top: 10px; bottom: 10px; width: min(380px, 92%); background: var(--bb-panel);
@@ -122,7 +122,7 @@
 .bb-bars-l { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--bb-mute); margin-bottom: 6px; }
 .bb-adv { font-size: 12.5px; padding: 6px 8px; border-radius: 8px; margin-top: 5px; border-left: 4px solid; }
 .bb-adv-danger { background: rgba(220, 60, 50, 0.15); border-color: #dc3c32; }
-.bb-adv-warn { background: rgba(245, 158, 11, 0.13); border-color: #f59e0b; }
+.bb-adv-warn { background: rgba(245, 158, 11, 0.13); border-color: var(--bb-accent); }
 .bb-adv-info { background: rgba(79, 163, 199, 0.13); border-color: #4fa3c7; }
 .bb-adv-ok { background: rgba(144, 190, 109, 0.13); border-color: #90be6d; }
 .bb-src { display: block; color: var(--bb-mute); margin-top: 6px; }
@@ -133,7 +133,7 @@
 /* hub pins */
 .bb-hub-pin span { display: inline-block; transform: translate(-50%, -50%); white-space: nowrap; background: rgba(14, 19, 18, 0.88); color: #a9b0a8;
   border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px; padding: 3px 9px; font-size: 12px; font-weight: 600; }
-.bb-hub-pin.live span { background: #f59e0b; color: #14100a; border-color: #f59e0b; box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6); animation: bbpulse 2s infinite; font-size: 13.5px; }
+.bb-hub-pin.live span { background: var(--bb-accent); color: #14100a; border-color: var(--bb-accent); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6); animation: bbpulse 2s infinite; font-size: 13.5px; }
 @keyframes bbpulse { 0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6); } 70% { box-shadow: 0 0 0 14px rgba(245, 158, 11, 0); } 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); } }
 
 @media (max-width: 759px) {
@@ -193,11 +193,11 @@
   background: rgba(10, 30, 45, .75); border: 1px solid rgba(79, 163, 199, .5); border-radius: 999px; padding: 2px 8px; cursor: pointer; }
 .bb-pin.bb-river { --c: #3a86ff; } .bb-pin.bb-fishing { --c: #2ec4b6; }
 .bb-fish { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0 2px; }
-.bb-fish span { font-size: 11.5px; padding: 2px 7px; border-radius: 999px; background: rgba(58, 134, 255, .16); border: 1px solid rgba(58, 134, 255, .35); color: #dbe7ff; }
+.bb-fish span { font-size: 11.5px; padding: 2px 7px; border-radius: 999px; background: rgba(74, 128, 181, .18); border: 1px solid rgba(74, 128, 181, .4); color: #dbe7ff; }
 .bb-fish span.bb-warn, .bb-prot span { background: rgba(220, 60, 50, .14); border-color: rgba(220, 60, 50, .45); color: #ffd9d6; }
 .bb-ms { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; min-width: 132px; }
 .bb-ms span { text-align: center; font-size: 9.5px; padding: 2px 0; border-radius: 3px; background: rgba(255,255,255,.06); color: #6f776f; }
-.bb-ms span.on { background: #3a86ff; color: #fff; font-weight: 700; }
+.bb-ms span.on { background: #4a80b5; color: #fff; font-weight: 700; }
 .bb-ms span.now { outline: 1.5px solid var(--bb-accent); outline-offset: -1px; }
 .bb-ms-none { display: block; font-size: 11px; color: #ffb4ad; min-width: 0; }
 .bb-sp-row { display: grid; grid-template-columns: 1fr 150px; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--bb-line); }
@@ -209,7 +209,7 @@
 .bb-card { border-top: 1px solid var(--bb-line); padding: 8px 0; font-size: 13px; }
 .bb-card > small { display: block; color: var(--bb-mute); margin: 3px 0 5px; }
 .bb-season-t { color: #f3dfb6; font-size: 12.5px; margin-top: 3px; }
-.bb-link { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: #8fc1ff; cursor: pointer; text-align: left; }
+.bb-link { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: #e8c96e; cursor: pointer; text-align: left; }
 .bb-link:hover, .bb-link:focus-visible { text-decoration: underline; }
 .bb-mpick { white-space: nowrap; }
 .bb-mpick select { background: rgba(255,255,255,.06); color: inherit; border: 1px solid var(--bb-line); border-radius: 6px; padding: 2px 4px; font: inherit; }
@@ -221,3 +221,36 @@
 .bb-near-r { font-size: 12.5px; margin: 6px 0; }
 @media (max-width: 759px) { .bb-sp-row { grid-template-columns: 1fr 120px; } .bb-ms { min-width: 120px; } }
 @media print { .bb-map-root.bb-printing .bb-to-guide, .bb-map-root.bb-printing .bb-mpick { display: none !important; } }
+
+/* --- v5: brand restyle (night topo, line-icon pins, site palette) --- */
+.bb-map-root .leaflet-container { background: #0c110f; }
+/* the same OpenTopoMap/OSM tiles, toned down to the site's dark green: inverted, desaturated, tinted */
+.bb-map-root .bb-tiles-night { filter: invert(1) hue-rotate(180deg) grayscale(0.7) sepia(0.3) hue-rotate(40deg) brightness(0.8) contrast(1.08); }
+.bb-map-root .bb-tiles-shade { filter: invert(1) brightness(0.6); mix-blend-mode: screen; }
+.bb-ico { width: 15px; height: 15px; display: inline-block; vertical-align: -3px; }
+.bb-pin { background: #0c110f; border: 1.5px solid var(--c, #c9a94e); color: var(--c, #c9a94e); box-shadow: 0 0 0 2px rgba(7, 10, 9, 0.7), 0 2px 6px rgba(0, 0, 0, 0.6); }
+.bb-pin span { display: grid; place-items: center; font-size: 0; }
+.bb-pin .bb-ico { width: 14px; height: 14px; vertical-align: 0; }
+.bb-pin.bb-hazard { background: #c84848; color: #fff4ea; border-color: #f0a29b; }
+.bb-station { --c: #9fc3e0; } .bb-wildlife { --c: #c87a40; } .bb-forage { --c: #6cbf86; } .bb-water { --c: #5aa7d6; }
+.bb-flood { --c: #9a8cc8; } .bb-rescue { --c: #eceee0; } .bb-shelter { --c: #e8c96e; }
+.bb-pin.bb-river { --c: #6a9fd0; } .bb-pin.bb-fishing { --c: #5fb3a8; }
+.bb-summit { color: #e8c96e; text-shadow: none; filter: drop-shadow(0 0 2px #070a09); }
+.bb-summit .bb-ico { width: 14px; height: 14px; vertical-align: 0; fill: rgba(232, 201, 110, 0.25); }
+.bb-town { color: #eceee0; font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 600; font-size: 10.5px; letter-spacing: 0.04em;
+  text-transform: uppercase; text-shadow: 0 0 3px #070a09, 0 0 3px #070a09, 0 0 2px #070a09; }
+.bb-sea-label span { color: #9fc3e0; background: rgba(7, 10, 9, 0.8); border-color: rgba(90, 167, 214, 0.45); font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; }
+.bb-sea-label .bb-ico { width: 12px; height: 12px; vertical-align: -2px; }
+.bb-pop-cat .bb-ico { width: 13px; height: 13px; }
+.bb-map-root .leaflet-control-attribution { background: rgba(7, 10, 9, 0.8); color: #74906c; }
+.bb-map-root .leaflet-control-attribution a { color: #c4cebc; }
+.bb-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); vertical-align: 0; margin-right: 2px; }
+.bb-btn .bb-ico, .bb-chip .bb-ico, .bb-mini .bb-ico { margin-right: 2px; }
+.bb-p-stats .bb-ico, .bb-wx-row .bb-ico, .bb-adv .bb-ico { color: var(--bb-accent); }
+.bb-adv-danger .bb-ico { color: #f0a29b; }
+/* overview map: low-zoom tiles paint the sea lighter, so darken harder; quiet pins */
+.bb-hub .bb-tiles-night { filter: invert(1) hue-rotate(180deg) grayscale(0.75) sepia(0.3) hue-rotate(40deg) brightness(0.62) contrast(1.35); }
+.bb-hub-pin.live span { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11.5px; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 3px 9px; box-shadow: 0 0 0 3px rgba(7, 10, 9, 0.6); animation: none; }
+.bb-hub-pin.soon i { display: block; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #3a4838; border: 1.5px solid #8a9e86; }
