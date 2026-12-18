@@ -151,6 +151,16 @@ for (const page of htmlPages.filter(p => p !== 'pdfs/index.html')) {
   if (/Last Light/.test(visible.replace(/last-light-survival-guide[\w.-]*/g, ''))) fail('brand', `${page}: still says "Last Light"`);
 }
 
+/* ── 8. Install page ── */
+if (!exists('install.html')) fail('install', 'install.html does not exist');
+else {
+  const h = read('install.html');
+  for (const id of ['mac','windows','pi','phone','usb','add-more','advanced']) if (!idsIn(h).has(id)) fail('install', `install.html has no #${id}`);
+  for (const bad of ['No install, no setup', '2-minute']) for (const p of htmlPages) if (read(p).includes(bad)) fail('install', `${p}: still claims "${bad}"`);
+  for (const [stub, anchor] of [['download.html','#phone'],['ai-setup.html','#advanced'],['expansion.html','#add-more'],['offline.html','']])
+    if (!new RegExp(`http-equiv="refresh"[^>]+install\\.html${anchor}`).test(read(stub))) fail('install', `${stub} should forward to install.html${anchor}`);
+}
+
 /* ── Browser checks ─────────────────────────────────────────────── */
 async function browserChecks() {
   let chromium;

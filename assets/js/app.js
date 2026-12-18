@@ -2180,7 +2180,7 @@
   function setupInstallPrompt() {
     const pf = detectPlatform();
     if (pf.standalone || pf.os === 'desktop') return;
-    if (/download\.html$/.test(location.pathname)) return;   // that page has the full guide
+    if (/(install|download)\.html$/.test(location.pathname)) return;   // the install page has the full guide
 
     let visits = 1, dismissed = 0;
     try {
@@ -2192,7 +2192,7 @@
     if (dismissed && Date.now() - dismissed < 30 * 86400000) return;
 
     const base = SITE_BASE;
-    const howTo = `${base}download.html#install-phone`;
+    const howTo = `${base}install.html#phone`;
 
     function showBanner(kind) {
       if (document.getElementById('install-banner')) return;

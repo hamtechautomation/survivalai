@@ -1,5 +1,5 @@
 /* Bunker Bot — Service Worker v4 */
-const CACHE = 'last-light-v113';
+const CACHE = 'last-light-v114';
 /* Pictures and videos live in their own cache that survives version bumps: they are
    saved the first time they're viewed, or all at once from Download → Save pictures. */
 const MEDIA_CACHE = 'last-light-media-v1';
@@ -20,6 +20,7 @@ const PRECACHE = [
   '/expansion.html',
   '/maps.html',
   '/download.html',
+  '/install.html',
   '/changelog.html',
   '/cards.html',
   '/print-essentials.html',
@@ -444,8 +445,9 @@ function fetchAndCache(request) {
 }
 
 function offlineFallback(request) {
+  /* offline.html now forwards to the install page; send an offline reader to the Library instead */
   if (request.destination === 'document') {
-    return caches.match('/offline.html');
+    return Response.redirect('/index.html', 302);
   }
   return new Response('', { status: 503 });
 }

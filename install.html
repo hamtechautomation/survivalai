@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Install Bunker Bot on a Mac, Windows PC, Raspberry Pi, phone or USB stick. One command sets up the offline library and a small local AI, then opens it in your browser.">
+  <meta name="theme-color" content="#070a09">
+  <title>Install · Bunker Bot</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    body { background: var(--bg-1); }
+    .inst { max-width: 780px; margin: 0 auto; padding: 2.5rem 1rem 1rem; }
+    .inst h1 { font-size: clamp(2.4rem, 7vw, 3.4rem); line-height: 1; margin: 0 0 .9rem; }
+    .inst h2 { border: 0; padding: 0; margin: 0 0 1rem; font-size: 1.9rem; color: var(--amber-light); }
+    .inst h3 { font-size: 1.25rem; color: var(--text-0); margin: 1.6rem 0 .5rem; }
+    .inst p, .inst li, .inst dd { color: var(--text-1); }
+    .inst :focus-visible { outline: 2px solid var(--amber-light); outline-offset: 2px; }
+    .inst .note { font-size: var(--fs-sm); color: var(--text-2); }
+
+    /* Device tabs. Without JavaScript the list stays hidden and every panel shows, one after another. */
+    .inst-tabs { display: flex; flex-wrap: wrap; gap: .35rem; margin: 2.2rem 0 0; padding: 0 .4rem; border-bottom: 2px solid var(--amber-dim); }
+    .inst-tabs[hidden] { display: none; }
+    .inst-tabs [role=tab] {
+      font: 600 .95rem var(--font); color: var(--text-1); cursor: pointer;
+      background: var(--bg-1); border: 1px solid var(--border-hi); border-bottom: 0;
+      border-radius: 6px 6px 0 0; padding: .55rem 1rem; min-height: 44px; margin-bottom: -2px;
+    }
+    .inst-tabs [role=tab]:hover { color: var(--amber-light); }
+    .inst-tabs [role=tab][aria-selected=true] { background: var(--bg-2); color: var(--amber-light); border-color: var(--amber-dim); border-bottom: 2px solid var(--bg-2); }
+    .inst-panel { padding: 1.6rem 0 1.4rem; border-top: 1px solid var(--border-hi); }
+    .inst-panel:first-of-type { border-top: 0; }
+    .tabbed .inst-panel { background: var(--bg-2); border: 1px solid var(--amber-dim); border-top: 0; border-radius: 0 0 8px 8px; padding: 1.6rem 1.5rem 1.4rem; }
+    .tabbed .inst-panel > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    @media (max-width: 600px) {
+      .inst-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; padding: 0; border: 0; }
+      .inst-tabs [role=tab] { border: 1px solid var(--border-hi); border-radius: 6px; margin: 0; padding: .5rem .6rem; }
+      .inst-tabs [role=tab][aria-selected=true] { border: 1px solid var(--amber); background: var(--bg-2); }
+      .tabbed .inst-panel { margin-top: .8rem; border-top: 1px solid var(--amber-dim); border-radius: 8px; padding: 1.3rem 1rem 1.1rem; }
+    }
+
+    .num { margin: 0 0 1rem; padding-left: 1.4rem; }
+    .num > li { margin: 0 0 .6rem; padding-left: .2rem; }
+    .num > li::marker { color: var(--amber); font-weight: 700; }
+
+    /* The command, typed on a slip of paper and taped in */
+    .cmd { position: relative; display: flex; gap: .8rem; align-items: flex-start; margin: 1.1rem 0 1rem;
+      background: var(--paper); color: #1d1a14; border-radius: 2px; padding: 1.1rem 1rem .9rem;
+      box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.4); }
+    .cmd .tape { top: -.65rem; left: 1.4rem; margin-left: 0; width: 4.5rem; height: 1.3rem; }
+    .inst .cmd pre { flex: 1; min-width: 0; margin: 0; padding: 0; background: none; border: 0; border-radius: 0;
+      color: inherit; font: 500 .86rem/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .copy { flex: none; min-height: 36px; min-width: 4.6rem; font: 700 .8rem var(--font); cursor: pointer;
+      background: #1d1a14; color: var(--paper); border: 0; border-radius: 4px; padding: .4rem .8rem; }
+    .copy:hover { background: #3a3428; }
+    @media (max-width: 480px) { .cmd { flex-direction: column; gap: .6rem; } .copy { align-self: flex-end; } }
+    .copy:focus-visible { outline: 2px solid #1d1a14; outline-offset: 2px; }
+    .inst code { overflow-wrap: anywhere; }
+    .inst pre code, .inst .cmd code { white-space: inherit; background: none; border: 0; padding: 0; color: inherit; }
+
+    .pack { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1.2rem; margin: 0 0 .6rem; }
+    .pack dt { font-weight: 700; color: var(--text-0); }
+    .pack dd { margin: 0; }
+    @media (max-width: 480px) { .pack { grid-template-columns: 1fr; gap: 0; } .pack dd { margin-bottom: .5rem; } }
+
+    .row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: 1rem 0; }
+    .row .btn { min-height: 44px; padding: .6rem 1.1rem; }
+
+    /* Phone: one fold-out per browser */
+    .browsers { margin: 1rem 0; }
+    .browsers details { border-top: 1px solid var(--border-hi); }
+    .browsers details:last-child { border-bottom: 1px solid var(--border-hi); }
+    .browsers summary { cursor: pointer; padding: .7rem 0; min-height: 44px; font-weight: 600; color: var(--text-0); }
+    .browsers summary:hover { color: var(--amber-light); }
+    .browsers details[open] summary { color: var(--amber-light); }
+    .browsers .num { margin-bottom: .9rem; }
+    .g { width: 1.05em; height: 1.05em; vertical-align: -.15em; color: var(--text-0); }
+
+    /* Add more / Advanced: closed until asked for */
+    .more { border-top: 2px solid var(--amber-dim); margin-top: 2.4rem; scroll-margin-top: calc(var(--header-h) + 1rem); }
+    /* Landing on #mac and friends: keep the header and the tabs in view above the panel */
+    .tabbed .inst-panel { scroll-margin-top: calc(var(--header-h) + 4.5rem); }
+    @media (max-width: 600px) { .tabbed .inst-panel { scroll-margin-top: calc(var(--header-h) + 11rem); } }
+    .more + .more { margin-top: 0; }
+    .more > summary { cursor: pointer; list-style: none; padding: 1rem 0; display: flex; gap: .8rem; align-items: baseline; }
+    .more > summary::-webkit-details-marker { display: none; }
+    .more > summary::before { content: '+'; font: 700 1.4rem/1 var(--mono); color: var(--amber); width: 1rem; flex: none; }
+    .more[open] > summary::before { content: '\2212'; }
+    .more > summary b { font: 400 1.7rem/1.1 var(--font-display); color: var(--amber-light); white-space: nowrap; }
+    @media (max-width: 600px) { .more > summary { flex-wrap: wrap; row-gap: .2rem; } .more > summary span { flex-basis: 100%; padding-left: 1.8rem; } }
+    .more > summary span { color: var(--text-2); font-size: var(--fs-sm); }
+    .more-body { padding: 0 0 1.5rem; }
+    .more-body > h3:first-child { margin-top: .4rem; }
+    .more-body pre, .inst pre.alt { font-size: .82rem; background: var(--bg-0); white-space: pre-wrap; overflow-wrap: anywhere; margin: .6rem 0 1rem; padding: .8rem 1rem; }
+    .tbl { overflow-x: auto; margin: .6rem 0 1rem; }
+    .tbl table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+    .tbl th, .tbl td { text-align: left; vertical-align: top; padding: .45rem .6rem .45rem 0; border-bottom: 1px solid var(--border); color: var(--text-1); }
+    .tbl th { color: var(--text-0); font-weight: 700; }
+    .tbl td:first-child { color: var(--text-0); }
+  </style>
+<!-- seo:start — generated by tools/seo.py; edit that, not this -->
+<link rel="canonical" href="https://bunkerbot.co.uk/install.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bunker Bot">
+<meta property="og:title" content="Install">
+<meta property="og:description" content="Install Bunker Bot on a Mac, Windows PC, Raspberry Pi, phone or USB stick. One command sets up the offline library and a small local AI, then opens it in your browser.">
+<meta property="og:url" content="https://bunkerbot.co.uk/install.html">
+<meta property="og:image" content="https://bunkerbot.co.uk/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bunker Bot — a complete, fully-offline survival library.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Install">
+<meta name="twitter:description" content="Install Bunker Bot on a Mac, Windows PC, Raspberry Pi, phone or USB stick. One command sets up the offline library and a small local AI, then opens it in your browser.">
+<meta name="twitter:image" content="https://bunkerbot.co.uk/assets/og-image.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://bunkerbot.co.uk/#website","url":"https://bunkerbot.co.uk/","name":"Bunker Bot","description":"A complete, fully-offline survival reference and library.","inLanguage":"en","license":"https://creativecommons.org/licenses/by-sa/4.0/","publisher":{"@id":"https://bunkerbot.co.uk/#org"}},{"@type":"Organization","@id":"https://bunkerbot.co.uk/#org","name":"Bunker Bot","url":"https://bunkerbot.co.uk/","logo":"https://bunkerbot.co.uk/assets/icons/apple-touch-icon.png","sameAs":["https://github.com/hamtechautomation/survivalai"]},{"@type":"WebPage","@id":"https://bunkerbot.co.uk/install.html#page","url":"https://bunkerbot.co.uk/install.html","name":"Install","description":"Install Bunker Bot on a Mac, Windows PC, Raspberry Pi, phone or USB stick. One command sets up the offline library and a small local AI, then opens it in your browser.","inLanguage":"en","image":"https://bunkerbot.co.uk/assets/og-image.png","isPartOf":{"@id":"https://bunkerbot.co.uk/#website"},"breadcrumb":{"@id":"https://bunkerbot.co.uk/install.html#breadcrumb"},"license":"https://creativecommons.org/licenses/by-sa/4.0/"},{"@type":"BreadcrumbList","@id":"https://bunkerbot.co.uk/install.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://bunkerbot.co.uk/"},{"@type":"ListItem","position":2,"name":"Install","item":"https://bunkerbot.co.uk/install.html"}]}]}
+</script>
+<!-- seo:end -->
+</head>
+<body>
+<!-- site:header:start -->
+<header class="site-header site-header--plain">
+  <a class="wordmark" href="https://bunkerbot.co.uk/">Bunker Bot</a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="https://bunkerbot.co.uk/#what">What it does</a>
+    <a href="https://bunkerbot.co.uk/install.html">Install</a>
+    <a href="index.html">Library</a>
+    <a href="https://bunkerbot.co.uk/book.html">The book</a>
+  </nav>
+  <div class="header-actions">
+    <a href="index.html#sos" class="btn btn-sm sos-btn no-print" aria-label="Emergency: step-by-step first aid"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg></span><span class="sos-l-long">Emergency</span><span class="sos-l-short">SOS</span></a>
+  </div>
+</header>
+<!-- site:header:end -->
+<main class="inst" id="main-content">
+  <h1>Install Bunker Bot</h1>
+  <p class="lede">Pick your device. On a computer, one command downloads the library, sets up a small AI that runs on your own machine, and opens Bunker Bot in your browser. When it has finished, everything works with the internet off.</p>
+
+  <div class="inst-tabs" role="tablist" aria-label="Your device" hidden>
+    <button type="button" role="tab" id="tab-mac" aria-controls="mac" aria-selected="true">Mac</button>
+    <button type="button" role="tab" id="tab-windows" aria-controls="windows" aria-selected="false" tabindex="-1">Windows</button>
+    <button type="button" role="tab" id="tab-pi" aria-controls="pi" aria-selected="false" tabindex="-1">Raspberry Pi / Linux</button>
+    <button type="button" role="tab" id="tab-phone" aria-controls="phone" aria-selected="false" tabindex="-1">Phone</button>
+    <button type="button" role="tab" id="tab-usb" aria-controls="usb" aria-selected="false" tabindex="-1">USB stick</button>
+  </div>
+
+  <section class="inst-panel" id="mac">
+    <h2>Mac</h2>
+    <ol class="num">
+      <li>Open Terminal: press Command and Space, type <strong>Terminal</strong> and press Return.</li>
+      <li>Paste this line and press Return.</li>
+    </ol>
+    <div class="cmd"><span class="tape" aria-hidden="true"></span><pre><code>curl -fsSL https://raw.githubusercontent.com/hamtechautomation/survivalai/main/mac-setup.sh | sh</code></pre><button type="button" class="copy" data-copy>Copy</button></div>
+    <p class="note">It installs Ollama with Homebrew. If you have neither, it stops and shows you the one line that installs Homebrew. It is safe to run again; it skips anything already done.</p>
+    <h3>What it downloads</h3>
+    <dl class="pack">
+      <dt>The library</dt><dd><span data-fact="standard_mb">575</span> MB, saved to <code>~/last-light</code></dd>
+      <dt>An AI model</dt><dd><span data-fact="model_gb">1–5</span> GB, chosen for your Mac&rsquo;s memory and chip</dd>
+      <dt>Ollama</dt><dd>The free program that runs the model, set to start when you log in</dd>
+    </dl>
+    <h3>When it finishes</h3>
+    <p>Bunker Bot opens in your browser at <code>http://localhost:8080</code>. Your Mac keeps serving it after a restart, so phones and other computers on your home network can use it too, at the address the script prints.</p>
+    <p class="note">Already have the library? This sets up the AI only:</p>
+    <pre class="alt"><code>curl -fsSL https://raw.githubusercontent.com/hamtechautomation/survivalai/main/mac-setup.sh | sh -s -- --ai-only</code></pre>
+  </section>
+
+  <section class="inst-panel" id="windows">
+    <h2>Windows</h2>
+    <ol class="num">
+      <li>Open PowerShell: press Start, type <strong>PowerShell</strong> and open it.</li>
+      <li>Paste this line and press Enter.</li>
+    </ol>
+    <div class="cmd"><span class="tape" aria-hidden="true"></span><pre><code>irm https://raw.githubusercontent.com/hamtechautomation/survivalai/main/windows-setup.ps1 | iex</code></pre><button type="button" class="copy" data-copy>Copy</button></div>
+    <p class="note">PowerShell asks before running scripts from the internet; this one only installs Ollama and the library. It needs 64-bit Windows 10 or 11, and it is safe to run again.</p>
+    <h3>What it downloads</h3>
+    <dl class="pack">
+      <dt>The library</dt><dd><span data-fact="standard_mb">575</span> MB, saved to <code>last-light</code> in your user folder</dd>
+      <dt>An AI model</dt><dd><span data-fact="model_gb">1–5</span> GB, chosen for your PC&rsquo;s memory and graphics card</dd>
+      <dt>Ollama</dt><dd>The free program that runs the model, installed with winget</dd>
+    </dl>
+    <h3>When it finishes</h3>
+    <p>Bunker Bot opens in your browser. Press <strong>Bunker Bot</strong> at the top of any page to ask it something.</p>
+  </section>
+
+  <section class="inst-panel" id="pi">
+    <h2>Raspberry Pi or Linux</h2>
+    <ol class="num">
+      <li>Open a terminal on the Pi, or connect to it over SSH.</li>
+      <li>Paste this line and press Enter. It asks for your password once, to set up two background services.</li>
+    </ol>
+    <div class="cmd"><span class="tape" aria-hidden="true"></span><pre><code>curl -fsSL https://raw.githubusercontent.com/hamtechautomation/survivalai/main/pi-setup.sh | sh</code></pre><button type="button" class="copy" data-copy>Copy</button></div>
+    <p class="note">It needs <code>python3</code>, <code>curl</code> and <code>unzip</code>, which Raspberry Pi OS already has. It is safe to run again.</p>
+    <h3>What it downloads</h3>
+    <dl class="pack">
+      <dt>The library</dt><dd><span data-fact="standard_mb">575</span> MB, saved to <code>~/last-light</code></dd>
+      <dt>An AI model</dt><dd><span data-fact="model_gb">1–5</span> GB, chosen for the memory you have</dd>
+      <dt>Ollama</dt><dd>The free program that runs the model</dd>
+    </dl>
+    <p class="note">The AI needs a 64-bit system. On a 32-bit install or a very small Pi the script skips it and says why; Bunker Bot then finds the right page in the books without writing an answer.</p>
+    <h3>When it finishes</h3>
+    <p>The Pi serves Bunker Bot from then on, even after a restart. Open <code>http://localhost:8080</code> on the Pi, or the address the script prints from any phone or computer on the same network.</p>
+  </section>
+
+  <section class="inst-panel" id="phone">
+    <h2>Phone or tablet</h2>
+    <p>Add Bunker Bot to your home screen and it opens like an app, with no signal. You get every guide, the calculators and search. The AI and the PDF books need a computer.</p>
+    <div class="row">
+      <button type="button" class="btn btn-primary" data-install hidden>Install Bunker Bot</button>
+    </div>
+    <div class="browsers">
+      <details data-browser="ios-safari">
+        <summary>iPhone or iPad: Safari</summary>
+        <ol class="num">
+          <li>Open <strong>bunkerbot.co.uk</strong> in Safari.</li>
+          <li>Tap <strong>Share</strong> <svg class="g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Share"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 00-1 1v8a1 1 0 001 1h14a1 1 0 001-1v-8a1 1 0 00-1-1h-1"/></svg>, in the bar at the bottom on iPhone or top right on iPad. If you only see <svg class="g" viewBox="0 0 24 24" fill="currentColor" aria-label="more"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>, tap that first.</li>
+          <li>Tap <strong>Add to Home Screen</strong>. If it isn&rsquo;t in the list, scroll to the bottom, tap <em>Edit Actions</em> and add it. Leave <strong>Open as Web App</strong> on if you see it, then tap <strong>Add</strong>.</li>
+        </ol>
+      </details>
+      <details data-browser="ios-other">
+        <summary>iPhone or iPad: Chrome, Edge or Firefox</summary>
+        <ol class="num">
+          <li>Tap <strong>Share</strong> <svg class="g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Share"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 00-1 1v8a1 1 0 001 1h14a1 1 0 001-1v-8a1 1 0 00-1-1h-1"/></svg>. In Chrome it is in the address bar, top right.</li>
+          <li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>. This needs iOS 16.4 or newer; on older iPhones, use Safari.</li>
+        </ol>
+      </details>
+      <details data-browser="android-chrome">
+        <summary>Android: Chrome</summary>
+        <ol class="num">
+          <li>Open <strong>bunkerbot.co.uk</strong> in Chrome.</li>
+          <li>Tap the menu <svg class="g" viewBox="0 0 24 24" fill="currentColor" aria-label="menu"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg> at the top right.</li>
+          <li>Tap <strong>Add to home screen</strong> (some phones say <em>Install app</em>), then <strong>Install</strong>.</li>
+        </ol>
+      </details>
+      <details data-browser="android-samsung">
+        <summary>Android: Samsung Internet</summary>
+        <ol class="num">
+          <li>Tap the menu <svg class="g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="menu"><path d="M4 6h16M4 12h16M4 18h16"/></svg> at the bottom right.</li>
+          <li>Tap <strong>Add page to</strong>, then <strong>Home screen</strong>, then <strong>Add</strong>.</li>
+        </ol>
+      </details>
+      <details data-browser="android-firefox">
+        <summary>Android: Firefox</summary>
+        <ol class="num">
+          <li>Tap the menu <svg class="g" viewBox="0 0 24 24" fill="currentColor" aria-label="menu"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>.</li>
+          <li>Tap <strong>Add to Home screen</strong> (it may say <em>Install</em>), then confirm.</li>
+        </ol>
+      </details>
+      <details data-browser="desktop-chrome">
+        <summary>On a computer: Chrome, Edge or Safari</summary>
+        <ol class="num">
+          <li>Chrome or Edge: click the install icon <svg class="g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="install"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 8v6M9 11l3 3 3-3M8 21h8"/></svg> at the right-hand end of the address bar, then <strong>Install</strong>.</li>
+          <li>Safari on a Mac (macOS Sonoma or newer): choose <strong>File</strong>, then <strong>Add to Dock</strong>.</li>
+        </ol>
+        <p class="note">Firefox on a computer can&rsquo;t install web apps. The Mac or Windows command is the better choice on a computer anyway, because it brings the books and the AI.</p>
+      </details>
+    </div>
+    <h3>Then, once, while you still have internet</h3>
+    <ol class="num">
+      <li><strong>Open the new Bunker Bot icon.</strong> On iPhone the home-screen app keeps its own storage, separate from Safari, so this first launch is what saves the guide onto the phone.</li>
+      <li><strong>Wait for &ldquo;ready offline&rdquo;.</strong> Open the menu; the line at the bottom turns green when every page is saved.</li>
+      <li><strong>Test it.</strong> Turn on Airplane mode, close the app fully and open it again. If the guide opens, you&rsquo;re set.</li>
+    </ol>
+    <p class="note">Pictures and videos are saved as you look at them. <span data-media-status></span></p>
+    <div class="row" data-save-media hidden>
+      <button type="button" class="btn btn-outline" data-save-media-btn>Save all pictures now</button>
+    </div>
+    <p class="note">Can&rsquo;t find <em>Add to Home Screen</em>? You are probably in an app&rsquo;s built-in browser (Instagram, Facebook, Gmail, the Google app), or a private tab. Open the page in Safari or Chrome first. Updates arrive by themselves whenever the app is opened with internet.</p>
+  </section>
+
+  <section class="inst-panel" id="usb">
+    <h2>USB stick</h2>
+    <p>A copy on a USB stick or pen drive works on any computer without installing anything. Keep one with your kit and another somewhere else.</p>
+    <div class="row">
+      <a class="btn btn-primary" href="https://bunkerbot.co.uk/downloads/last-light-survival-guide-standard.zip" download><span>Download the library (<span data-fact="standard_mb">575</span> MB)</span></a>
+      <a class="btn btn-outline" href="https://bunkerbot.co.uk/downloads/last-light-survival-guide-lite.zip" download><span>Guides only (<span data-fact="lite_mb">2</span> MB)</span></a>
+    </div>
+    <ol class="num">
+      <li><strong>Download</strong> the library. It saves as one <code>.zip</code> file.</li>
+      <li><strong>Unzip it.</strong> Double-click the file; you get a folder called <code>last-light-survival-guide</code>.</li>
+      <li><strong>Drag that folder onto the stick</strong> and wait for it to finish copying.</li>
+      <li><strong>Open it anywhere.</strong> Plug the stick in, open the folder and double-click <code>index.html</code>.</li>
+    </ol>
+    <p>Opened that way, as a plain file, the browser blocks the AI, the maps and installing as an app. To unlock them, double-click <code>start.command</code> on a Mac or Linux, or <code>start.bat</code> on Windows. It starts a small local server and opens the guide.</p>
+    <p class="note">Happy in a terminal? Inside the unzipped folder, <code>sh make-usb.sh /Volumes/YOURSTICK</code> copies the guide and then re-reads every file on the stick against its checksum, so a faulty stick shows up now rather than on the day you need it. <code>sh verify.sh</code> checks a copy you already have.</p>
+  </section>
+
+  <details class="more" id="add-more">
+    <summary><b>Add more</b><span>Wikipedia, Project Gutenberg, offline maps</span></summary>
+    <div class="more-body">
+      <p>Bunker Bot is the small, hand-picked core. While you have internet you can also download whole reference libraries to read offline: all of Wikipedia, every Project Gutenberg book, repair manuals and medical encyclopaedias. They come as <strong>ZIM</strong> files, which you read with the free <a href="https://kiwix.org/en/download/">Kiwix</a> app (Windows, Mac, Linux, Android, iPhone).</p>
+      <h3>The big two, with one command (Mac)</h3>
+      <p>This adds the full Project Gutenberg library and the whole of English Wikipedia with pictures, about 300 GB together. It checks the current sizes and your free space first, and asks before it starts. If the connection drops, it carries on from where it stopped.</p>
+      <div class="cmd"><span class="tape" aria-hidden="true"></span><pre><code>curl -fsSL https://raw.githubusercontent.com/hamtechautomation/survivalai/main/mac-setup.sh | sh -s -- --expansion</code></pre><button type="button" class="copy" data-copy>Copy</button></div>
+      <h3>Pick your own</h3>
+      <p>From the library folder on a Mac, Linux or a Pi (on Windows, use Git Bash or WSL):</p>
+<pre><code># a curated bundle, nothing over about 20 GB
+sh get-library.sh core
+# every archive by name, then just the one you want
+sh get-knowledge.sh list
+sh get-knowledge.sh wikimed
+# check what you already have
+sh get-knowledge.sh --recheck</code></pre>
+      <p class="note">Files land in <code>zim/</code>. Each one is checked against the checksum Kiwix publishes. With <code>kiwix-tools</code> installed, the scripts also build one catalogue so <code>kiwix-serve --library zim/library.xml</code> serves the lot with search across all of them.</p>
+      <h3>What&rsquo;s worth having</h3>
+      <p class="note">Sizes are approximate and grow over time. Each link opens the official Kiwix folder; choose the newest date.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Archive</th><th>Size</th><th>What it is</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://download.kiwix.org/zim/wikipedia/">Medical Wikipedia</a></td><td>~2 GB</td><td>Wikipedia&rsquo;s medicine articles. The most useful single download.</td></tr>
+          <tr><td><a href="https://download.kiwix.org/zim/wikipedia/">Simple English Wikipedia</a></td><td>~3 GB</td><td>Most of Wikipedia&rsquo;s breadth in plain language.</td></tr>
+          <tr><td><a href="https://download.kiwix.org/zim/ifixit/">iFixit repair guides</a></td><td>~3 GB</td><td>Step-by-step repairs for tools, electronics, appliances and vehicles.</td></tr>
+          <tr><td><a href="https://download.kiwix.org/zim/wikibooks/">Wikibooks</a></td><td>~6 GB</td><td>Open textbooks and manuals: cookery, first aid, crafts, science.</td></tr>
+          <tr><td><a href="https://download.kiwix.org/zim/other/">Post-disaster guide</a></td><td>~0.6 GB</td><td>A Zimgit archive made for grid-down situations.</td></tr>
+          <tr><td><a href="https://download.kiwix.org/zim/other/">Medicine, water, knots</a></td><td>under 0.1 GB each</td><td>Small Zimgit archives, including Where There Is No Doctor.</td></tr>
+          <tr><td><a href="https://download.kiwix.org/zim/wikipedia/">Wikipedia, text only</a></td><td>~50 GB</td><td>Every article, no pictures.</td></tr>
+          <tr><td><a href="https://download.kiwix.org/zim/wikipedia/">Wikipedia, with pictures</a></td><td>~115 GB</td><td>The whole encyclopaedia.</td></tr>
+          <tr><td><a href="https://download.kiwix.org/zim/gutenberg/">Project Gutenberg</a></td><td>~200 GB</td><td>Every public-domain book in the collection.</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Offline maps</h3>
+      <p>The library has <a href="maps.html">a built-in map</a> of Northern England and Yorkshire that works in the browser; add your own area with <code>extract-map.sh</code>. For your phone, <a href="https://organicmaps.app/">Organic Maps</a> and <a href="https://osmand.net/">OsmAnd</a> are free and keep whole UK maps offline. Your phone&rsquo;s GPS works with no signal, so download your area now.</p>
+      <p class="note">ZIM files and Kiwix come from the <a href="https://kiwix.org">Kiwix</a> charity. Wikipedia is CC BY-SA; Project Gutenberg texts are public domain.</p>
+    </div>
+  </details>
+
+  <details class="more" id="advanced">
+    <summary><b>Advanced</b><span>Set up the AI by hand, choose a model, llamafile</span></summary>
+    <div class="more-body">
+      <h3>Install Ollama yourself</h3>
+      <p>Ollama is the free program that runs the AI model. On a Mac or Windows, download it from <a href="https://ollama.com/download">ollama.com/download</a> and open it. On Linux:</p>
+<pre><code>curl -fsSL https://ollama.com/install.sh | sh</code></pre>
+      <p>Then download a model and check it answers:</p>
+<pre><code>ollama pull phi3:mini
+ollama run phi3:mini "What are the first things to do in a power cut?"</code></pre>
+
+      <h3>Which model</h3>
+      <p>The install commands choose for you, by memory. To choose yourself, add <code>--model NAME</code> to the Mac command, or <code>-Model NAME</code> when you run <code>windows-setup.ps1</code> from the library folder.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Memory</th><th>Model</th><th>Download</th></tr></thead>
+        <tbody>
+          <tr><td>16 GB or more (Apple Silicon, or a PC with an NVIDIA card)</td><td><code>llama3:8b</code></td><td>~4.7 GB</td></tr>
+          <tr><td>8 GB or more</td><td><code>phi3:mini</code></td><td>~2.3 GB</td></tr>
+          <tr><td>4 GB or more</td><td><code>llama3.2:1b</code></td><td>~1.3 GB</td></tr>
+          <tr><td>About 1&ndash;2 GB</td><td><code>qwen2.5:0.5b</code></td><td>~0.4 GB</td></tr>
+          <tr><td>Less than that</td><td><code>smollm2:135m</code></td><td>~0.3 GB</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Small models get things wrong, especially medical questions. Bunker Bot answers from the books and shows you the page, so check anything that matters against the guide.</p>
+
+      <h3>Let the browser reach Ollama</h3>
+      <p>Bunker Bot talks to Ollama at <code>http://localhost:11434</code>. Ollama only answers web pages it trusts, so set <code>OLLAMA_ORIGINS=*</code> before starting it (the install commands do this for you). Some browsers also refuse to connect from a page opened as a plain file. If Bunker Bot can&rsquo;t connect, start the guide with <code>start.command</code> or <code>start.bat</code>, or run this in the library folder and open <code>http://localhost:8080</code>:</p>
+<pre><code>python3 -m http.server 8080</code></pre>
+
+      <h3>A llamafile instead of Ollama</h3>
+      <p>A llamafile is one file that holds both the model and the program to run it. Download one (Llama 3.2 3B is about 2.3 GB) from <a href="https://github.com/Mozilla-Ocho/llamafile">Mozilla&rsquo;s llamafile project</a>, then:</p>
+<pre><code>chmod +x your-model.llamafile
+./your-model.llamafile --server --nobrowser</code></pre>
+      <p>In Bunker Bot, open the settings and choose <strong>Llamafile</strong>. It connects to <code>localhost:8080</code>, so start the guide on another port if you use both.</p>
+
+      <h3>In a terminal, no browser</h3>
+      <p>The library includes <code>bunkerbot.py</code>, the whole assistant in one Python file. It suits a Pi with no screen. It finds Ollama or a llamafile by itself, and without a model it still finds the right page in the books.</p>
+<pre><code>python3 ~/last-light/bunkerbot.py "how do I stop heavy bleeding"</code></pre>
+
+      <h3>From a downloaded copy</h3>
+      <p>The setup scripts are in the library folder too. Run them from there and they use that copy instead of downloading another:</p>
+<pre><code># check the copy is complete
+sh verify.sh
+# then the one for your computer: Mac, Raspberry Pi or Linux, Windows
+sh mac-setup.sh
+sh pi-setup.sh
+powershell -ExecutionPolicy Bypass -File windows-setup.ps1</code></pre>
+      <p class="note">Mac options: <code>--ai-only</code> (AI only), <code>--no-serve</code> (don&rsquo;t share it on your network), <code>--expansion</code> (Wikipedia and Gutenberg), <code>--yes</code> (no questions), <code>--model NAME</code>.</p>
+    </div>
+  </details>
+</main>
+<!-- site:footer:start -->
+<footer class="site-footer no-print">
+  <div class="footer-inner">
+    <nav class="footer-links" aria-label="About this site">
+      <a href="about.html">About</a>
+      <a href="changelog.html">Changelog</a>
+      <a href="https://github.com/hamtechautomation/survivalai">Source on GitHub</a>
+      <a href="https://buy.stripe.com/14A00lgJM72a1wNcES9Zm00">Support the project</a>
+    </nav>
+    <p class="footer-note">Payments show as TRADETRACKHQ, the company behind Bunker Bot.</p>
+    <p class="footer-meta"><a href="https://creativecommons.org/licenses/by-sa/4.0/">Licence CC BY-SA 4.0</a>, except the book&rsquo;s images (&copy; the author, all rights reserved) &middot; v<span data-fact="version">1.4</span> &middot; <span data-fact="release_date">2026-11-23</span></p>
+  </div>
+</footer>
+<!-- site:footer:end -->
+<script>
+/* Device tabs, Copy buttons, phone install. No app.js on this page. */
+(function () {
+  var ua = navigator.userAgent;
+  var ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var android = /Android/.test(ua);
+
+  /* Tabs */
+  var list = document.querySelector('.inst-tabs');
+  var tabs = [].slice.call(list.querySelectorAll('[role=tab]'));
+  var ids = tabs.map(function (t) { return t.getAttribute('aria-controls'); });
+  function select(id) {
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('aria-controls') === id;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach(function (t, i) {
+    var p = document.getElementById(t.getAttribute('aria-controls'));
+    p.setAttribute('role', 'tabpanel');
+    p.setAttribute('aria-labelledby', t.id);
+    t.addEventListener('click', function () {
+      select(t.getAttribute('aria-controls'));
+      if (history.replaceState) history.replaceState(null, '', '#' + t.getAttribute('aria-controls'));
+    });
+    t.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      var n = tabs[(i + d + tabs.length) % tabs.length];
+      n.click(); n.focus();
+    });
+  });
+  list.hidden = false;
+  document.querySelector('.inst').classList.add('tabbed');
+
+  function guess() {
+    if (ios || android) return 'phone';
+    if (/Windows/.test(ua)) return 'windows';
+    if (/Macintosh/.test(ua)) return 'mac';
+    if (/Linux|CrOS/.test(ua)) return 'pi';
+    return 'mac';
+  }
+  function follow() {
+    var h = location.hash.slice(1);
+    if (ids.indexOf(h) >= 0) { select(h); return true; }
+    var d = h && document.getElementById(h);
+    if (d && d.tagName === 'DETAILS') { d.open = true; d.scrollIntoView(); return true; }
+    return false;
+  }
+  select(guess());
+  follow();
+  window.addEventListener('hashchange', follow);
+
+  /* Phone: open the steps for this browser */
+  var key = ios ? (/CriOS|FxiOS|EdgiOS/.test(ua) ? 'ios-other' : 'ios-safari')
+          : android ? (/SamsungBrowser/.test(ua) ? 'android-samsung' : /Firefox\//.test(ua) ? 'android-firefox' : 'android-chrome')
+          : 'desktop-chrome';
+  var mine = document.querySelector('.browsers [data-browser="' + key + '"]');
+  if (mine && (ios || android)) mine.open = true;
+
+  /* Copy buttons */
+  [].forEach.call(document.querySelectorAll('[data-copy]'), function (b) {
+    b.addEventListener('click', function () {
+      var text = b.parentNode.querySelector('code').textContent;
+      function done() { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 2000); }
+      function fallback() {
+        var r = document.createRange(); r.selectNodeContents(b.parentNode.querySelector('code'));
+        var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+        try { if (document.execCommand('copy')) done(); } catch (e) {}
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+      else fallback();
+    });
+  });
+
+  /* Install button where the browser offers one (Android Chrome, desktop Chrome and Edge) */
+  var btn = document.querySelector('[data-install]'), deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; btn.hidden = false; });
+  window.addEventListener('appinstalled', function () { deferred = null; btn.hidden = true; });
+  btn.addEventListener('click', function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function () { deferred = null; btn.hidden = true; });
+  });
+
+  /* Save the guide for offline, and all pictures on request (see sw.js) */
+  if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+  navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
+  var box = document.querySelector('[data-save-media]'), save = box.querySelector('[data-save-media-btn]'), out = document.querySelector('[data-media-status]');
+  function send(type) {
+    navigator.serviceWorker.ready.then(function (reg) { var sw = navigator.serviceWorker.controller || reg.active; if (sw) sw.postMessage({ type: type }); });
+  }
+  navigator.serviceWorker.addEventListener('message', function (e) {
+    var d = e.data || {}; if (d.type !== 'media-status') return;
+    box.hidden = false;
+    var all = d.saved >= d.total;
+    out.textContent = all ? 'All ' + d.total + ' are saved on this device.' : d.saved + ' of ' + d.total + ' saved' + (d.busy ? '…' : '.');
+    save.disabled = all || d.busy;
+    save.textContent = all ? 'All pictures saved' : d.busy ? 'Saving…' : 'Save all pictures now';
+  });
+  save.addEventListener('click', function () { save.disabled = true; save.textContent = 'Saving…'; send('save-media'); });
+  send('media-status');
+})();
+</script>
+</body>
+</html>

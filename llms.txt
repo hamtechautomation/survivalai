@@ -9,7 +9,7 @@ Content is cross-checked against the bundled reference books and cited inline. T
 - [Bunker Bot — Offline Survival Library, Maps & AI](https://bunkerbot.co.uk/): Open the full offline survival guide: 59 sections on medical care, water, food, shelter, power, fuel, navigation and rebuilding, emergency cards, calculators, maps and an AI that cites its sources.
 - [Bunker Bot — Free Offline Survival Library](https://bunkerbot.co.uk/home.html): Bunker Bot — a complete, fully-offline survival library. 59 sections, 33 reference books, an AI that cites its sources, and offline maps. Free. Runs off a USB stick, even a Raspberry Pi.
 - [Emergency Quick Reference](https://bunkerbot.co.uk/quick-reference.html): Emergency Quick Reference Card — critical survival information on one printable page.
-- [Download & Support](https://bunkerbot.co.uk/download.html): Download Bunker Bot — a free offline copy you can keep on a USB drive forever. Pick a package, add the offline AI, and support the project if it's useful.
+- [Install](https://bunkerbot.co.uk/install.html): Install Bunker Bot on a Mac, Windows PC, Raspberry Pi, phone or USB stick. One command sets up the offline library and a small local AI, then opens it in your browser.
 - [About](https://bunkerbot.co.uk/about.html): About Bunker Bot Survival Guide — a complete, fully-offline survival library built to keep working when the grid doesn't. Offline-first, zero dependencies, private, and free.
 
 ## Guide sections
@@ -82,13 +82,11 @@ Content is cross-checked against the bundled reference books and cited inline. T
 - [Practical Skills](https://bunkerbot.co.uk/skills.html): Practical Skills — interactive step-by-step visual guides for every critical survival skill. Fire, knots, navigation, first aid, hunting, plants, construction.
 - [Reference Library](https://bunkerbot.co.uk/literature.html): The reference library: 33 public-domain survival, medical and engineering books bundled as searchable PDFs, plus 60 curated titles worth owning, with acquisition tracking.
 - [Offline Maps](https://bunkerbot.co.uk/maps.html): Offline interactive map — renders OpenStreetMap vector data (PMTiles) right in your browser with no internet and no map server. Prototype region: Northern England & Yorkshire.
-- [Expansion Library](https://bunkerbot.co.uk/expansion.html): Expand the guide with the entire offline knowledge of humanity — all of Wikipedia, all of Project Gutenberg, medical encyclopedias, repair guides and more, via Kiwix ZIM files. Download once, read forever offline.
 - [Print the Essentials](https://bunkerbot.co.uk/print-essentials.html): Every emergency step card on a few printable sheets — bleeding, CPR, choking, burns and more. Print, cut out and keep in your first-aid kit.
 - [Master Index (Printable)](https://bunkerbot.co.uk/index-print.html): Printable master index of Bunker Bot — every section, tool, and bundled reference book, so the whole archive is navigable on paper.
 
 ## Offline AI (Bunker Bot)
 
-- [Bunker Bot AI Setup](https://bunkerbot.co.uk/ai-setup.html): Bunker Bot AI Setup — how to install Ollama, pull models, and run the offline AI assistant with Bunker Bot.
 - [Bunker Bot System Prompt](https://bunkerbot.co.uk/bunker-bot-prompt.html): Bunker Bot System Prompt — copy Bunker Bot's instructions into ChatGPT, Claude.ai, or any other AI tool.
 
 ## Optional

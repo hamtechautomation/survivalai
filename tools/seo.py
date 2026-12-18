@@ -40,7 +40,7 @@ ROOT_PAGE = 'index.html'
 URL_FOR = {ROOT_PAGE: '/'}
 
 # Kept out of search results and the sitemap.
-NOINDEX = {'offline.html', '404.html'}
+NOINDEX = {'offline.html', '404.html', 'download.html', 'ai-setup.html', 'expansion.html'}  # last four forward to install.html
 
 # Built separately or not part of the public site.
 SKIP = {'pdfs/index.html'}
@@ -48,7 +48,6 @@ SKIP = {'pdfs/index.html'}
 # Pages that had no meta description of their own.
 DESCRIPTIONS = {
     'index.html': 'Open the full offline survival guide: 59 sections on medical care, water, food, shelter, power, fuel, navigation and rebuilding, emergency cards, calculators, maps and an AI that cites its sources.',
-    'offline.html': 'You are offline. Every section of Bunker Bot is still available on this device.',
     'cards.html': 'Printable wallet-size emergency cards — CPR, bleeding control, water purification, signals and key numbers. Print on cardstock, cut out, laminate and keep in a wallet or go-bag.',
     'literature.html': 'The reference library: 33 public-domain survival, medical and engineering books bundled as searchable PDFs, plus 60 curated titles worth owning, with acquisition tracking.',
     'tools.html': 'Offline survival calculators: food and water needs for a group, off-grid power sizing, supply tracker, planting calendar, stay-or-go decision, radio frequencies, antibiotic dosing and firewood estimates.',
@@ -141,7 +140,7 @@ def block(page, title, desc, date):
             '@type': 'SoftwareApplication', 'name': NAME,
             'applicationCategory': 'ReferenceApplication',
             'operatingSystem': 'Any (web browser, offline-capable)',
-            'url': SITE + '/', 'downloadUrl': SITE + '/download.html',
+            'url': SITE + '/', 'downloadUrl': SITE + '/install.html',
             'description': 'A complete, fully-offline survival library — 59 sections, 33 reference books, '
                            'an offline AI assistant that cites its sources, and offline maps. Works with no '
                            'internet, on anything down to a Raspberry Pi.',
@@ -242,11 +241,11 @@ def page_info(page):
 
 
 LLMS_GROUPS = [
-    ('Start here', ['index.html', 'home.html', 'quick-reference.html', 'download.html', 'about.html']),
+    ('Start here', ['index.html', 'home.html', 'quick-reference.html', 'install.html', 'about.html']),
     ('Guide sections', None),  # every page in sections/
     ('Reference and tools', ['tools.html', 'cards.html', 'gear.html', 'skills.html', 'literature.html',
-                             'maps.html', 'expansion.html', 'print-essentials.html', 'index-print.html']),
-    ('Offline AI (Bunker Bot)', ['ai-setup.html', 'bunker-bot-prompt.html']),
+                             'maps.html', 'print-essentials.html', 'index-print.html']),
+    ('Offline AI (Bunker Bot)', ['bunker-bot-prompt.html']),
 ]
 
 

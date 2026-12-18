@@ -29,7 +29,8 @@ LICENCE = 'https://creativecommons.org/licenses/by-sa/4.0/'
 # Pages that do not load assets/js/app.js (no sidebar, no Bunker Bot panel): their
 # header has no menu, print or Bunker Bot buttons and sits in the page flow.
 # New stand-alone pages (install, book) belong here too.
-PLAIN = {'404.html', 'home.html', 'index-print.html', 'offline.html'}
+PLAIN = {'404.html', 'home.html', 'index-print.html', 'install.html',
+         'download.html', 'ai-setup.html', 'expansion.html', 'offline.html'}  # the last four forward to install.html
 
 
 def prefix(page):
