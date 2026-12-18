@@ -38,6 +38,8 @@
 # get-knowledge.sh for that machinery.
 
 ZIP_URL="https://bunkerbot.co.uk/downloads/last-light-survival-guide-standard.zip"
+# Test hook (tests/test_installers.sh only): needs BB_TEST=1 as well.
+[ "${BB_TEST:-}" = "1" ] && [ -n "${BB_ZIP_URL:-}" ] && ZIP_URL="$BB_ZIP_URL"
 
 # Everything runs inside main() so that when this is piped from curl the shell
 # has read the whole script before anything (brew, ollama...) can touch stdin.
@@ -137,22 +139,34 @@ if [ "$AI_ONLY" -eq 0 ]; then
     for tool in curl unzip; do
       command -v "$tool" >/dev/null 2>&1 || { echo "✗ $tool not found — needed to fetch the library."; exit 2; }
     done
+    if [ -e "$GUIDE_DIR" ]; then
+      echo "✗ $GUIDE_DIR exists but has no index.html (an earlier install was interrupted?)."
+      echo "  Remove it (rm -rf \"$GUIDE_DIR\") and re-run this script."
+      exit 1
+    fi
     echo "Downloading the library (~600 MB — go make a brew)…"
     LIB_TMP=$(mktemp -d "${TMPDIR:-/tmp}/bunkerbot.XXXXXX") || { echo "✗ could not make a temp folder."; exit 1; }
+    # Unpack beside the final folder so the last step is one same-volume rename.
+    STAGE="$GUIDE_DIR.unpack.$$"
     if ! curl -fL --progress-bar -o "$LIB_TMP/library.zip" "$ZIP_URL"; then
       rm -rf "$LIB_TMP"; echo "✗ download failed — check your connection and re-run."; exit 1
     fi
-    if ! unzip -q "$LIB_TMP/library.zip" -d "$LIB_TMP/unpack" || [ ! -d "$LIB_TMP/unpack/last-light-survival-guide" ]; then
-      rm -rf "$LIB_TMP"; echo "✗ the download did not unpack — re-run to try again."; exit 1
+    if ! mkdir -p "$STAGE" || ! unzip -q "$LIB_TMP/library.zip" -d "$STAGE" || [ ! -d "$STAGE/last-light-survival-guide" ]; then
+      rm -rf "$LIB_TMP" "$STAGE"; echo "✗ the download did not unpack — re-run to try again."; exit 1
     fi
-    mkdir -p "$GUIDE_DIR" && mv "$LIB_TMP/unpack/last-light-survival-guide/"* "$GUIDE_DIR"/ \
-      || { rm -rf "$LIB_TMP"; echo "✗ could not install into $GUIDE_DIR."; exit 1; }
     rm -rf "$LIB_TMP"
     echo "Verifying the copy…"
-    ( cd "$GUIDE_DIR" && sh verify.sh ) || { echo "✗ verification failed — delete $GUIDE_DIR and re-run to re-download."; exit 1; }
+    if ! sh "$STAGE/last-light-survival-guide/verify.sh"; then
+      rm -rf "$STAGE"; echo "✗ verification failed — nothing was installed. Re-run to download again."; exit 1
+    fi
+    if ! mv "$STAGE/last-light-survival-guide" "$GUIDE_DIR"; then
+      rm -rf "$STAGE"; echo "✗ could not install into $GUIDE_DIR."; exit 1
+    fi
+    rm -rf "$STAGE"
     echo "✓ Library installed at $GUIDE_DIR."
   fi
   echo ""
+  [ "${BB_TEST:-}" = "1" ] && { echo "BB_TEST: library step done."; exit 0; }
 fi
 
 # ---------------------------------------------------------------------------

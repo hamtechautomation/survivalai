@@ -22,7 +22,7 @@ mkdir -p "$OUT" "$STAGE"
 echo "Staging files…"
 # Everything that should ship, minus dev/infra/build artefacts.
 rsync -a \
-  --exclude '.git' --exclude '.claude' --exclude 'node_modules' \
+  --exclude '.git' --exclude '.claude' --exclude '.superpowers' --exclude 'node_modules' \
   --exclude '.DS_Store' --exclude '.env*' --exclude 'downloads' \
   --exclude 'dist' --exclude 'pmtiles' --exclude '*.zip' \
   --exclude 'marketing' --exclude 'home.html' --exclude 'docs' --exclude 'BunkerBot_Local_Kit' --exclude 'book' \

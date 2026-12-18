@@ -39,15 +39,24 @@ command -v unzip >/dev/null 2>&1 || { echo "unzip not found — install it first
 if [ -f "$GUIDE_DIR/index.html" ]; then
   echo "1/4  Guide already at $GUIDE_DIR — skipping download."
 else
+  if [ -e "$GUIDE_DIR" ]; then
+    echo "✗ $GUIDE_DIR exists but has no index.html (an earlier install was interrupted?)."
+    echo "  Remove it (rm -rf \"$GUIDE_DIR\") and re-run."
+    exit 1
+  fi
   echo "1/4  Downloading the guide (~600 MB — go make a brew)…"
-  TMPZIP=$(mktemp /tmp/lastlight.XXXXXX.zip)
+  TMPZIP=$(mktemp /tmp/lastlight.XXXXXX)
   curl -fL --progress-bar -o "$TMPZIP" "$ZIP_URL"
-  mkdir -p "$GUIDE_DIR"
-  unzip -q "$TMPZIP" -d "$GUIDE_DIR.unpack"
-  mv "$GUIDE_DIR.unpack/last-light-survival-guide/"* "$GUIDE_DIR"/
-  rm -rf "$GUIDE_DIR.unpack" "$TMPZIP"
+  # Unpack beside the final folder, verify there, then one rename into place:
+  # a failed run never leaves a copy that later runs would accept.
+  STAGE="$GUIDE_DIR.unpack.$$"
+  mkdir -p "$STAGE"
+  unzip -q "$TMPZIP" -d "$STAGE" || { rm -rf "$STAGE" "$TMPZIP"; echo "✗ unpack failed — re-run"; exit 1; }
+  rm -f "$TMPZIP"
   echo "     Verifying the copy…"
-  ( cd "$GUIDE_DIR" && sh verify.sh ) || { echo "✗ verification failed — re-run to re-download"; exit 1; }
+  sh "$STAGE/last-light-survival-guide/verify.sh" || { rm -rf "$STAGE"; echo "✗ verification failed — nothing installed, re-run to re-download"; exit 1; }
+  mv "$STAGE/last-light-survival-guide" "$GUIDE_DIR"
+  rm -rf "$STAGE"
 fi
 
 # 2. Ollama — needs a 64-bit CPU; Ollama has no 32-bit builds

@@ -39,7 +39,7 @@ echo "1/3  Copying the guide to $DEST …"
 mkdir -p "$DEST"
 # Same file set as the downloadable package (dev/infra artefacts excluded).
 rsync -a --delete \
-  --exclude '.git' --exclude '.claude' --exclude 'node_modules' \
+  --exclude '.git' --exclude '.claude' --exclude '.superpowers' --exclude 'node_modules' \
   --exclude '.DS_Store' --exclude '.env*' --exclude 'downloads' \
   --exclude 'dist' --exclude 'pmtiles' --exclude '*.zip' \
   --exclude 'marketing' --exclude 'home.html' --exclude 'docs' --exclude 'BunkerBot_Local_Kit' --exclude 'book' \

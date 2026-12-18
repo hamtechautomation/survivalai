@@ -152,24 +152,28 @@ $zipUrl = "https://bunkerbot.co.uk/downloads/last-light-survival-guide-standard.
 $guideDir = Join-Path $HOME "last-light"
 if (Test-Path (Join-Path $guideDir "index.html")) {
   Write-Host "Library already at $guideDir - skipping download."
+} elseif (Test-Path $guideDir) {
+  Write-Host "X $guideDir exists but has no index.html (an earlier install was interrupted?)."
+  Write-Host "  Remove it (Remove-Item -Recurse -Force '$guideDir') and re-run this script."
+  exit 1
 } else {
   $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ("bunkerbot-" + [guid]::NewGuid().ToString("N"))
   New-Item -ItemType Directory -Path $tmp | Out-Null
+  $oldProgress = $ProgressPreference
+  $ProgressPreference = "SilentlyContinue"   # the progress bar makes Invoke-WebRequest / Expand-Archive very slow
   try {
     Write-Host "Downloading the library (~600 MB - go make a brew)..."
-    $oldProgress = $ProgressPreference
-    $ProgressPreference = "SilentlyContinue"   # the progress bar makes Invoke-WebRequest very slow
-    try { Invoke-WebRequest -Uri $zipUrl -OutFile (Join-Path $tmp "library.zip") -UseBasicParsing }
-    finally { $ProgressPreference = $oldProgress }
+    Invoke-WebRequest -Uri $zipUrl -OutFile (Join-Path $tmp "library.zip") -UseBasicParsing
     Write-Host "Unpacking..."
     Expand-Archive -Path (Join-Path $tmp "library.zip") -DestinationPath (Join-Path $tmp "unpack") -Force
-    New-Item -ItemType Directory -Path $guideDir -Force | Out-Null
-    Get-ChildItem -Force -Path (Join-Path $tmp "unpack\last-light-survival-guide") | Move-Item -Destination $guideDir -Force
+    # One rename, so a failure never leaves a half-moved library behind.
+    Move-Item -Path (Join-Path $tmp "unpack\last-light-survival-guide") -Destination $guideDir
   } catch {
-    Write-Host "X Could not download or unpack the library: $($_.Exception.Message)"
+    Write-Host "X Could not download or install the library: $($_.Exception.Message)"
     Write-Host "  Check your connection and re-run this script."
     exit 1
   } finally {
+    $ProgressPreference = $oldProgress
     Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
   }
   Write-Host "OK - library installed at $guideDir."
