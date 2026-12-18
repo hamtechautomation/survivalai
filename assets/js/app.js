@@ -453,7 +453,7 @@
     // child of the content column, right after the block holding the intro.
     let anchor = wrap.querySelector('.section-meta') || wrap.querySelector('.section-header, header');
     while (anchor && anchor.parentElement !== wrap) anchor = anchor.parentElement;
-    if (anchor) anchor.insertAdjacentElement('afterend', bar);
+    if (anchor) afterCaveat(anchor).insertAdjacentElement('afterend', bar);
     else { let h = items[0].el; while (h.parentElement !== wrap) h = h.parentElement; wrap.insertBefore(bar, h); }
     const tog = bar.querySelector('.otp-toggle'), drop = bar.querySelector('.otp-drop');
     const closeDrop = () => { drop.hidden = true; tog.setAttribute('aria-expanded', 'false'); };
@@ -751,6 +751,12 @@
     textiles: ['start', [['#repair', 'Mend clothes', 'Patch and darn', 'scissors', 'amber'], ['#sewing', 'Sewing', 'Stitches that hold', 'scissors', 'amber'], ['#boots', 'Footwear', 'Repair or make', 'scissors', 'orange'], ['#quick-ref', 'Quick reference', 'At a glance', 'clipboard', 'amber']]],
     vehicles: ['start', [['#hierarchy', 'Which vehicle?', 'Best options, in order', 'car', 'amber'], ['#bicycles', 'Bicycles', 'Load and repair', 'wheel', 'green'], ['#engines', 'Engines', 'Keep them running', 'gear', 'amber'], ['#watercraft', 'Boats', 'Canoe, skiff, raft', 'water', 'blue']]]
   };
+  // A safety caveat (callout-danger) straight after the section header stays the first thing
+  // under it (medical, water, medicine-making): page furniture goes in after the caveat.
+  function afterCaveat(el) {
+    const n = el.nextElementSibling;
+    return n && n.classList.contains('callout-danger') ? n : el;
+  }
   function setupNowStrip() {
     const page = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
     const conf = NOW[page]; if (!conf) return;
@@ -762,18 +768,17 @@
     nav.setAttribute('aria-label', kind === 'now' ? 'If this is happening now' : 'Start here');
     nav.innerHTML = '<p class="now-h">' + (kind === 'now' ? '<span class="now-dot"></span>If this is happening now' : 'Start here') + '</p><div class="now-grid"></div>';
     const grid = nav.lastChild;
-    live.forEach(([t, title, sub, icon, tone], i) => {
+    live.forEach(([t, title, sub, icon, tone]) => {
       const sos = t.startsWith('s:');
       const el = document.createElement(sos ? 'button' : 'a');
       el.className = 'now-card now-' + tone;
-      el.style.setProperty('--i', i);
       if (sos) { el.type = 'button'; el.addEventListener('click', () => window.LastLight.sos && window.LastLight.sos(t.slice(2))); }
       else el.href = t;
       el.innerHTML = '<span class="now-i">' + (ICONS[icon] || ICONS.alert) + '</span><span class="now-t">' + title + '</span><span class="now-s">' + sub + '</span><span class="now-go" aria-hidden="true">' + (sos ? 'Steps' : '→') + '</span>';
       grid.appendChild(el);
     });
     const head = document.querySelector('.section-header');
-    const after = head || document.querySelector('.content-wrapper h1') ;
+    const after = head ? afterCaveat(head) : document.querySelector('.content-wrapper h1');
     if (after) after.after(nav); else return;
     // Jumping to a part of the page flashes it so the eye lands there.
     nav.addEventListener('click', e => {

@@ -283,6 +283,43 @@ const navShelves = (() => {               // [{name, hrefs}] in NAV_PAGES order,
   }
 }
 
+/* ── 13. UK pass and page fixes ── */
+{
+  // Litres, grams and gsm; Met Office and BBC radio, not NOAA; no maintainer internals on show.
+  const UK = ['index.html', 'quick-reference.html', 'cards.html', 'print-essentials.html', 'index-print.html', 'literature.html', 'maps.html', 'sections/medical.html'];
+  const banned = ['NOAA', 'gallon', '/lb', ' lb ', '110lb', 'pip3 install pypdf', 'Parsing index', 'Books obtained'];
+  for (const f of UK) { const x = read(f); for (const b of banned) if (x.toLowerCase().includes(b.toLowerCase())) fail('uk', `${f}: contains "${b.trim()}"`); }
+  if (read('assets/js/librarian.js').includes('Parsing index')) fail('uk', 'librarian.js shows "Parsing index" on the Reference Library');
+  // The print pages: no US measures left (gallons, quarts, US spellings of litre, cardstock in lb).
+  for (const f of ['quick-reference.html', 'cards.html', 'print-essentials.html', 'index-print.html']) {
+    const x = read(f).replace(/<!-- seo:start[\s\S]*?<!-- seo:end -->/, '');
+    for (const re of [/\/gal\b/, /\bquarts?\b/i, /\/qt\b/, /\bliters?\b/i, /\d ?ft\b/, /\bFRS\b/, /146\.520/]) if (re.test(x)) fail('uk', `${f}: still has ${re}`);
+  }
+  // Stale hard-coded facts on the print pages come from facts.json instead.
+  const qr = read('quick-reference.html'), ip = read('index-print.html');
+  if (/June 2025|Public Domain/.test(qr)) fail('uk', 'quick-reference.html still says "June 2025" or "Public Domain"');
+  if (!/<span data-fact="release_date">/.test(qr)) fail('uk', 'quick-reference.html has no release_date fact span');
+  if (/v1\.3/.test(ip) || !/<span data-fact="version">/.test(ip)) fail('uk', 'index-print.html has a hard-coded version, not a version fact span');
+  // Every image has alt text (including images written by the page's script).
+  for (const f of ['literature.html', 'maps.html'])
+    for (const m of read(f).matchAll(/<img\b[^>]*>/g)) if (!/\salt="[^"]+"/.test(m[0])) fail('alt', `${f}: <img> without alt text: ${m[0].slice(0, 80)}`);
+  // Reference Library: bundled books are marked, and the curated list says it is books to get.
+  const lit = read('literature.html');
+  const bundledFiles = new Set(books.map(b => b.file));
+  const marks = [...lit.matchAll(/data-bundled="([^"]+)"/g)].map(m => m[1]);
+  if (marks.length < 5) fail('literature', `only ${marks.length} curated books marked as bundled`);
+  for (const f of marks) if (!bundledFiles.has(f)) fail('literature', `data-bundled="${f}" is not in library-data.js`);
+  if (!/class="pdf-section-header"[^>]*>[^<]*Recommended/.test(lit)) fail('literature', 'no "Recommended" heading over the curated (not bundled) books');
+  // Offline maps: lead with what it does for a person.
+  const desc = (read('maps.html').match(/<p class="section-desc">([\s\S]*?)<\/p>/) || ['', ''])[1];
+  if (!desc.startsWith('Zoom into your area with no signal.') || /pmtiles/i.test(desc)) fail('maps', 'maps.html lede must start "Zoom into your area with no signal." and not mention pmtiles');
+  // Medical: the caveat is the first thing after the section header.
+  const med = read('sections/medical.html');
+  const after = med.slice(med.indexOf('<div class="section-header">'));
+  const close = after.indexOf('</div>\n  </div>') + '</div>\n  </div>'.length;
+  if (!/^\s*<div class="callout callout-danger"/.test(after.slice(close))) fail('medical', 'the callout-danger caveat must be the first element after the section header');
+}
+
 /* ── Browser checks ─────────────────────────────────────────────── */
 async function browserChecks() {
   let chromium;
@@ -638,6 +675,25 @@ async function browserChecks() {
   await desk.goto(BASE_URL + 'sections/medical.html'); await desk.waitForTimeout(300);
   for (const id of ['fig-cpr-steps', 'fig-choking-steps', 'fig-splint-steps', 'fig-tourniquet-steps', 'fig-recovery-steps'])
     if (!(await desk.$('#' + id + ' .dg-ctl'))) fail('players', `medical.html: ${id} has no controls`);
+
+  // Medical: the caveat stays first under the header once the page's script has run, and
+  // "If this is happening now" is fully visible the moment the page loads (no fade-in).
+  { const pg = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await pg.goto(BASE_URL + 'sections/medical.html', { waitUntil: 'load' });
+    const r = await pg.evaluate(() => {
+      const h = document.querySelector('.section-header'), n = document.querySelector('.now-strip');
+      return { first: !!(h && h.nextElementSibling && h.nextElementSibling.classList.contains('callout-danger')),
+               // the block, everything in it, and everything around it (a page fade-in dims it too)
+               strip: !!n, faded: n ? [n, ...n.querySelectorAll('*')].filter(e => { for (let x = e; x; x = x.parentElement) if (getComputedStyle(x).opacity !== '1') return true; return false; }).length : -1 };
+    });
+    if (!r.first) fail('medical', 'after load, the callout-danger caveat is not the first element after the section header');
+    if (!r.strip) fail('medical', 'no "If this is happening now" block');
+    else if (r.faded) fail('medical', `"If this is happening now" has ${r.faded} element(s) below opacity 1 at load`);
+    // Reference Library: every image the page builds has alt text.
+    await pg.goto(BASE_URL + 'literature.html'); await pg.waitForTimeout(300);
+    const noAlt = await pg.evaluate(() => [...document.querySelectorAll('img')].filter(i => !(i.getAttribute('alt') || '').trim()).length);
+    if (noAlt) fail('alt', `literature.html: ${noAlt} image(s) without alt text after load`);
+    await pg.close(); }
 
   await browser.close();
 }

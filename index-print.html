@@ -83,7 +83,7 @@
   <div class="toolbar"><button onclick="window.print()">⎙ Print this index</button></div>
 
   <h1>Bunker Bot</h1>
-  <p class="sub">Master Index — v1.3 · the whole archive at a glance, for paper</p>
+  <p class="sub">Master Index — v<span data-fact="version">1.4</span> · the whole archive at a glance, for paper</p>
 
   <div class="lead">
     <strong>If the screens are dead and the power is gone:</strong> this folder still works. Open <strong>index.html</strong> in any web browser — no internet needed. The reference books live in the <strong>pdfs/</strong> folder. The offline AI (<strong>Bunker Bot</strong>) needs a local model — see <strong>ai-setup.html</strong>. Print this page and keep it with the drive so the catalogue survives even if nothing will switch on.
@@ -116,7 +116,7 @@ const SECTIONS=[
  ['Salvage, Rebuild &amp; Fuel','Salvage priorities &amp; sources, safe stripping, generator maintenance &amp; rebuild, alternator builds, battery salvage (lead-acid, 18650), biodiesel, SVO, ethanol, wood gas, fuel storage'],
  ['Energy','Solar systems, hand/pedal generators, micro-hydro, wind, wood gas, batteries, EMP/Faraday, fuel storage, rocket stoves, solar cookers, biogas'],
  ['Shelter &amp; Construction','Site selection, emergency shelters, long-term builds, insulation, passive solar, roofing, tools'],
- ['Communications','Ham radio, Baofeng setup, Morse, visual signals, mesh/LoRa, NOAA weather, Faraday, dead drops, no-power crystal radio'],
+ ['Communications','Ham radio, Baofeng setup, Morse, visual signals, mesh/LoRa, weather warnings (Met Office, BBC radio), Faraday, dead drops, no-power crystal radio'],
  ['Navigation &amp; Maps','Topo maps, compass &amp; triangulation, celestial, natural navigation, map-making, urban, star charts'],
  ['Security &amp; Defense','Community watch, perimeter, de-escalation, firearms basics, non-lethal, OPSEC, fortification, bug-out vs bug-in, caching supplies'],
  ['Prepping: Start Here','The 72-hour advice and readiness tiers, what fails in a power cut, myths, budget plan, household plan, practice drills'],
@@ -177,12 +177,12 @@ const TOOLS=[
  ['Group Skill Inventory','Track and score your community’s competencies'],
  ['Planting Calendar','USDA-zone sow/harvest dates by month'],
  ['Stay or Go?','Structured bug-out / shelter-in-place decision'],
- ['Emergency Radio Frequencies','Pre-loaded NOAA, marine, CB, ham, FRS/GMRS'],
+ ['Emergency Radio Frequencies','Pre-loaded marine, CB, aviation and ham channels; add your own'],
  ['Field Pharmacology Guide','Adult dose reference + drug-interaction checker'],
  ['Antibiotic Dosing Calculator','Weight-based pediatric/adult dosing, 8 antibiotics, tablets/mL per dose'],
  ['Survival Timer & Priorities','Rule of 3s + countdown timers for boil/bleach/CPR/tourniquet'],
  ['Celestial Latitude Finder','Latitude from the North Star or noon sun — no GPS'],
- ['Firewood & Heating Estimator','How much seasoned wood to heat a space, in lb and cords'],
+ ['Firewood & Heating Estimator','How much seasoned wood to heat a space'],
  ['Crop Spacing & Seed Planner','Plants per bed and seeds to sow, with germination margin'],
 ];
 const PDFS=[
@@ -226,7 +226,7 @@ $('sections').innerHTML=SECTIONS.map((s,i)=>`<tr><td class="n">${i+1}</td><td cl
 $('tools').innerHTML=TOOLS.map((t,i)=>`<tr><td class="n">${i+1}</td><td class="t">${t[0]}</td><td class="d">${t[1]}</td></tr>`).join('');
 $('pdfs').innerHTML=PDFS.map(p=>`<tr><td class="t">${p[0]}</td><td class="d">${p[1]}</td></tr>`).join('');
 $('quick').innerHTML=QUICK.map(q=>`<tr><td class="t">${q[0]}</td><td class="d">${q[1]}</td></tr>`).join('');
-$('foot').innerHTML=`${SECTIONS.length} sections · ${TOOLS.length} tools · 36 practical skills · ${PDFS.length} bundled reference books &nbsp;·&nbsp; Bunker Bot v1.3 · printed master index. Distribute freely (CC BY-SA 4.0).`;
+$('foot').innerHTML=`${SECTIONS.length} sections · ${TOOLS.length} tools · 36 practical skills · ${PDFS.length} bundled reference books &nbsp;·&nbsp; Bunker Bot · printed master index. Distribute freely (CC BY-SA 4.0).`;
 </script>
 <!-- site:footer:start -->
 <footer class="site-footer no-print">

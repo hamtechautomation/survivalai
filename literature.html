@@ -33,6 +33,7 @@
     .tag-important { background: #2d1a08; color: var(--orange); border: 1px solid #4a2a0a; }
     .tag-nice { background: #0d2a14; color: var(--green); border: 1px solid #1a4a22; }
     .tag-free { background: rgba(74,128,181,0.1); color: var(--blue); border: 1px solid var(--blue-dim); }
+    .tag-bundled { background: rgba(108,192,143,0.1); color: var(--green); border: 1px solid var(--green); }
     .tag-cat { background: #1a1a2a; color: #8a8aaa; border: 1px solid #2a2a3a; }
     .tag-level { background: var(--bg-3); color: var(--text-2); border: 1px solid var(--border); }
     .book-desc { font-size: 0.85em; color: var(--text-1); line-height: 1.55; margin: 0.4rem 0; }
@@ -97,7 +98,7 @@
       .book-card.hidden { display: block !important; }
       .book-title { color: #000 !important; }
       .book-desc, .book-keychapters, .book-author { display: none; }
-      .tag-free, .tag-cat, .tag-level, .tag-critical, .tag-important, .tag-nice { border: 1px solid #999 !important; color: #333 !important; background: #f5f5f5 !important; }
+      .tag-free, .tag-bundled, .tag-cat, .tag-level, .tag-critical, .tag-important, .tag-nice { border: 1px solid #999 !important; color: #333 !important; background: #f5f5f5 !important; }
       .book-link { display: none; }
       .section-divider { color: #000 !important; border-bottom: 1px solid #000 !important; }
     }
@@ -148,14 +149,14 @@
   <div class="content-wrapper">
 
     <header class="section-header">
-      <p style="color:var(--text-2)"><span data-fact="books">33</span> bundled books, 60 curated, all readable offline.</p>
+      <p style="color:var(--text-2)"><span data-fact="books">33</span> bundled books you can read offline, and 60 more worth getting.</p>
       <h1>Reference Library</h1>
-      <p class="section-subtitle">33 PDFs bundled and searchable by Bunker Bot. 60 curated books with acquisition tracking. Add your own resources to the personal library.</p>
+      <p class="section-subtitle">The bundled books are included: open them here with no internet, and Bunker Bot can quote them. The recommended books further down are not included: buy them, borrow them, or download the free ones. Add your own resources to the personal library.</p>
     </header>
 
     <!-- ── BUNDLED PDF LIBRARY ─────────────────────────────── -->
     <div class="pdf-section-header">
-      Bundled PDFs — Available Offline
+      Bundled books: included, open offline
       <button onclick="downloadAllPdfs()" class="btn btn-sm" style="margin-left:auto;font-size:0.75rem;padding:0.25rem 0.75rem;" title="Download every bundled book to your device">Download All</button>
     </div>
     <p style="color:var(--text-2);font-size:0.84em;margin:-0.25rem 0 0.85rem;">These files are included with the app and open directly in your browser — no internet required.</p>
@@ -185,19 +186,15 @@
       <svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h14a2 2 0 012 2v7a2 2 0 01-2 2H5a2 2 0 01-2-2v-7a2 2 0 012-2zM8 10V8a4 4 0 018 0v2M12 3v2M9 15h.01M15 15h.01M9 18h6"/></svg> Bunker Bot Knowledge Base
     </div>
     <p style="color:var(--text-2);font-size:0.84em;margin:-0.25rem 0 0.85rem;">
-      Index the bundled PDFs so Bunker Bot can quote them when answering your questions. This uses keyword search — no internet needed.
+      Load the book index so Bunker Bot can quote the bundled books when answering your questions. No internet needed.
     </p>
 
     <div style="background:var(--bg-1);border:1px solid var(--border);border-radius:6px;padding:1rem 1.1rem;margin-bottom:1rem;">
       <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
         <div id="rag-status-dot" style="width:10px;height:10px;border-radius:50%;background:#555;flex-shrink:0;"></div>
-        <span id="rag-status-text" style="font-size:0.85em;color:var(--text-2);">PDF index not loaded</span>
-        <button class="btn btn-sm" id="rag-load-btn" onclick="loadPdfIndex()" style="font-size:0.75rem;padding:0.25rem 0.75rem;margin-left:auto;">Load Index</button>
+        <span id="rag-status-text" style="font-size:0.85em;color:var(--text-2);">Book index not loaded</span>
+        <button class="btn btn-sm" id="rag-load-btn" onclick="loadPdfIndex()" style="font-size:0.75rem;padding:0.25rem 0.75rem;margin-left:auto;">Load book index</button>
       </div>
-      <p style="color:var(--text-3);font-size:0.78em;margin:0.75rem 0 0;">
-        No index file yet? Run this once from your <code>pdfs/</code> folder:<br>
-        <code style="color:var(--amber);font-size:0.95em;">pip3 install pypdf &amp;&amp; python3 extract.py</code>
-      </p>
     </div>
 
     <div style="background:var(--bg-1);border:1px solid var(--border);border-radius:6px;padding:1rem 1.1rem;margin-bottom:2rem;">
@@ -210,6 +207,9 @@
 
     <!-- ── ADD RESOURCE MODAL ────────────────────────────── -->
 
+
+    <div class="pdf-section-header" style="margin-top:2rem;">Recommended books to get</div>
+    <p style="color:var(--text-2);font-size:0.84em;margin:-0.25rem 0 0.85rem;">Most of these are not included with Bunker Bot. Buy or borrow them, or download the free ones from their links. Books tagged <span class="tag tag-bundled">Bundled</span> are already in the library above.</p>
 
     <div class="reading-72">
       <h3>72-Hour Reading List — If You Only Have a Week</h3>
@@ -240,7 +240,6 @@
     </div>
 
     <div class="lib-stats">
-      <div class="stat-pill">Books obtained: <span id="stat-obtained">0</span> / <span data-lit="curated">60</span></div>
       <div class="stat-pill">Bundled books: <span style="color:var(--green)" data-lit="bundled">33</span></div>
       <div class="stat-pill">Critical tier: <span style="color:var(--red)" data-lit="tier-CRITICAL">21</span></div>
     </div>
@@ -273,7 +272,7 @@
     <div class="section-divider">Medicine &amp; Health <span class="section-count">(12 books)</span></div>
     <div class="book-grid" id="book-grid">
 
-      <div class="book-card" data-tier="CRITICAL" data-cat="medicine" data-free="true" data-id="1">
+      <div class="book-card" data-tier="CRITICAL" data-cat="medicine" data-free="true" data-id="1" data-bundled="where-there-is-no-doctor.pdf">
         <div class="book-header">
           <input type="checkbox" class="book-check" onchange="toggleObtained(this,'1')">
           <div>
@@ -284,6 +283,7 @@
         <div class="book-meta">
           <span class="tag tag-critical">CRITICAL</span>
           <span class="tag tag-cat">Medicine</span>
+          <span class="tag tag-bundled">Bundled</span>
           <span class="tag tag-free">FREE PDF</span>
           <span class="tag tag-level">Beginner</span>
         </div>
@@ -292,7 +292,7 @@
         <a class="book-link" href="https://hesperian.org/books-and-resources/" target="_blank" rel="noopener">Free PDF → hesperian.org</a>
       </div>
 
-      <div class="book-card" data-tier="CRITICAL" data-cat="medicine" data-free="true" data-id="2">
+      <div class="book-card" data-tier="CRITICAL" data-cat="medicine" data-free="true" data-id="2" data-bundled="where-there-is-no-dentist.pdf">
         <div class="book-header">
           <input type="checkbox" class="book-check" onchange="toggleObtained(this,'2')">
           <div>
@@ -303,6 +303,7 @@
         <div class="book-meta">
           <span class="tag tag-critical">CRITICAL</span>
           <span class="tag tag-cat">Medicine</span>
+          <span class="tag tag-bundled">Bundled</span>
           <span class="tag tag-free">FREE PDF</span>
           <span class="tag tag-level">Beginner</span>
         </div>
@@ -311,7 +312,7 @@
         <a class="book-link" href="https://hesperian.org/books-and-resources/" target="_blank" rel="noopener">Free PDF → hesperian.org</a>
       </div>
 
-      <div class="book-card" data-tier="CRITICAL" data-cat="medicine" data-free="true" data-id="3">
+      <div class="book-card" data-tier="CRITICAL" data-cat="medicine" data-free="true" data-id="3" data-bundled="emergency-war-surgery.pdf">
         <div class="book-header">
           <input type="checkbox" class="book-check" onchange="toggleObtained(this,'3')">
           <div>
@@ -322,6 +323,7 @@
         <div class="book-meta">
           <span class="tag tag-critical">CRITICAL</span>
           <span class="tag tag-cat">Medicine</span>
+          <span class="tag tag-bundled">Bundled: 5th edition</span>
           <span class="tag tag-free">FREE PDF</span>
           <span class="tag tag-level">Advanced</span>
         </div>
@@ -330,7 +332,7 @@
         <a class="book-link" href="https://www.cs.amedd.army.mil/borden/FileDownloadpublic.aspx?docid=e86c4bf6-23c0-42e3-97d9-6bf6c38e2b3d" target="_blank" rel="noopener">Free PDF → cs.amedd.army.mil</a>
       </div>
 
-      <div class="book-card" data-tier="CRITICAL" data-cat="medicine" data-free="true" data-id="4">
+      <div class="book-card" data-tier="CRITICAL" data-cat="medicine" data-free="true" data-id="4" data-bundled="nuclear-war-survival.pdf">
         <div class="book-header">
           <input type="checkbox" class="book-check" onchange="toggleObtained(this,'4')">
           <div>
@@ -341,6 +343,7 @@
         <div class="book-meta">
           <span class="tag tag-critical">CRITICAL</span>
           <span class="tag tag-cat">Medicine</span>
+          <span class="tag tag-bundled">Bundled</span>
           <span class="tag tag-free">FREE PDF</span>
           <span class="tag tag-level">Beginner</span>
         </div>
@@ -525,7 +528,7 @@
         <div class="book-keychapters"><strong>Read first:</strong> Chapter 2 (Soil), Chapter 5 (Vegetables Worth Growing), Chapter 9 (Seed Saving)</div>
       </div>
 
-      <div class="book-card" data-tier="CRITICAL" data-cat="agriculture" data-free="true" data-id="15">
+      <div class="book-card" data-tier="CRITICAL" data-cat="agriculture" data-free="true" data-id="15" data-bundled="humanure-handbook.pdf">
         <div class="book-header">
           <input type="checkbox" class="book-check" onchange="toggleObtained(this,'15')">
           <div>
@@ -536,6 +539,7 @@
         <div class="book-meta">
           <span class="tag tag-critical">CRITICAL</span>
           <span class="tag tag-cat">Agriculture</span>
+          <span class="tag tag-bundled">Bundled</span>
           <span class="tag tag-free">FREE PDF</span>
           <span class="tag tag-level">Beginner</span>
         </div>
@@ -742,7 +746,7 @@
         <div class="book-desc">Originally a Reader's Digest publication, this is an illustrated guide to traditional skills: building shelters, creating warmth, growing and preserving food, home crafts (spinning, weaving, pottery), and working with wood and metal. Excellent illustrations make complex processes accessible. A solid complement to Emery's Encyclopedia with strong coverage of building and craft skills.</div>
       </div>
 
-      <div class="book-card" data-tier="IMPORTANT" data-cat="engineering" data-free="true" data-id="28">
+      <div class="book-card" data-tier="IMPORTANT" data-cat="engineering" data-free="true" data-id="28" data-bundled="fm-21-76-survival-1957.pdf">
         <div class="book-header">
           <input type="checkbox" class="book-check" onchange="toggleObtained(this,'28')">
           <div>
@@ -753,6 +757,7 @@
         <div class="book-meta">
           <span class="tag tag-important">IMPORTANT</span>
           <span class="tag tag-cat">Engineering</span>
+          <span class="tag tag-bundled">Bundled: 1957 edition</span>
           <span class="tag tag-free">FREE PDF</span>
           <span class="tag tag-level">Beginner</span>
         </div>
@@ -894,7 +899,7 @@
         <div class="book-keychapters"><strong>Read first:</strong> Chapter 2 (Building Emergency Comm Capability), Chapter 4 (Operating), Chapter 7 (Digital Modes)</div>
       </div>
 
-      <div class="book-card" data-tier="IMPORTANT" data-cat="comms" data-free="true" data-id="37">
+      <div class="book-card" data-tier="IMPORTANT" data-cat="comms" data-free="true" data-id="37" data-bundled="fm-6-02-signal-ops.pdf">
         <div class="book-header">
           <input type="checkbox" class="book-check" onchange="toggleObtained(this,'37')">
           <div>
@@ -905,6 +910,7 @@
         <div class="book-meta">
           <span class="tag tag-important">IMPORTANT</span>
           <span class="tag tag-cat">Comms</span>
+          <span class="tag tag-bundled">Bundled</span>
           <span class="tag tag-free">FREE PDF</span>
           <span class="tag tag-level">Advanced</span>
         </div>
@@ -980,7 +986,7 @@
         <div class="book-keychapters"><strong>Read first:</strong> Chapter 1 (Survival Philosophy), Chapter 3 (Making Camp), Chapter 4 (Food &amp; Water)</div>
       </div>
 
-      <div class="book-card" data-tier="CRITICAL" data-cat="security" data-free="true" data-id="42">
+      <div class="book-card" data-tier="CRITICAL" data-cat="security" data-free="true" data-id="42" data-bundled="ranger-handbook.pdf">
         <div class="book-header">
           <input type="checkbox" class="book-check" onchange="toggleObtained(this,'42')">
           <div>
@@ -991,6 +997,7 @@
         <div class="book-meta">
           <span class="tag tag-critical">CRITICAL</span>
           <span class="tag tag-cat">Security</span>
+          <span class="tag tag-bundled">Bundled</span>
           <span class="tag tag-free">FREE PDF</span>
           <span class="tag tag-level">Advanced</span>
         </div>
@@ -1046,7 +1053,7 @@
         <div class="book-desc">Swiss military manual on civilian guerrilla resistance — originally written to prepare the Swiss civilian population for resistance in case of occupation. Covers organization, security, sabotage, evasion, and living covertly under hostile control. Historically important and practically relevant for communities that may face occupation or oppression in a collapse scenario.</div>
       </div>
 
-      <div class="book-card" data-tier="IMPORTANT" data-cat="security" data-free="true" data-id="46">
+      <div class="book-card" data-tier="IMPORTANT" data-cat="security" data-free="true" data-id="46" data-bundled="art-of-war-sun-tzu.pdf">
         <div class="book-header">
           <input type="checkbox" class="book-check" onchange="toggleObtained(this,'46')">
           <div>
@@ -1057,6 +1064,7 @@
         <div class="book-meta">
           <span class="tag tag-important">IMPORTANT</span>
           <span class="tag tag-cat">Security</span>
+          <span class="tag tag-bundled">Bundled</span>
           <span class="tag tag-free">FREE PDF</span>
           <span class="tag tag-level">Beginner</span>
         </div>
@@ -1458,7 +1466,7 @@
       var name = b.file.replace(/\.pdf$/, '');
       var lic = /crown|uk gov/i.test(b.license) ? 'pdf-badge-uk' : 'pdf-badge-domain';
       return '<div class="pdf-card" data-file="' + esc(b.file) + '">' +
-        '<div class="pdf-card-head"><img class="pdf-cover" src="assets/covers/' + name + '.jpg" alt="" loading="lazy" width="60" height="80" onerror="this.remove()">' +
+        '<div class="pdf-card-head"><img class="pdf-cover" src="assets/covers/' + name + '.jpg" alt="Cover of ' + esc(b.title) + '" loading="lazy" width="60" height="80" onerror="this.remove()">' +
         '<div><div class="pdf-card-title">' + esc(b.title) + '</div><div class="pdf-card-author">' + esc(b.author) + '</div></div></div>' +
         '<div class="pdf-card-desc">' + esc(b.desc) + '</div>' +
         '<div class="pdf-card-meta"><span class="pdf-badge pdf-badge-size">' + esc(b.size) + '</span><span class="pdf-badge ' + lic + '">' + esc(b.license) + '</span></div>' +
@@ -1493,7 +1501,6 @@
 
     function saveObtained() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify([...obtained]));
-      document.getElementById('stat-obtained').textContent = obtained.size;
     }
 
     function toggleObtained(cb, id) {
@@ -1550,7 +1557,6 @@
 
     function initUI() {
       loadObtained();
-      document.getElementById('stat-obtained').textContent = obtained.size;
 
       // Restore checkbox states
       document.querySelectorAll('.book-card').forEach(card => {
@@ -1665,7 +1671,7 @@
       var link = card.querySelector('.book-link');
       var tags = [].map.call(card.querySelectorAll('.book-meta .tag'), function (t) {
         var c = t.className;
-        return { text: t.textContent.trim(), tone: /critical/.test(c) ? 'critical' : /important/.test(c) ? 'important' : /nice/.test(c) ? 'nice' : /free/.test(c) ? 'info' : 'muted' };
+        return { text: t.textContent.trim(), tone: /critical/.test(c) ? 'critical' : /important/.test(c) ? 'important' : /nice/.test(c) ? 'nice' : /bundled/.test(c) ? 'ok' : /free/.test(c) ? 'info' : 'muted' };
       });
       var hues = HUES[card.dataset.cat] || ['slate'];
       var rank = card.dataset.tier === 'CRITICAL' ? 0 : card.dataset.tier === 'IMPORTANT' ? 1 : 2;
@@ -1901,7 +1907,7 @@
       const ok = await Librarian.loadPdfChunks(msg => { txt.textContent = msg; });
       if (ok) {
         dot.style.background = '#27ae60';
-        txt.textContent = `✓  ${Librarian.getPdfChunkCount()} chunks loaded — Bunker Bot will now cite the library the library`;
+        txt.textContent = 'Book index ready: Bunker Bot can quote the bundled books.';
         btn.textContent = 'Reload';
       } else {
         dot.style.background = '#e74c3c';
@@ -1929,7 +1935,7 @@
         if (txt) txt.textContent = msg;
         if (Librarian.isPdfIndexed()) {
           if (dot) dot.style.background = '#27ae60';
-          if (txt) txt.textContent = `✓  ${Librarian.getPdfChunkCount()} chunks loaded — Bunker Bot will now cite the library the library`;
+          if (txt) txt.textContent = 'Book index ready: Bunker Bot can quote the bundled books.';
           if (btn) { btn.textContent = 'Reload'; }
         }
       });

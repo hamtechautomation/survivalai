@@ -2688,8 +2688,7 @@ body.mode-hc .sec-art { --art: #fff; }
    MICRO-INTERACTIONS
    ============================================= */
 
-.main-content { animation: page-in .35s ease both; }
-@keyframes page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* No page fade-in: guides (and their "If this is happening now" block) are fully visible at load. */
 
 .btn, .quick-tile, .sos-tile, .palette-item, .view-toggle-btn, .seg button, .filter-btn, .pagination-btn { -webkit-tap-highlight-color: transparent; }
 .btn:active, .quick-tile:active, .sos-tile:active, .pagination-btn:active, .filter-btn:active { transform: translateY(1px) scale(.98); }
@@ -2708,7 +2707,7 @@ body.mode-hc .sec-art { --art: #fff; }
 @keyframes sos-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
 .sos-btn .ui-icon { animation: sos-pulse 2.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .main-content, .quick-emergency svg, .sos-btn .ui-icon { animation: none !important; }
+  .quick-emergency svg, .sos-btn .ui-icon { animation: none !important; }
   .btn:active, .quick-tile:active, .sos-tile:active { transform: none; }
 }
 /* One divider under a section header, not two (meta row + header both drew one) */
@@ -3231,7 +3230,6 @@ figure.dg:hover .dg-skyturn, figure.dg:hover .dg-sky-lab, figure.dg:focus-within
   background: linear-gradient(135deg, color-mix(in srgb, var(--c) 12%, var(--bg-2)), var(--bg-2) 70%);
   border: 1px solid color-mix(in srgb, var(--c) 35%, var(--border)); border-left: 5px solid var(--c); border-radius: 12px;
   transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-  animation: now-in .45s cubic-bezier(.2, .7, .3, 1) both; animation-delay: calc(var(--i, 0) * 70ms);
 }
 .now-card:hover, .now-card:focus-visible { transform: translateY(-2px); box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--c) 60%, transparent); border-color: var(--c); color: var(--text-0); }
 .now-card:focus-visible { outline: 3px solid var(--amber-light); outline-offset: 2px; }
@@ -3243,7 +3241,6 @@ figure.dg:hover .dg-skyturn, figure.dg:hover .dg-sky-lab, figure.dg:focus-within
 .now-go { position: absolute; right: .75rem; top: .85rem; font: 800 .72rem var(--font); color: var(--c); transition: transform .18s ease; }
 .now-card:hover .now-go { transform: translateX(3px); }
 .now-red { --c: #e06060; } .now-orange { --c: var(--orange); } .now-blue { --c: #6fa3d8; } .now-amber { --c: var(--amber); } .now-green { --c: #6cc08f; }
-@keyframes now-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (max-width: 600px) {
   .now-grid { grid-template-columns: 1fr 1fr; gap: .5rem; }
   .now-card { min-height: 104px; padding: .7rem .7rem .7rem .75rem; }

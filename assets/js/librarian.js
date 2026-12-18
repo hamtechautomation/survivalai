@@ -94,19 +94,19 @@ const Librarian = (() => {
     if (pdfLoaded || pdfLoading) return pdfLoaded;
     pdfLoading = true;
     try {
-      onProgress?.('Fetching PDF index...');
+      onProgress?.('Loading the book index…');
       const inSub = window.location.pathname.match(/\/(sections|pdfs)\//);
       const r = await fetch((inSub ? '../' : '') + 'search/pdf-chunks.json');
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      onProgress?.('Parsing index...');
+      onProgress?.('Reading the book index…');
       const data = await r.json();
       pdfChunks = data.chunks || [];
       pdfLoaded = pdfChunks.length > 0;
-      onProgress?.(pdfLoaded ? `Loaded ${pdfChunks.length} chunks.` : 'Empty index.');
+      onProgress?.(pdfLoaded ? 'Book index ready.' : 'The book index is empty.');
     } catch (e) {
       pdfChunks = [];
       pdfLoaded = false;
-      onProgress?.('Not found — run extract.py first.');
+      onProgress?.('This copy has no book index, so Bunker Bot answers from the guides only.');
     }
     pdfLoading = false;
     return pdfLoaded;

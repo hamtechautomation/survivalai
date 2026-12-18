@@ -108,7 +108,7 @@
     if (item.author) titles.appendChild(el('div', 'shelf-pop-author', item.author));
     if (item.cover) {
       var img = el('img', 'shelf-pop-cover');
-      img.src = item.cover; img.alt = '';
+      img.src = item.cover; img.alt = item.title ? 'Cover of ' + item.title : 'Book cover';
       img.onerror = function () { img.replaceWith(swatch); };
       head.appendChild(img);
     } else head.appendChild(swatch);
