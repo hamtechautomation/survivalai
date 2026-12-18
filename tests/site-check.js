@@ -179,6 +179,15 @@ else {
   if (tracked) fail('book', `book images are committed to the public repo: ${tracked.split('\n')[0]}`);
 }
 
+/* ── 10. Home page ── */
+{
+  const h = read('home.html');
+  for (const id of ['what','try','install','inside','book','honest']) if (!idsIn(h).has(id)) fail('home', `home.html has no #${id}`);
+  if (!h.includes('The survival library that works with the internet off.')) fail('home', 'hero H1 text changed');
+  const a = exists('assets/home-answers.json') ? JSON.parse(read('assets/home-answers.json')) : [];
+  if (a.length !== 3 || a.some(x => !x.cites.length || !x.model || !x.recorded)) fail('home', 'home-answers.json needs 3 recorded answers with citations');
+}
+
 /* ── Browser checks ─────────────────────────────────────────────── */
 async function browserChecks() {
   let chromium;

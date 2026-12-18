@@ -145,12 +145,91 @@ def snapshot_html(page, facts):
     return '\n'.join(out) + '\n'
 
 
+def _esc(s):
+    return str(s).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
+
+
+def _inline(s):
+    s = _esc(s)
+    # The model sometimes starts a warning with the emoji; the page draws it with the site's own line icon instead.
+    s = re.sub('\u26a0\ufe0f?\\s*', lambda m: icon('warning') + ' ', s)
+    s = re.sub(r'\*\*([^*]+)\*\*', r'<strong>\1</strong>', s)
+    return re.sub(r'(?<![*\w])\*([^*\n]+)\*(?![*\w])', r'<em>\1</em>', s)
+
+
+def answer_markup(text):
+    """Bunker Bot's reply (Markdown, as the model wrote it) as HTML: paragraphs, lists, bold. The words are not changed."""
+    out, items, kind = [], [], None
+
+    def flush():
+        nonlocal items, kind
+        if items:
+            out.append('<%s>%s</%s>' % (kind, ''.join('<li>%s</li>' % i for i in items), kind))
+        items, kind = [], None
+
+    para = []
+
+    def end_para():
+        if para:
+            out.append('<p>%s</p>' % '<br>'.join(_inline(l) for l in para))
+            para.clear()
+
+    for line in text.split('\n'):
+        s = line.strip()
+        m_ol = re.match(r'^\d+[.)]\s+(.*)', s)
+        m_ul = re.match(r'^[-*•]\s+(.*)', s)
+        if m_ol or m_ul:
+            end_para()
+            k = 'ol' if m_ol else 'ul'
+            if kind and kind != k:
+                flush()
+            kind = k
+            items.append(_inline((m_ol or m_ul).group(1)))
+        elif not s:
+            end_para()
+            flush()
+        else:
+            flush()
+            s = re.sub(r'^#{1,6}\s+(.*)', r'**\1**', s)        # a heading reads as a bold line
+            para.append(s)
+    end_para()
+    flush()
+    return ''.join(out)
+
+
+MONTHS = ('January February March April May June July August September October November December').split()
+
+
+def answers_html(page, facts, answers=None):
+    """The home page's "Ask it something": one chip and one recorded answer per item in assets/home-answers.json."""
+    if answers is None:
+        with open(os.path.join(ROOT, 'assets', 'home-answers.json'), encoding='utf-8') as f:
+            answers = json.load(f)
+    chips, panels = [], []
+    for i, a in enumerate(answers, 1):
+        chips.append('  <button type="button" class="ask-chip" aria-pressed="%s" aria-controls="ans-%d">%s</button>'
+                     % ('true' if i == 1 else 'false', i, _esc(a['q'])))
+        y, m, d = (int(n) for n in a['recorded'].split('-'))
+        cites = ''.join('<li>%s &middot; p.%d</li>' % (_esc(c['book']), c['page']) for c in a['cites'])
+        panels += [
+            '<article class="ask-answer" id="ans-%d"%s aria-label="Bunker Bot&rsquo;s answer">' % (i, '' if i == 1 else ' hidden'),
+            '  <p class="ask-q">%s</p>' % _esc(a['q']),
+            '  <div class="ask-text">%s</div>' % answer_markup(a['answer']),
+            '  <ul class="ask-cites" aria-label="Sources it used">%s</ul>' % cites,
+            '  <p class="ask-meta">Recorded %d %s %d with %s</p>' % (d, MONTHS[m - 1], y, _esc(a['model'])),
+            '</article>',
+        ]
+    return '\n'.join(['', '<div class="ask-chips" role="group" aria-label="Questions to ask">'] + chips + ['</div>',
+                      '<div class="ask-panel">'] + panels + ['</div>', ''])
+
+
 # name -> function(page, facts) -> html body for that block.
 BLOCKS = {
     'header': lambda page, facts: header_html(page),
     'footer': footer_html,
     'buy': buy_html,
     'snapshot': snapshot_html,
+    'answers': answers_html,
 }
 
 

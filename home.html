@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Bunker Bot — a complete, fully-offline survival library. 59 sections, 33 reference books, an AI that cites its sources, and offline maps. Free. Runs off a USB stick, even a Raspberry Pi.">
+  <meta name="description" content="A free survival library for UK homes that works with the internet off: 59 guides, 33 reference books, offline maps, and a small AI that answers from them and shows you the page.">
   <meta name="theme-color" content="#070a09">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
@@ -16,253 +16,134 @@
   <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="stylesheet" href="assets/css/style.css">
   <style>
-    @font-face{font-family:'Inter';font-display:swap;font-weight:100 900;src:url('assets/fonts/inter-latin-wght-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-    @font-face{font-family:'Bitter';font-display:swap;font-weight:100 900;src:url('assets/fonts/bitter-latin-wght-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-    :root{
-      --bg-0:#070a09; --bg-1:#0c110f; --bg-2:#121a16; --bg-3:#182019; --bg-4:#1e2820;
-      --text-0:#eceee0; --text-1:#c4cebc; --text-2:#8a9e86; --text-3:#4d6048;
-      --amber:#c9a94e; --amber-light:#e8c96e; --amber-dim:#7a6430;
-      --green:#4b9e6a; --red:#c84848; --orange:#c87a40; --blue:#4a80b5;
-      --border:#243028; --border-hi:#3a4838;
-      --font:'Inter','Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
-      --font-display:'Bitter',Georgia,serif;
-      --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+    body { background: var(--bg-1); }
+    .hm { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .hm :focus-visible { outline: 2px solid var(--amber-light); outline-offset: 3px; }
+    .hm p { color: var(--text-1); }
+    .hm a:not(.btn) { color: var(--amber-light); }
+    .hm section { border-top: 1px solid var(--border); padding: 4.5rem 0; scroll-margin-top: var(--header-h); }
+    .hm h2 { border: 0; padding: 0; margin: 0 0 .7rem; font-size: clamp(2.1rem, 5vw, 2.9rem); line-height: 1; color: var(--amber-light); }
+    .hm h3 { margin: 0 0 .45rem; font-size: 1.65rem; line-height: 1.05; color: var(--text-0); }
+    .hm .intro { max-width: 52ch; margin: 0 0 2.2rem; font-size: 1.05rem; }
+    .hm .btn { min-height: 48px; padding: .7rem 1.5rem; font-size: 1rem; }
+    .hm .btn-outline { color: var(--text-0); border-color: var(--amber-dim); }
+    .hm .btn-outline:hover { color: var(--amber-light); border-color: var(--amber); }
+    .actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+
+    /* Hero: the claim on the left, two plates pinned up on the right */
+    .hm-hero { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 2.5rem; align-items: center; padding: 3.8rem 0 4.6rem; }
+    .hm-hero h1 { font-size: clamp(2.4rem, 5vw, 3.1rem); line-height: .98; color: var(--text-0); margin: 0 0 1.3rem; max-width: 16ch; }
+    .hm-hero .lede { font: 400 clamp(1.1rem, 1.9vw, 1.28rem)/1.55 'Bitter', Georgia, serif; color: var(--text-1); max-width: 40ch; margin: 0 0 2rem; }
+    .hm-art { position: relative; height: 480px; }
+    .hm-art .sheet { position: absolute; box-shadow: 0 2px 3px rgba(0,0,0,.5), 0 28px 60px rgba(0,0,0,.7); }
+    .hm-art .sheet-a { --rot: 3deg; width: 290px; right: 4%; top: 0; }
+    .hm-art .sheet-b { --rot: -5deg; width: 190px; left: 4%; bottom: 0; }
+    .hm-art .sheet-b .tape { width: 4.6rem; margin-left: -2.3rem; transform: rotate(4deg); }
+
+    /* Ask it something: questions on the left, the recorded answer on the right */
+    .ask { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); grid-template-rows: auto auto 1fr; column-gap: 3rem; align-items: start;
+      grid-template-areas: 'head panel' 'chips panel' 'note panel'; }
+    .ask-head { grid-area: head; } .ask-chips { grid-area: chips; } .ask-panel { grid-area: panel; } .ask-note { grid-area: note; }
+    .ask .intro { margin-bottom: 1.6rem; }
+    .ask-chips { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; margin: 0 0 1.6rem; }
+    .ask-chip { font: 600 1rem/1.3 var(--font); text-align: left; color: var(--text-0); background: transparent; cursor: pointer;
+      border: 1px solid var(--amber-dim); border-radius: 22px; padding: .65rem 1.1rem; min-height: 44px; }
+    .ask-chip:hover { border-color: var(--amber); color: var(--amber-light); }
+    .ask-chip[aria-pressed=true] { background: var(--amber); border-color: var(--amber); color: var(--bg-0); }
+    .ask-note { font-size: var(--fs-sm); color: var(--text-2) !important; max-width: 40ch; }
+    .ask-panel { background: var(--bg-2); border: 1px solid var(--border-hi); border-radius: 10px; padding: 1.5rem 1.6rem 1.3rem; }
+    .ask-q { font: 600 1.1rem/1.35 'Bitter', Georgia, serif; color: var(--text-0) !important; margin: 0 0 1rem; padding-left: .8rem; border-left: 3px solid var(--amber); }
+    .ask-text { color: var(--text-1); line-height: 1.65; }
+    .ask-text p, .ask-text ul, .ask-text ol { margin: 0 0 .8rem; }
+    .ask-text ul, .ask-text ol { padding-left: 1.3rem; }
+    .ask-text li { margin: 0 0 .35rem; }
+    .ask-text strong { color: var(--text-0); }
+    .ask-text .ui-icon { width: 1.05em; height: 1.05em; margin: 0 .1em 0 0; vertical-align: -.15em; color: #e07a6a; }
+    .ask-cites { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: 1.1rem 0 .6rem; padding: 1rem 0 0; border-top: 1px solid var(--border-hi); }
+    .ask-cites::before { content: 'From the library:'; font-size: var(--fs-sm); color: var(--text-2); margin-right: .2rem; }
+    .ask-cites li::marker, .shelves li::marker { content: none; }
+    .ask-cites li { font: 500 .78rem/1.3 var(--mono); color: var(--amber-light); border: 1px dashed var(--amber-dim); border-radius: 4px; padding: .25rem .5rem; }
+    .ask-meta { font: 500 .75rem var(--mono); color: var(--text-2) !important; margin: 0; }
+    .ask-answer.typing .ask-cites, .ask-answer.typing .ask-meta { visibility: hidden; }
+
+    /* What it does: three wide rows, each with a real screenshot */
+    .does { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: 3rem; align-items: center; padding: 1.6rem 0; }
+    .does:nth-of-type(even) .shot { order: -1; }
+    .does p { max-width: 40ch; margin: 0; font-size: 1.05rem; }
+    .shot { margin: 0; }
+    .shot img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border-hi); box-shadow: 0 18px 44px rgba(0,0,0,.5); }
+
+    /* Install: one line per computer; install.html has the rest */
+    .inst-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1rem; }
+    .inst-tabs[hidden] { display: none; }
+    .inst-tabs [role=tab] { font: 600 .95rem var(--font); color: var(--text-1); cursor: pointer; background: transparent;
+      border: 1px solid var(--border-hi); border-radius: 6px; padding: .5rem 1rem; min-height: 44px; }
+    .inst-tabs [role=tab]:hover { color: var(--amber-light); }
+    .inst-tabs [role=tab][aria-selected=true] { border-color: var(--amber); color: var(--amber-light); background: var(--bg-2); }
+    .inst-panel h3 { font-size: 1.3rem; margin: 1.4rem 0 .2rem; }
+    .tabbed .inst-panel h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .cmd { position: relative; display: flex; gap: .8rem; align-items: flex-start; max-width: 780px; margin: 1.1rem 0 1rem;
+      background: var(--paper); color: #1d1a14; border-radius: 2px; padding: 1.1rem 1rem .9rem;
+      box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.4); }
+    .cmd .tape { top: -.65rem; left: 1.4rem; margin-left: 0; width: 4.5rem; height: 1.3rem; }
+    .cmd pre { flex: 1; min-width: 0; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; color: inherit;
+      font: 500 .9rem/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .cmd code { white-space: inherit; background: none; border: 0; padding: 0; color: inherit; font: inherit; }
+    .copy { flex: none; min-height: 36px; min-width: 4.6rem; font: 700 .8rem var(--font); cursor: pointer;
+      background: #1d1a14; color: var(--paper); border: 0; border-radius: 4px; padding: .4rem .8rem; }
+    .copy:hover { background: #3a3428; }
+    .hm .copy:focus-visible { outline: 2px solid #1d1a14; outline-offset: 2px; }
+    .inst-after { max-width: 62ch; }
+
+    /* What's inside: eight shelves, then the reference books on a drawn shelf */
+    .shelves { list-style: none; margin: 0 0 3rem; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.8rem 2rem; }
+    .shelves li { border-top: 2px solid var(--amber-dim); padding-top: .8rem; }
+    .shelves h3 { font-size: 1.45rem; color: var(--amber-light); }
+    .shelves a { font-size: .95rem; line-height: 1.45; }
+    .books-cap { margin: 0 0 .4rem; }
+    .hm .shelf-row { flex-wrap: nowrap; overflow-x: auto; background-attachment: local; scrollbar-color: var(--amber-dim) transparent; }
+
+    /* The book: one plate, large, and two lines */
+    .bk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; align-items: center; }
+    .bk .sheet { --rot: -2deg; width: min(100%, 440px); justify-self: center; box-shadow: 0 2px 3px rgba(0,0,0,.5), 0 26px 56px rgba(0,0,0,.65); }
+    .bk-line { font: 600 clamp(1.3rem, 2.6vw, 1.6rem)/1.3 'Bitter', Georgia, serif; color: var(--text-0) !important; margin: 0 0 .9rem; max-width: 26ch; }
+    .bk p + p { margin: 0 0 1.8rem; max-width: 44ch; }
+    .buy-btn[disabled] { background: transparent; color: var(--amber-light); border: 1px dashed var(--amber); cursor: default; }
+
+    /* Honest bit */
+    .honest p { max-width: 60ch; font-size: 1.08rem; }
+    .honest .why { font: 400 clamp(1.12rem, 2vw, 1.3rem)/1.6 'Bitter', Georgia, serif; color: var(--text-0); }
+    .medical { margin-top: 1.6rem; padding: 1rem 1.2rem; border-left: 3px solid var(--red); background: var(--bg-2); border-radius: 0 6px 6px 0; max-width: 62ch; }
+    .medical p { margin: 0; }
+    .medical strong { color: var(--text-0); }
+
+    @media (max-width: 900px) {
+      .hm-hero { grid-template-columns: 1fr; gap: 1.5rem; padding: 2.4rem 0 3.4rem; }
+      .hm-art { height: 360px; max-width: 440px; width: 100%; justify-self: center; }
+      .hm-art .sheet-a { width: 56%; right: 3%; }
+      .hm-art .sheet-b { width: 38%; left: 3%; }
+      .does, .bk { grid-template-columns: 1fr; gap: 1.6rem; }
+      .ask { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: 'head' 'chips' 'panel' 'note'; }
+      .ask-note { margin-top: 1rem; }
+      .does:nth-of-type(even) .shot { order: 0; }
+      .shelves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bk .sheet { width: min(88%, 420px); }
     }
-    *{box-sizing:border-box;margin:0;padding:0}
-    html{scroll-behavior:smooth}
-    body{background:var(--bg-0);color:var(--text-1);font-family:var(--font);line-height:1.65;
-      -webkit-font-smoothing:antialiased;overflow-x:hidden}
-    a{color:var(--amber);text-decoration:none}
-    .wrap{max-width:1120px;margin:0 auto;padding:0 1.25rem}
-    section{padding:4.5rem 0}
-    h1,h2,h3{font-family:var(--font-display);color:var(--text-0);line-height:1.15;letter-spacing:-.02em}
-    .eyebrow{color:var(--amber);font-size:.8rem;font-weight:700;letter-spacing:.14em;
-      text-transform:uppercase;margin-bottom:.7rem}
-    .muted{color:var(--text-2)}
-
-    /* ── top bar ── */
-    .topbar{position:sticky;top:0;z-index:40;background:rgba(7,10,9,.82);
-      backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-    .topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
-    .brand{display:flex;align-items:center;gap:.5rem;font-weight:800;color:var(--text-0);font-size:1.02rem}
-    .brand .bolt{color:var(--amber);filter:drop-shadow(0 0 8px rgba(201,169,78,.5))}
-    .topnav{display:flex;gap:1.3rem;align-items:center;font-size:.9rem}
-    .topnav a{color:var(--text-2)}.topnav a:hover{color:var(--amber)}
-    .topnav .btn-mini{background:var(--amber);color:var(--bg-0);padding:.4rem .9rem;border-radius:7px;font-weight:700}
-    @media(max-width:760px){.topnav a:not(.btn-mini){display:none}}
-
-    /* ── buttons ── */
-    .btn{display:inline-flex;align-items:center;gap:.5rem;font-weight:700;font-size:1rem;
-      padding:.8rem 1.6rem;border-radius:9px;border:1px solid transparent;cursor:pointer;transition:.18s}
-    .btn-primary{background:var(--amber);color:var(--bg-0);box-shadow:0 0 0 rgba(201,169,78,.5)}
-    .btn-primary:hover{background:var(--amber-light);box-shadow:0 6px 26px rgba(201,169,78,.28);transform:translateY(-1px)}
-    .btn-ghost{background:transparent;color:var(--text-0);border-color:var(--border-hi)}
-    .btn-ghost:hover{border-color:var(--amber);color:var(--amber)}
-
-    /* ── hero ── */
-    .hero{position:relative;padding:3rem 0 3.5rem;overflow:hidden;border-bottom:1px solid var(--border)}
-    .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:2.5rem;align-items:center}
-    @media(max-width:880px){.hero-grid{grid-template-columns:1fr;gap:1.5rem}}
-    .hero h1{font-size:clamp(2.1rem,5.5vw,3.4rem);font-weight:800;margin-bottom:1rem}
-    .hero h1 .glow{color:var(--amber);text-shadow:0 0 22px rgba(201,169,78,.45)}
-    .hero-sub{font-size:clamp(1.02rem,2.2vw,1.2rem);color:var(--text-1);max-width:34ch;margin-bottom:1.5rem}
-    .hero-cta{display:flex;gap:.8rem;flex-wrap:wrap}
-    .hero-trust{margin-top:1.1rem;font-size:.82rem;color:var(--text-3);display:flex;gap:1rem;flex-wrap:wrap}
-    .hero-trust span{display:inline-flex;align-items:center;gap:.35rem}
-
-    /* ── cinematic scene ── */
-    .scene{width:100%;aspect-ratio:16/11;background:linear-gradient(#0a1016,#0c0f0d 55%,#070a09);
-      border:1px solid var(--border);border-radius:14px;overflow:hidden;display:block}
-    /* one coordinated 8s loop: city lit → strike → buildings go dark → bunker powers on → hold → loop */
-    .flash{opacity:0;animation:flash 8s ease-out infinite}
-    @keyframes flash{0%,24%,100%{opacity:0}26%{opacity:.9}28%{opacity:.15}29.5%{opacity:.7}32%{opacity:0}}
-    .bolt-strike{opacity:0;animation:bolt 8s ease-out infinite}
-    @keyframes bolt{0%,25%,33%,100%{opacity:0}26%{opacity:1}27%{opacity:.2}29%{opacity:.85}31%{opacity:0}}
-    .win{fill:var(--amber-light);animation:winflk 8s steps(1) infinite}
-    @keyframes winflk{0%,25%{opacity:.9}30%{opacity:.15}33%{opacity:.7}40%{opacity:0}92%{opacity:0}95%,100%{opacity:.9}}
-    /* white rim on the struck building */
-    .bldg-rim{opacity:0;animation:brim 8s ease-out infinite}
-    @keyframes brim{0%,25.5%,32%,100%{opacity:0}26.5%{opacity:.9}28%{opacity:.25}29.5%{opacity:.7}}
-    .rain line{stroke:#3a5064;stroke-width:1.4;opacity:.35;animation:rain 1s linear infinite}
-    @keyframes rain{from{transform:translateY(-16px)}to{transform:translateY(16px)}}
-    /* the bunker only lights up AFTER the buildings go dark — a faint "ghost" of the room is always there, then it blooms */
-    .bunker-power{opacity:.07;animation:power 8s ease-in-out infinite}
-    @keyframes power{0%,46%{opacity:.07}48%{opacity:.85}50%{opacity:.2}52%{opacity:1}54%{opacity:.45}57%{opacity:1}90%{opacity:1}96%,100%{opacity:.07}}
-    .lastlight{transform-origin:center;animation:breathe 3.4s ease-in-out infinite}
-    @keyframes breathe{0%,100%{opacity:.85;filter:drop-shadow(0 0 6px rgba(201,169,78,.6))}
-      50%{opacity:1;filter:drop-shadow(0 0 16px rgba(201,169,78,.95))}}
-    .halo{transform-origin:center;opacity:.22;animation:halo 3.4s ease-in-out infinite}
-    @keyframes halo{0%,100%{opacity:.18;r:26px}50%{opacity:.32;r:34px}}
-    /* ── enhanced bunker (hero) ── */
-    .bnk-sig{fill:none;stroke:#6fb0e0;stroke-width:2;opacity:0}
-    .bnk-sig.a{animation:bnksig 3s ease-out infinite}
-    .bnk-sig.b{animation:bnksig 3s ease-out infinite 1s}
-    .bnk-sig.c{animation:bnksig 3s ease-out infinite 2s}
-    @keyframes bnksig{0%{opacity:.7;r:3px}70%{opacity:0}100%{opacity:0;r:26px}}
-    .bnk-led{animation:bnkled 2s steps(1) infinite}
-    @keyframes bnkled{0%,55%{fill:#4b9e6a}58%,100%{fill:#17251b}}
-    .bnk-glowbook{animation:bnkbook 3.4s ease-in-out infinite}
-    @keyframes bnkbook{0%,100%{opacity:.45}50%{opacity:.95}}
-    .bnk-warm{animation:bnkwarm 3.4s ease-in-out infinite}
-    @keyframes bnkwarm{0%,100%{opacity:.32}50%{opacity:.6}}
-    .bnk-dust{animation:bnkdust 7s linear infinite;opacity:0}
-    @keyframes bnkdust{0%{opacity:0;transform:translateY(-4px)}25%{opacity:.5}100%{opacity:0;transform:translateY(26px)}}
-    /* ── disaster phases on a 24s master loop: storm (0–8s) → meteor (8–16s) → horde (16–24s) ──
-       the 8s window/bunker cycle repeats inside every phase: lights die → bunker powers on */
-    .dz{opacity:0;animation:dzwin 24s linear infinite}
-    .dz.z2{animation-delay:8s}
-    .dz.z3{animation-delay:16s}
-    @keyframes dzwin{0%,1.2%{opacity:0}3.5%{opacity:1}31%{opacity:1}33.34%,100%{opacity:0}}
-    /* precursor shooting stars before the big one */
-    .pre-star{opacity:0;animation:prestar 8s linear infinite}
-    @keyframes prestar{0%,4%{opacity:0;transform:translate(0,0)}5.5%{opacity:.8}8.5%{opacity:0;transform:translate(-44px,30px)}100%{opacity:0}}
-    .meteor{opacity:0;animation:meteor 8s cubic-bezier(.55,0,1,1) infinite}
-    @keyframes meteor{0%,22%{transform:translate(0,0);opacity:0}23.5%{opacity:1}30%{transform:translate(-270px,195px);opacity:1}30.5%,100%{opacity:0}}
-    .mflash{opacity:0;animation:mflash 8s ease-out infinite}
-    @keyframes mflash{0%,29.5%{opacity:0}31%{opacity:.8}33%{opacity:.2}35%{opacity:.5}40%,100%{opacity:0}}
-    .mglow{opacity:0;animation:mglow 8s ease-out infinite}
-    @keyframes mglow{0%,29.5%{opacity:0}31%{opacity:.9}45%{opacity:.25}55%,100%{opacity:0}}
-    .horde{animation:horde 8s linear infinite}
-    @keyframes horde{from{transform:translateX(-10px)}to{transform:translateX(130px)}}
-    .zmb{transform-origin:bottom center;transform-box:fill-box;animation:zbob 1s ease-in-out infinite alternate}
-    @keyframes zbob{from{transform:translateY(0) rotate(-2.5deg)}to{transform:translateY(1.6px) rotate(2.5deg)}}
-    /* meteor damage: appears at impact (~43% of the 24s master), stays wrecked through the horde, resets for the storm */
-    .dmg{opacity:0;animation:dmgwin 24s linear infinite}
-    @keyframes dmgwin{0%,43%{opacity:0}44.5%{opacity:1}98%{opacity:1}99.5%,100%{opacity:0}}
-    .dmg-smoke{opacity:0;transform-box:fill-box;transform-origin:center;animation:dsmk 3.5s linear infinite}
-    @keyframes dsmk{0%{opacity:0;transform:translateY(0) scale(.55)}20%{opacity:.45}100%{opacity:0;transform:translateY(-26px) scale(1.9)}}
-    .dmg-ember{animation:demb 1.6s ease-in-out infinite alternate}
-    @keyframes demb{from{opacity:.75}to{opacity:.15}}
-    /* fires burning in the ruined top (also masks the covered windows) */
-    .dmg-fire{animation:dfire .9s ease-in-out infinite alternate}
-    @keyframes dfire{from{fill:#6a2c14}to{fill:#e08a3e}}
-    /* the survivor turns a page every few seconds */
-    .fig-arm{transform-box:fill-box;transform-origin:100% 100%;animation:page 5s ease-in-out infinite}
-    @keyframes page{0%,84%,100%{transform:rotate(0deg)}90%{transform:rotate(-9deg)}96%{transform:rotate(0deg)}}
-    @media(prefers-reduced-motion:reduce){.scene *{animation:none!important}.bunker-power{opacity:1}.flash{opacity:0}
-      .dz{opacity:0!important}.dz.z1{opacity:1!important}.dmg{opacity:0!important}}
-
-    /* ── stats ── */
-    .stats{background:var(--bg-1);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:2.2rem 0}
-    .stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;text-align:center}
-    @media(max-width:760px){.stats-row{grid-template-columns:repeat(2,1fr);gap:1.6rem}}
-    .stat b{display:block;font-size:clamp(1.6rem,4vw,2.3rem);color:var(--amber);font-weight:800;font-variant-numeric:tabular-nums}
-    .stat span{font-size:.78rem;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em}
-
-    /* ── generic grid cards ── */
-    .grid{display:grid;gap:1rem}
-    .g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
-    @media(max-width:820px){.g3,.g4{grid-template-columns:1fr 1fr}}
-    @media(max-width:520px){.g3,.g4{grid-template-columns:1fr}}
-    .card{background:var(--bg-2);border:1px solid var(--border);border-radius:11px;padding:1.3rem;transition:.18s}
-    .card:hover{border-color:var(--amber-dim);transform:translateY(-2px)}
-    .card .ic{font-size:1.5rem;margin-bottom:.5rem;display:block}
-    .card h3{font-size:1.02rem;margin-bottom:.35rem}
-    .card p{font-size:.9rem;color:var(--text-2)}
-    .sec-head{max-width:60ch;margin-bottom:2rem}
-    .sec-head h2{font-size:clamp(1.5rem,3.5vw,2.1rem);margin-bottom:.6rem}
-    .sec-head p{color:var(--text-2)}
-
-    /* ── how to run (animated steps) ── */
-    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;position:relative}
-    @media(max-width:760px){.steps{grid-template-columns:1fr}}
-    .step{background:var(--bg-2);border:1px solid var(--border);border-radius:11px;padding:1.4rem;text-align:center;position:relative}
-    .step .n{width:2rem;height:2rem;border-radius:50%;background:var(--amber);color:var(--bg-0);
-      font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto .7rem}
-    .step h3{font-size:1rem;margin-bottom:.3rem}.step p{font-size:.86rem;color:var(--text-2)}
-    /* animated mini-scene per step */
-    .step-scene{width:100%;height:96px;display:block;margin:0 auto .8rem;border-radius:8px;
-      background:radial-gradient(circle at 50% 40%, #0f1a15, #0a0f0d);border:1px solid var(--border)}
-    .d-pkg{transform-box:fill-box;animation:d-pkg 2.8s ease-in-out infinite}
-    @keyframes d-pkg{0%{transform:translateY(-26px);opacity:0}22%{opacity:1}64%{transform:translateY(0)}
-      72%{transform:translateY(-3px)}80%,100%{transform:translateY(0);opacity:1}}
-    .d-bar{transform-box:fill-box;transform-origin:left;animation:d-bar 2.8s ease-in-out infinite}
-    @keyframes d-bar{0%,16%{transform:scaleX(0)}62%,100%{transform:scaleX(1)}}
-    .z-file{opacity:0;transform-box:fill-box;transform-origin:center;animation:z-file 3s ease-in-out infinite}
-    @keyframes z-file{0%,42%{opacity:0;transform:scale(.4)}56%{opacity:1;transform:scale(1.12)}64%,100%{opacity:1;transform:scale(1)}}
-    .o-win{transform-box:fill-box;transform-origin:center;animation:o-win 3.2s ease-in-out infinite}
-    @keyframes o-win{0%{transform:scale(.2);opacity:0}22%,100%{transform:scale(1);opacity:1}}
-    .o-bolt{opacity:0;transform-box:fill-box;transform-origin:center;animation:o-bolt 3.2s ease-in-out infinite}
-    @keyframes o-bolt{0%,40%{opacity:0;transform:scale(.3)}55%{opacity:1;transform:scale(1.15)}64%,100%{opacity:1;transform:scale(1)}}
-    @media(prefers-reduced-motion:reduce){.step-scene *{animation:none!important;opacity:1!important;transform:none!important}}
-
-    /* ── terminal ── */
-    .term{background:#05080a;border:1px solid var(--border-hi);border-radius:11px;overflow:hidden;
-      font-family:var(--mono);font-size:.86rem;box-shadow:0 20px 60px rgba(0,0,0,.4)}
-    .term-bar{background:var(--bg-3);padding:.5rem .8rem;display:flex;align-items:center;gap:.4rem;border-bottom:1px solid var(--border)}
-    .term-bar i{width:11px;height:11px;border-radius:50%;display:inline-block}
-    .term-bar .t{margin-left:.6rem;color:var(--text-3);font-size:.76rem}
-    .term-body{padding:1.1rem;line-height:1.7;min-height:180px}
-    .term .p{color:var(--green)}.term .cmd{color:var(--text-0)}
-    .term .out{color:var(--text-2)}.term .src{color:var(--blue)}
-    .cursor{display:inline-block;width:8px;height:1.05em;background:var(--amber);vertical-align:-2px;animation:blink 1s steps(1) infinite}
-    @keyframes blink{50%{opacity:0}}
-
-    /* ── download tiers ── */
-    .tiers{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
-    @media(max-width:680px){.tiers{grid-template-columns:1fr}}
-    .tier{background:var(--bg-2);border:1px solid var(--border);border-radius:13px;padding:1.5rem;display:flex;flex-direction:column}
-    .tier.feat{border-color:var(--amber-dim);background:linear-gradient(var(--bg-2),var(--bg-3))}
-    .tier .top{display:flex;justify-content:space-between;align-items:baseline}
-    .tier .nm{font-size:1.2rem;font-weight:800;color:var(--text-0)}
-    .tier .sz{font-family:var(--mono);font-size:.74rem;color:var(--amber);border:1px solid var(--amber-dim);border-radius:20px;padding:2px 10px}
-    .tier ul{list-style:none;margin:1rem 0 1.2rem;font-size:.9rem}
-    .tier li{padding:.28rem 0 .28rem 1.4rem;position:relative;color:var(--text-1)}
-    .tier li::before{content:'✓';position:absolute;left:0;color:var(--green);font-weight:700}
-    .tier .btn{justify-content:center;margin-top:auto}
-
-    /* ── donate ── */
-    .donate{background:linear-gradient(var(--bg-2),var(--bg-1));border:1px solid var(--amber-dim);
-      border-radius:14px;padding:2.2rem;text-align:center;max-width:640px;margin:0 auto}
-    .donate h2{font-size:1.5rem;margin-bottom:.6rem}
-    .donate .heart{display:inline-flex;align-items:center;gap:.5rem;background:var(--amber);color:var(--bg-0);
-      font-weight:800;padding:.7rem 1.8rem;border-radius:9px;margin-top:1rem;font-size:1.02rem;transition:.18s}
-    .donate .heart:hover{background:var(--amber-light);transform:translateY(-1px)}
-    .donate small{display:block;margin-top:.8rem;color:var(--text-3);font-size:.75rem}
-
-    /* ── faq ── */
-    .faq details{background:var(--bg-2);border:1px solid var(--border);border-radius:10px;margin-bottom:.7rem;overflow:hidden}
-    .faq summary{padding:1rem 1.2rem;font-weight:700;color:var(--text-0);cursor:pointer;list-style:none;
-      display:flex;justify-content:space-between;align-items:center}
-    .faq summary::-webkit-details-marker{display:none}
-    .faq summary::after{content:'+';color:var(--amber);font-size:1.3rem;transition:.2s}
-    .faq details[open] summary::after{transform:rotate(45deg)}
-    .faq details p{padding:0 1.2rem 1.1rem;color:var(--text-2);font-size:.92rem}
-
-    /* ── footer ── */
-    footer{border-top:1px solid var(--border);background:var(--bg-1);padding:2.5rem 0;font-size:.88rem}
-    .foot-grid{display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;align-items:center}
-    .foot-links{display:flex;gap:1.3rem;flex-wrap:wrap}
-    .foot-links a{color:var(--text-2)}.foot-links a:hover{color:var(--amber)}
-
-    /* small phones (<430px): stop the hero headline/CTAs from crowding */
-    @media(max-width:430px){
-      .hero h1{font-size:1.7rem}
-      .hero-br{display:none}
-      .hero-cta{flex-direction:column;align-items:stretch}
-      .hero-cta .btn{justify-content:center;width:100%}
-      .topnav .btn-mini{padding:.35rem .7rem;font-size:.82rem}
-      section{padding:3.2rem 0}
-      .wrap{padding:0 1rem}
-    }
-
-    /* reveal on scroll — gated on .js so no-JS users still see everything */
-    .reveal{transition:opacity .6s ease, transform .6s ease}
-    html.js .reveal{opacity:0;transform:translateY(18px)}
-    html.js .reveal.in{opacity:1;transform:none}
-
-    @media(prefers-reduced-motion:reduce){
-      *{animation:none!important;scroll-behavior:auto!important}
-      html.js .reveal{opacity:1;transform:none}
+    @media (max-width: 480px) {
+      .hm section { padding: 3.2rem 0; }
+      .hm-art { height: 300px; }
+      .ask-panel { padding: 1.2rem 1.1rem 1rem; }
+      .shelves { grid-template-columns: 1fr; gap: 1.2rem; }
+      .cmd { flex-direction: column; gap: .6rem; }
+      .copy { align-self: flex-end; }
     }
   </style>
-  <script>document.documentElement.classList.add('js');</script>
 <!-- seo:start — generated by tools/seo.py; edit that, not this -->
 <link rel="canonical" href="https://bunkerbot.co.uk/home.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bunker Bot">
 <meta property="og:title" content="Bunker Bot — Free Offline Survival Library">
-<meta property="og:description" content="Bunker Bot — a complete, fully-offline survival library. 59 sections, 33 reference books, an AI that cites its sources, and offline maps. Free. Runs off a USB stick, even a Raspberry Pi.">
+<meta property="og:description" content="A free survival library for UK homes that works with the internet off: 59 guides, 33 reference books, offline maps, and a small AI that answers from them and shows you the page.">
 <meta property="og:url" content="https://bunkerbot.co.uk/home.html">
 <meta property="og:image" content="https://bunkerbot.co.uk/assets/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -270,10 +151,10 @@
 <meta property="og:image:alt" content="Bunker Bot — a complete, fully-offline survival library.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Bunker Bot — Free Offline Survival Library">
-<meta name="twitter:description" content="Bunker Bot — a complete, fully-offline survival library. 59 sections, 33 reference books, an AI that cites its sources, and offline maps. Free. Runs off a USB stick, even a Raspberry Pi.">
+<meta name="twitter:description" content="A free survival library for UK homes that works with the internet off: 59 guides, 33 reference books, offline maps, and a small AI that answers from them and shows you the page.">
 <meta name="twitter:image" content="https://bunkerbot.co.uk/assets/og-image.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://bunkerbot.co.uk/#website","url":"https://bunkerbot.co.uk/","name":"Bunker Bot","description":"A complete, fully-offline survival reference and library.","inLanguage":"en","license":"https://creativecommons.org/licenses/by-sa/4.0/","publisher":{"@id":"https://bunkerbot.co.uk/#org"}},{"@type":"Organization","@id":"https://bunkerbot.co.uk/#org","name":"Bunker Bot","url":"https://bunkerbot.co.uk/","logo":"https://bunkerbot.co.uk/assets/icons/apple-touch-icon.png","sameAs":["https://github.com/hamtechautomation/survivalai"]},{"@type":"WebPage","@id":"https://bunkerbot.co.uk/home.html#page","url":"https://bunkerbot.co.uk/home.html","name":"Bunker Bot — Free Offline Survival Library","description":"Bunker Bot — a complete, fully-offline survival library. 59 sections, 33 reference books, an AI that cites its sources, and offline maps. Free. Runs off a USB stick, even a Raspberry Pi.","inLanguage":"en","image":"https://bunkerbot.co.uk/assets/og-image.png","isPartOf":{"@id":"https://bunkerbot.co.uk/#website"},"breadcrumb":{"@id":"https://bunkerbot.co.uk/home.html#breadcrumb"},"license":"https://creativecommons.org/licenses/by-sa/4.0/","dateModified":"2026-12-18"},{"@type":"BreadcrumbList","@id":"https://bunkerbot.co.uk/home.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://bunkerbot.co.uk/"},{"@type":"ListItem","position":2,"name":"Bunker Bot — Free Offline Survival Library","item":"https://bunkerbot.co.uk/home.html"}]},{"@type":"SoftwareApplication","name":"Bunker Bot","applicationCategory":"ReferenceApplication","operatingSystem":"Any (web browser, offline-capable)","url":"https://bunkerbot.co.uk/","downloadUrl":"https://bunkerbot.co.uk/install.html","description":"A complete, fully-offline survival library — 59 sections, 33 reference books, an offline AI assistant that cites its sources, and offline maps. Works with no internet, on anything down to a Raspberry Pi.","image":"https://bunkerbot.co.uk/assets/og-image.png","license":"https://creativecommons.org/licenses/by-sa/4.0/","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"}}]}
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://bunkerbot.co.uk/#website","url":"https://bunkerbot.co.uk/","name":"Bunker Bot","description":"A complete, fully-offline survival reference and library.","inLanguage":"en","license":"https://creativecommons.org/licenses/by-sa/4.0/","publisher":{"@id":"https://bunkerbot.co.uk/#org"}},{"@type":"Organization","@id":"https://bunkerbot.co.uk/#org","name":"Bunker Bot","url":"https://bunkerbot.co.uk/","logo":"https://bunkerbot.co.uk/assets/icons/apple-touch-icon.png","sameAs":["https://github.com/hamtechautomation/survivalai"]},{"@type":"WebPage","@id":"https://bunkerbot.co.uk/home.html#page","url":"https://bunkerbot.co.uk/home.html","name":"Bunker Bot — Free Offline Survival Library","description":"A free survival library for UK homes that works with the internet off: 59 guides, 33 reference books, offline maps, and a small AI that answers from them and shows you the page.","inLanguage":"en","image":"https://bunkerbot.co.uk/assets/og-image.png","isPartOf":{"@id":"https://bunkerbot.co.uk/#website"},"breadcrumb":{"@id":"https://bunkerbot.co.uk/home.html#breadcrumb"},"license":"https://creativecommons.org/licenses/by-sa/4.0/","dateModified":"2026-12-18"},{"@type":"BreadcrumbList","@id":"https://bunkerbot.co.uk/home.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://bunkerbot.co.uk/"},{"@type":"ListItem","position":2,"name":"Bunker Bot — Free Offline Survival Library","item":"https://bunkerbot.co.uk/home.html"}]},{"@type":"SoftwareApplication","name":"Bunker Bot","applicationCategory":"ReferenceApplication","operatingSystem":"Any (web browser, offline-capable)","url":"https://bunkerbot.co.uk/","downloadUrl":"https://bunkerbot.co.uk/install.html","description":"A complete, fully-offline survival library — 59 sections, 33 reference books, an offline AI assistant that cites its sources, and offline maps. Works with no internet, on anything down to a Raspberry Pi.","image":"https://bunkerbot.co.uk/assets/og-image.png","license":"https://creativecommons.org/licenses/by-sa/4.0/","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"}}]}
 </script>
 <!-- seo:end -->
 </head>
@@ -292,389 +173,171 @@
   </div>
 </header>
 <!-- site:header:end -->
-
-<!-- ══════════ TOP BAR ══════════ -->
-<div class="topbar">
-  <div class="wrap">
-    <div class="brand"><span class="bolt">⚡</span> Bunker Bot</div>
-    <nav class="topnav">
-      <a href="#features">Features</a>
-      <a href="#run">How to run</a>
-      <a href="#download">Download</a>
-      <a href="index.html" class="btn-mini">Open the Guide →</a>
-    </nav>
-  </div>
-</div>
-
-<!-- ══════════ HERO ══════════ -->
-<header class="hero">
-  <div class="wrap hero-grid">
+<main class="hm" id="main-content">
+  <div class="hm-hero">
     <div>
-      <div class="eyebrow">Free · Offline · Open Source</div>
-      <h1>When the grid goes dark,<br class="hero-br"> <span class="glow">the knowledge stays on.</span></h1>
-      <p class="hero-sub">A complete, fully-offline survival library — 33 reference books, an AI that <em>cites its sources</em>, and offline maps. Runs off a USB stick, even a Raspberry Pi. No internet, no account, no catch.</p>
-      <div class="hero-cta">
-        <a href="#download" class="btn btn-primary">⬇ Download — Free</a>
-        <a href="index.html" class="btn btn-ghost">Browse the Guide →</a>
-      </div>
-      <div class="hero-trust">
-        <span>✓ No account</span><span>✓ No tracking</span><span>✓ Works with zero signal</span><span>✓ CC BY-SA</span>
+      <h1>The survival library that works with the internet off.</h1>
+      <p class="lede">Free for UK homes. <span data-fact="sections">59</span> guides, <span data-fact="books">33</span> reference books, offline maps, and a small AI that answers from them and shows you the page.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="install.html">Install it free</a>
+        <a class="btn btn-outline" href="#try">Watch it answer</a>
       </div>
     </div>
-
-    <!-- cinematic bunker scene: the surface goes dark, the last light stays on underground -->
-    <div style="width:100%;max-width:380px;margin:0 auto">
-    <svg class="scene" style="aspect-ratio:4/3" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A looping scene: a storm, a meteorite, and a shambling horde each knock the city's lights out — and each time, safe underground, the bunker's last light comes on: a wall of books, a lantern, a figure reading, and a radio broadcasting up an antenna.">
-      <defs>
-        <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1420"/><stop offset="1" stop-color="#0a0f0d"/></linearGradient>
-        <linearGradient id="earth2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#171009"/><stop offset="1" stop-color="#0a0806"/></linearGradient>
-        <radialGradient id="glow2" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e8c96e" stop-opacity=".55"/><stop offset="1" stop-color="#e8c96e" stop-opacity="0"/></radialGradient>
-        <radialGradient id="warm2" cx="50%" cy="60%" r="60%"><stop offset="0" stop-color="#c98a3a" stop-opacity=".5"/><stop offset="1" stop-color="#c98a3a" stop-opacity="0"/></radialGradient>
-        <radialGradient id="moonhalo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#b9c6d6" stop-opacity=".22"/><stop offset="1" stop-color="#b9c6d6" stop-opacity="0"/></radialGradient>
-        <linearGradient id="mtrail" x1="390" y1="-20" x2="438" y2="-68" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stop-color="#ffb45e" stop-opacity=".95"/><stop offset="1" stop-color="#ffb45e" stop-opacity="0"/>
-        </linearGradient>
-        <radialGradient id="mimp" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".95"/><stop offset=".5" stop-color="#ff9a3e" stop-opacity=".5"/><stop offset="1" stop-color="#ff9a3e" stop-opacity="0"/></radialGradient>
-      </defs>
-
-      <!-- surface: night sky, moon, city -->
-      <rect width="400" height="184" fill="url(#sky2)"/>
-      <g fill="#7f93ad" opacity=".5"><circle cx="40" cy="30" r="1"/><circle cx="360" cy="24" r="1"/><circle cx="120" cy="18" r=".8"/><circle cx="300" cy="46" r=".8"/><circle cx="205" cy="34" r=".7"/><circle cx="88" cy="52" r=".6"/></g>
-      <circle cx="338" cy="38" r="17" fill="url(#moonhalo)"/>
-      <circle cx="338" cy="38" r="9" fill="#b9c6d6" opacity=".9"/>
-      <circle cx="335" cy="36" r="2.2" fill="#93a2b4" opacity=".55"/><circle cx="341" cy="42" r="1.5" fill="#93a2b4" opacity=".5"/>
-      <!-- far skyline (depth) -->
-      <g fill="#0a1013">
-        <rect x="26" y="140" width="22" height="44"/><rect x="74" y="128" width="20" height="56"/>
-        <rect x="112" y="146" width="18" height="38"/><rect x="168" y="136" width="24" height="48"/>
-        <rect x="282" y="142" width="20" height="42"/><rect x="336" y="138" width="22" height="46"/>
-      </g>
-
-      <!-- ── PHASE 1 · STORM ── -->
-      <g class="dz z1">
-        <rect class="flash" width="400" height="184" fill="#dfeaff"/>
-        <path class="bolt-strike" d="M330,4 L316,52 L330,52 L312,106 L346,48 L328,48 L340,4 Z" fill="#eaf2ff"/>
-        <rect class="bldg-rim" x="300" y="108" width="42" height="76" fill="none" stroke="#dfeaff" stroke-width="1.5"/>
-        <g class="rain">
-          <line x1="40" y1="0" x2="34" y2="16"/><line x1="90" y1="0" x2="84" y2="16"/>
-          <line x1="150" y1="0" x2="144" y2="16"/><line x1="210" y1="0" x2="204" y2="16"/>
-          <line x1="260" y1="0" x2="254" y2="16"/><line x1="330" y1="0" x2="324" y2="16"/>
-          <line x1="370" y1="0" x2="364" y2="16"/><line x1="120" y1="0" x2="114" y2="16"/>
-        </g>
-      </g>
-
-      <!-- ── PHASE 2 · METEORITE ── -->
-      <g class="dz z2">
-        <line class="pre-star" x1="140" y1="26" x2="152" y2="18" stroke="#9fb3c8" stroke-width="1.3" stroke-linecap="round"/>
-        <line class="pre-star" x1="320" y1="48" x2="332" y2="40" stroke="#9fb3c8" stroke-width="1.1" stroke-linecap="round" style="animation-delay:.7s"/>
-        <rect class="mflash" width="400" height="184" fill="#ffb45e"/>
-        <g class="meteor">
-          <path d="M390,-20 L438,-68" stroke="url(#mtrail)" stroke-width="7" stroke-linecap="round"/>
-          <circle cx="390" cy="-20" r="9" fill="#ff9a3e" opacity=".35"/>
-          <circle cx="390" cy="-20" r="5" fill="#ffd9a0"/>
-        </g>
-        <ellipse class="mglow" cx="120" cy="180" rx="36" ry="10" fill="url(#mimp)"/>
-      </g>
-
-      <!-- near skyline -->
-      <g fill="#0e1417" stroke="#1a262a" stroke-width="1">
-        <rect x="6" y="120" width="40" height="64"/><rect x="52" y="92" width="32" height="92"/>
-        <rect x="90" y="130" width="28" height="54"/><rect x="124" y="104" width="38" height="80"/>
-        <rect x="300" y="108" width="42" height="76"/><rect x="348" y="128" width="30" height="56"/>
-      </g>
-      <!-- rooftop details -->
-      <g stroke="#1a262a" stroke-width="1.4" fill="none">
-        <line x1="68" y1="92" x2="68" y2="82"/><line x1="66" y1="84" x2="70" y2="84"/>
-        <line x1="143" y1="104" x2="143" y2="96"/>
-      </g>
-      <g fill="#101a1e" stroke="#1a262a" stroke-width="1"><rect x="310" y="98" width="10" height="10" rx="1"/><path d="M312,98 v-4 h6 v4"/></g>
-
-      <!-- ── PHASE 3 · THE HORDE (street level, in front of the skyline) ── -->
-      <g class="dz z3">
-        <g transform="translate(140,0)">
-        <g class="horde">
-          <g class="zmb">
-            <circle cx="14" cy="156" r="4.5" fill="#26332c" stroke="#4a5c50" stroke-width=".8"/>
-            <path d="M10,182 l1.5,-14 q-1,-9 6,-10 q6,.5 5,9 l1.5,15 h-3.5 l-1.5,-10 -2,10 z" fill="#26332c" stroke="#4a5c50" stroke-width=".8"/>
-            <path d="M13,164 l9,2 M13,168 l8,4" stroke="#26332c" stroke-width="2.4" stroke-linecap="round"/>
-            <circle cx="16.4" cy="155" r="1" fill="#e04a34"/>
-          </g>
-          <g transform="translate(30,1) scale(.92)"><g class="zmb" style="animation-delay:.35s">
-            <circle cx="14" cy="156" r="4.5" fill="#26332c" stroke="#4a5c50" stroke-width=".8"/>
-            <path d="M10,182 l1.5,-14 q-1,-9 6,-10 q6,.5 5,9 l1.5,15 h-3.5 l-1.5,-10 -2,10 z" fill="#26332c" stroke="#4a5c50" stroke-width=".8"/>
-            <path d="M13,164 l9,2 M13,168 l8,4" stroke="#26332c" stroke-width="2.4" stroke-linecap="round"/>
-            <circle cx="16.4" cy="155" r="1" fill="#e04a34"/>
-          </g></g>
-          <g transform="translate(58,-1) scale(1.06)"><g class="zmb" style="animation-delay:.7s">
-            <circle cx="14" cy="156" r="4.5" fill="#26332c" stroke="#4a5c50" stroke-width=".8"/>
-            <path d="M10,182 l1.5,-14 q-1,-9 6,-10 q6,.5 5,9 l1.5,15 h-3.5 l-1.5,-10 -2,10 z" fill="#26332c" stroke="#4a5c50" stroke-width=".8"/>
-            <path d="M13,164 l9,2 M13,168 l8,4" stroke="#26332c" stroke-width="2.4" stroke-linecap="round"/>
-            <circle cx="16.4" cy="155" r="1" fill="#e04a34"/>
-          </g></g>
-        </g>
-        </g>
-      </g>
-      <g>
-        <rect class="win" x="58" y="100" width="6" height="6" style="animation-delay:0s"/>
-        <rect class="win" x="70" y="100" width="6" height="6" style="animation-delay:.18s"/>
-        <rect class="win" x="58" y="116" width="6" height="6" style="animation-delay:.06s"/>
-        <rect class="win" x="130" y="112" width="6" height="6" style="animation-delay:.28s"/>
-        <rect class="win" x="142" y="112" width="6" height="6" style="animation-delay:.1s"/>
-        <rect class="win" x="130" y="128" width="6" height="6" style="animation-delay:.34s"/>
-        <rect class="win" x="308" y="118" width="6" height="6" style="animation-delay:.14s"/>
-        <rect class="win" x="320" y="118" width="6" height="6" style="animation-delay:.24s"/>
-        <rect class="win" x="308" y="134" width="6" height="6" style="animation-delay:.08s"/>
-      </g>
-
-      <!-- meteor damage: blown-off rooftop, cracks, rubble and smoke — persists until the loop resets -->
-      <g class="dmg">
-        <polygon points="121,94 165,94 165,116 157,109 150,121 143,108 135,119 128,110 121,117" fill="#0b1219"/>
-        <path d="M165,116 l-8,-7 -7,12 -7,-13 -8,11 -7,-9 -7,7" fill="none" stroke="#060a0c" stroke-width="1.2"/>
-        <path d="M138,124 l-4,10 4,9 M148,122 l3,13 M132,130 l-3,8" stroke="#0a0f11" stroke-width="1.2" fill="none"/>
-        <rect x="124" y="116" width="38" height="66" fill="#000" opacity=".22"/>
-        <rect class="dmg-fire" x="130" y="112" width="6" height="6" fill="#6a2c14"/>
-        <rect class="dmg-fire" x="142" y="112" width="6" height="6" fill="#6a2c14" style="animation-delay:.45s"/>
-        <path d="M116,182 q6,-8 13,-3 q5,-6 12,-1 q7,-6 12,2 q4,-3 8,2 z" fill="#0f1618" stroke="#1a262a" stroke-width="1"/>
-        <circle class="dmg-ember" cx="128" cy="179" r="1.2" fill="#ff9a3e"/>
-        <circle class="dmg-ember" cx="148" cy="180" r="1" fill="#e07b2e" style="animation-delay:.7s"/>
-        <g fill="#39434b">
-          <circle class="dmg-smoke" cx="138" cy="112" r="4" style="animation-delay:0s"/>
-          <circle class="dmg-smoke" cx="146" cy="114" r="3" style="animation-delay:1.2s"/>
-          <circle class="dmg-smoke" cx="132" cy="115" r="2.6" style="animation-delay:2.3s"/>
-        </g>
-      </g>
-
-      <!-- antenna: broadcasting from below -->
-      <line x1="250" y1="150" x2="250" y2="260" stroke="#3a4a40" stroke-width="2"/>
-      <path d="M250,150 l-6,-10 M250,150 l6,-10" stroke="#3a4a40" stroke-width="2" fill="none"/>
-      <g class="bunker-power"><circle class="bnk-sig a" cx="250" cy="150" r="3"/><circle class="bnk-sig b" cx="250" cy="150" r="3"/><circle class="bnk-sig c" cx="250" cy="150" r="3"/></g>
-
-      <!-- ground -->
-      <rect x="0" y="182" width="400" height="5" fill="#1a2420"/>
-      <rect x="0" y="187" width="400" height="113" fill="url(#earth2)"/>
-      <g stroke="#241a10" stroke-width="1.4" fill="none" opacity=".7">
-        <path d="M60,187 q6,14 -4,26 q-8,8 2,20"/><path d="M340,187 q-8,12 2,24"/><path d="M30,187 q4,10 12,16"/>
-      </g>
-
-      <!-- bunker interior (cutaway) -->
-      <rect x="104" y="196" width="192" height="92" rx="8" fill="#0f0b07" stroke="#2c3a30" stroke-width="2"/>
-      <!-- everything the light reveals — hidden until the bunker powers on -->
-      <g class="bunker-power">
-      <ellipse class="bnk-warm" cx="205" cy="262" rx="96" ry="40" fill="url(#warm2)"/>
-      <!-- bookshelf (the library) -->
-      <rect x="116" y="210" width="40" height="66" fill="#0b0805" stroke="#2a2018" stroke-width="1.5"/>
-      <line x1="116" y1="232" x2="156" y2="232" stroke="#2a2018" stroke-width="1.2"/>
-      <line x1="116" y1="254" x2="156" y2="254" stroke="#2a2018" stroke-width="1.2"/>
-      <g>
-        <rect x="120" y="214" width="5" height="16" fill="#7a5a2e"/><rect x="126" y="214" width="5" height="16" fill="#4b6a4b"/>
-        <rect x="132" y="214" width="5" height="16" class="bnk-glowbook" fill="#e8c96e"/><rect x="138" y="214" width="5" height="16" fill="#6a4b3a"/><rect x="144" y="214" width="6" height="16" fill="#3a5064"/>
-        <rect x="120" y="236" width="5" height="16" fill="#4b6a4b"/><rect x="126" y="236" width="6" height="16" fill="#7a5a2e"/><rect x="133" y="236" width="5" height="16" fill="#6a4b3a"/><rect x="139" y="236" width="5" height="16" fill="#3a5064"/><rect x="145" y="236" width="5" height="16" fill="#5a4a6a"/>
-        <rect x="120" y="258" width="6" height="16" fill="#6a4b3a"/><rect x="127" y="258" width="5" height="16" fill="#3a5064"/><rect x="133" y="258" width="5" height="16" fill="#7a5a2e"/><rect x="139" y="258" width="6" height="16" fill="#4b6a4b"/>
-      </g>
-      <!-- figure reading by the light -->
-      <g fill="#080a08"><circle cx="186" cy="250" r="7"/><path d="M176,276 q0,-22 10,-22 q10,0 10,22 Z"/></g>
-      <path class="fig-arm" d="M196,254 q-2,-8 -10,-10" stroke="#c98a3a" stroke-width="1.4" fill="none" opacity=".6"/>
-      <!-- radio, cabled up to the surface antenna -->
-      <g>
-        <line x1="250" y1="196" x2="250" y2="260" stroke="#3a4a40" stroke-width="1.4" stroke-dasharray="3 2.5"/>
-        <circle cx="250" cy="197" r="1.6" fill="#3a4a40"/>
-        <rect x="236" y="260" width="30" height="16" rx="2" fill="#141b17" stroke="#2c3a30"/>
-        <circle class="bnk-led" cx="242" cy="268" r="2"/>
-        <rect x="248" y="264" width="14" height="3" rx="1" fill="#2a3a30"/><rect x="248" y="270" width="10" height="2.5" rx="1" fill="#2a3a30"/>
-      </g>
-      <!-- the last light — a lantern -->
-      <circle class="halo" cx="218" cy="244" r="26" fill="url(#glow2)"/>
-      <g class="lastlight">
-        <rect x="213" y="240" width="10" height="14" rx="2" fill="#2a2016" stroke="#c9a94e" stroke-width="1"/>
-        <rect x="215" y="243" width="6" height="9" fill="#ffe6a0"/>
-        <line x1="218" y1="236" x2="218" y2="240" stroke="#c9a94e" stroke-width="1.4"/>
-      </g>
-      </g><!-- /bunker-power -->
-      <!-- hatch / ladder to the surface -->
-      <rect x="276" y="196" width="14" height="92" fill="#0a0806" stroke="#2c3a30" stroke-width="1.5"/>
-      <g stroke="#2c3a30" stroke-width="1.4">
-        <line x1="279" y1="206" x2="287" y2="206"/><line x1="279" y1="222" x2="287" y2="222"/>
-        <line x1="279" y1="238" x2="287" y2="238"/><line x1="279" y1="254" x2="287" y2="254"/><line x1="279" y1="270" x2="287" y2="270"/>
-      </g>
-      <!-- dust motes in the warm light -->
-      <g fill="#c98a3a" class="bunker-power">
-        <circle class="bnk-dust" cx="210" cy="238" r="1" style="animation-delay:0s"/>
-        <circle class="bnk-dust" cx="228" cy="244" r="1" style="animation-delay:2.5s"/>
-        <circle class="bnk-dust" cx="196" cy="240" r=".8" style="animation-delay:4.5s"/>
-      </g>
-      <text x="200" y="296" text-anchor="middle" font-size="8" fill="#6a5a3a" font-family="monospace" letter-spacing="1">BUNKER BOT</text>
-    </svg>
+    <div class="hm-art">
+      <div class="sheet sheet-a">
+        <span class="tape" aria-hidden="true"></span>
+        <span class="book-frame">
+          <img class="book-art" src="book/11-sm.jpg" width="360" height="480" alt="Plate 11 from Bunker Bot&rsquo;s Logbook: your car as a power station, with an inverter running a laptop" onerror="this.closest('.sheet').classList.add('sheet--empty')">
+          <span class="sheet-empty-label" aria-hidden="true">Plate 11</span>
+        </span>
+      </div>
+      <div class="sheet sheet-b">
+        <span class="tape" aria-hidden="true"></span>
+        <span class="book-frame">
+          <img class="book-art" src="book/61-sm.jpg" width="360" height="480" alt="Plate 61 from Bunker Bot&rsquo;s Logbook: a rocket stove built from loose bricks" onerror="this.closest('.sheet').classList.add('sheet--empty')">
+          <span class="sheet-empty-label" aria-hidden="true">Plate 61</span>
+        </span>
+      </div>
     </div>
   </div>
-</header>
 
-<!-- ══════════ STATS ══════════ -->
-<div class="stats">
-  <div class="wrap stats-row">
-    <div class="stat"><b data-count="29">29</b><span>Sections</span></div>
-    <div class="stat"><b data-count="33">33</b><span>Reference Books</span></div>
-    <div class="stat"><b data-count="15178">15,178</b><span>Indexed Passages</span></div>
-    <div class="stat"><b data-count="36">36</b><span>Step-by-Step Skills</span></div>
-    <div class="stat"><b data-count="14">14</b><span>Calculators</span></div>
-  </div>
+  <section id="try">
+    <div class="ask">
+      <div class="ask-head">
+        <h2>Ask it something.</h2>
+        <p class="intro">Tap a question to see what Bunker Bot said, word for word, and which books it took the answer from.</p>
+      </div>
+      <!-- site:answers:start -->
+<div class="ask-chips" role="group" aria-label="Questions to ask">
+  <button type="button" class="ask-chip" aria-pressed="true" aria-controls="ans-1">How do I make water safe to drink?</button>
+  <button type="button" class="ask-chip" aria-pressed="false" aria-controls="ans-2">How do I stop heavy bleeding?</button>
+  <button type="button" class="ask-chip" aria-pressed="false" aria-controls="ans-3">How do I treat hypothermia?</button>
 </div>
+<div class="ask-panel">
+<article class="ask-answer" id="ans-1" aria-label="Bunker Bot&rsquo;s answer">
+  <p class="ask-q">How do I make water safe to drink?</p>
+  <div class="ask-text"><p>To make water safe to drink, the most reliable method is to boil it, which kills most biological pathogens (bacteria, viruses, and protozoa). If boiling is not possible, use a combination of filtration and chemical treatment.</p><p><strong>1. Filtration (Pre-treatment)</strong><br>Before disinfecting, remove sediment, dirt, and debris from the water.</p><ul><li><strong>Primitive Method:</strong> Pour water through a clean cloth, followed by a container filled with layers of sand, gravel, and charcoal.</li><li><strong>Modern Method:</strong> Use a portable water filter (e.g., hollow-fiber membrane or ceramic) rated to remove bacteria and protozoa.</li></ul><p><strong>2. Boiling (Primary Disinfection)</strong><br>This is the &quot;gold standard&quot; for making water microbiologically safe.</p><ul><li>Bring the water to a <strong>rolling boil</strong>.</li><li>Maintain the boil for at least <strong>1 minute</strong> (3 minutes if you are at a high altitude/in the mountains).</li><li>Let the water cool naturally before drinking.</li></ul><p><strong>3. Chemical Treatment (Alternative)</strong><br>Use this if you cannot start a fire or use a stove.</p><ul><li><strong>Household Bleach:</strong> Use unscented, plain household bleach (sodium hypochlorite). Add 2 drops per litre of clear water (4 drops if the water is cloudy). Let it stand for 30 minutes before drinking.</li><li><strong>Iodine/Chlorine Tablets:</strong> Follow the manufacturer's instructions for the specific volume of water and turbidity.</li></ul><p><strong>4. Distillation (For Chemical Contaminants)</strong><br>Boiling and standard filters do not remove heavy metals, salts, or most chemical pollutants (like pesticides). If the water is chemically contaminated, you must distill it by capturing steam and condensing it into a separate container.</p><p><strong>Note:</strong> When preparing the &quot;Home Mix&quot; Rehydration Drink, ensure you use &quot;clean water&quot; that has been treated using one of the methods above (Where There Is No Doctor, p.182).</p><p><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg></span> <strong>Warning:</strong> Boiling and chemical treatments only kill biological pathogens. They do <strong>not</strong> remove chemical toxins, heavy metals, or salts from the water. If the water is suspected of being chemically contaminated, do not drink it unless you have a distillation setup.</p><p>→ See: Water Systems, Field Water</p></div>
+  <ul class="ask-cites" aria-label="Sources it used"><li>A Book for Midwives (Hesperian) &middot; p.165</li><li>Where There Is No Doctor (Hesperian) &middot; p.182</li><li>Where There Is No Doctor (Hesperian) &middot; p.160</li><li>Where There Is No Doctor (Hesperian) &middot; p.183</li></ul>
+  <p class="ask-meta">Recorded 18 December 2026 with gemma4:12b</p>
+</article>
+<article class="ask-answer" id="ans-2" hidden aria-label="Bunker Bot&rsquo;s answer">
+  <p class="ask-q">How do I stop heavy bleeding?</p>
+  <div class="ask-text"><p>Apply firm, direct pressure to the wound immediately. If bleeding is life-threatening and cannot be controlled by pressure alone, apply a tourniquet to a limb.</p><ol><li><strong>Safety &amp; Preparation</strong>: Put on protective gloves and eyewear if available (Body Substance Isolation). Have the patient sit or lie down to prevent injury from falling if they faint. (Aerie, p.27)</li><li><strong>Direct Pressure</strong>: Use a gloved hand to apply significant pressure directly onto the bleeding site. For heavy bleeds, you may need to use one or both hands with significant force. If the patient can assist, have them hold the pressure while you gather supplies. (Aerie, p.27)</li><li><strong>Wound Packing</strong>: If direct pressure is effective but difficult to maintain, expose the wound, wipe away pooled blood, and tightly pack the wound cavity with gauze or similar material. Focus packing on sites of pulsating or flowing blood. Mound additional gauze over the site and apply a pressure dressing. (Aerie, p.27)</li><li><strong>Tourniquet (Last Resort)</strong>: If direct pressure is not effective and the bleeding is life-threatening, immediately apply a tourniquet. (Aerie, p.27; FM 4-25.11, p.28)</li><li><strong>Manage Shock</strong>: Keep the patient warm (above 34°C) and still. Monitor for signs of shock, such as clammy/pale skin, rapid breathing, confusion, or thirst. (Aerie, p.27; Emergency War Surgery, p.50; FM 4-25.11, p.13)</li></ol><p><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg></span> Warning: A tourniquet is a last resort; only use it if direct pressure fails to control life-threatening bleeding from an arm or leg. Seek professional medical help (999/112) immediately.</p><p>→ See: Medical &amp; First Aid</p></div>
+  <ul class="ask-cites" aria-label="Sources it used"><li>Aerie Wilderness Medicine (15th Ed.) &middot; p.27</li><li>Emergency War Surgery 5th Ed. (Borden) &middot; p.50</li><li>First Aid FM 4-25.11 &middot; p.28</li><li>First Aid FM 4-25.11 &middot; p.13</li></ul>
+  <p class="ask-meta">Recorded 18 December 2026 with gemma4:12b</p>
+</article>
+<article class="ask-answer" id="ans-3" hidden aria-label="Bunker Bot&rsquo;s answer">
+  <p class="ask-q">How do I treat hypothermia?</p>
+  <div class="ask-text"><p>Treat hypothermia by preventing further heat loss and providing gentle, gradual rewarming, focusing specifically on the upper trunk. It is critical to handle the patient very carefully, as rough movement can trigger cardiac arrest in a severely chilled heart.</p><ol><li><strong>Assess Severity:</strong> Determine the level of hypothermia. Shivering is the first sign of mild hypothermia. If the patient becomes sluggish, irrational, or stops shivering while remaining cold, they are moving into moderate or severe hypothermia. (Aerie, p.82; US Army Survival FM 3-05.70, p.164)</li><li><strong>Handle Gently:</strong> Avoid excessive movement, particularly of the extremities. Keep the patient in a horizontal position; do not allow them to stand or walk, as this can cause cold, acidotic blood from the limbs to return to the heart, potentially causing cardiac arrest. (Aerie, p.80)</li><li><strong>Prevent Heat Loss:</strong> Move the patient out of the wind and cold. Remove wet clothing—cutting it away is preferred to minimize patient movement. (Aerie, p.80)</li><li><strong>Apply Heat:</strong> Place the patient in a hypothermia wrap. Apply heat sources (such as hot water bottles or heat packs) to the upper trunk only (anterior, lateral, and posterior). Never apply heat directly to the skin, and avoid using hot rocks. (Aerie, p.80)</li><li><strong>Nutrition and Hydration:</strong> Provide high-calorie food and drink only if the patient is conscious and has a normal level of responsiveness. Do not provide food or drink to a patient with a decreased level of responsiveness. (Aerie, p.82)</li><li><strong>Emergency Assessment:</strong> For severe cases, assess for central pulses (carotid, femoral) and respirations for 60 seconds. If no pulse or breathing is detected, initiate CPR. (Aerie, p.80)</li></ol><p><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg></span> Warning: Do not allow a moderately or severely hypothermic patient to stand or walk, as this can cause a fatal drop in blood pressure or cardiac arrest.</p><p>→ See: Medical &amp; First Aid (Hypothermia)</p></div>
+  <ul class="ask-cites" aria-label="Sources it used"><li>Aerie Wilderness Medicine (15th Ed.) &middot; p.80</li><li>Aerie Wilderness Medicine (15th Ed.) &middot; p.82</li><li>US Army Survival FM 3-05.70 &middot; p.46</li><li>US Army Survival FM 3-05.70 &middot; p.164</li></ul>
+  <p class="ask-meta">Recorded 18 December 2026 with gemma4:12b</p>
+</article>
+</div>
+<!-- site:answers:end -->
+      <p class="ask-note">Recorded offline. Medical answers are not checked by a clinician.</p>
+    </div>
+  </section>
 
-<!-- ══════════ FEATURES ══════════ -->
-<section id="features" class="reveal">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="eyebrow">What it is</div>
-      <h2>Everything you'd want to know, working when nothing else does</h2>
-      <p>One folder of plain HTML you open in any browser. It pairs a hand-written survival reference with an offline AI, a library of open reference books, calculators, and maps — all stored locally.</p>
+  <section id="what">
+    <h2>What it does</h2>
+    <div class="does">
+      <div>
+        <h3>Read</h3>
+        <p><span data-fact="sections">59</span> guides written for British homes: water, first aid, power cuts, heat, food and more, with drawings you can follow step by step. They open in any browser, from a USB stick or a phone, with no signal.</p>
+      </div>
+      <figure class="shot"><img src="assets/home/read.jpg" width="1000" height="640" loading="lazy" alt="The water guide open in the library, with cards for what to do if this is happening now"></figure>
     </div>
-    <div class="grid g3">
-      <div class="card"><span class="ic">📚</span><h3>59 sections + 33 books</h3><p>Water, medical, energy, shelter, comms, navigation, agriculture, veterinary, NBC/EMP, and more — plus bundled manuals like <em>Where There Is No Doctor</em> and Bowditch's <em>Navigator</em>.</p></div>
-      <div class="card"><span class="ic">🤖</span><h3>An AI that cites its sources</h3><p>"Bunker Bot" runs on your own machine (Ollama or a llamafile) and answers <em>from the bundled books</em>, citing source + page. It won't invent drug doses.</p></div>
-      <div class="card"><span class="ic">🗺️</span><h3>Offline maps + expansion</h3><p>Pan and zoom real maps with zero signal, and one-click links to put all of Wikipedia and Project Gutenberg on your drive via Kiwix.</p></div>
-      <div class="card"><span class="ic">🔌</span><h3>Runs on anything</h3><p>Pure static HTML, zero dependencies, no build step. Works from a USB stick, an old laptop, a phone, or a Raspberry Pi.</p></div>
-      <div class="card"><span class="ic">🛠️</span><h3>14 calculators + 36 skills</h3><p>Weight-based antibiotic dosing, off-grid power sizing, celestial navigation, crop planning — plus step-by-step visual skill guides.</p></div>
-      <div class="card"><span class="ic">🔒</span><h3>Private by design</h3><p>No accounts, no tracking, no ads, no external calls. Nothing phones home. Free forever, and licensed CC BY-SA — mirror it, fork it, keep it.</p></div>
+    <div class="does">
+      <div>
+        <h3>Ask</h3>
+        <p>Ask Bunker Bot in plain words. It runs on your own computer, answers from the library&rsquo;s books, and names the book and page it used, so you can check it yourself.</p>
+      </div>
+      <figure class="shot"><img src="assets/home/ask.jpg" width="1000" height="640" loading="lazy" alt="Bunker Bot answering a question beside a guide, with the books it used listed under the answer"></figure>
     </div>
-  </div>
-</section>
+    <div class="does">
+      <div>
+        <h3>Find your way</h3>
+        <p>Maps drawn from OpenStreetMap and kept on your own machine, so they still work when the network is down. GPS needs no signal, so the map can still show where you are.</p>
+      </div>
+      <figure class="shot"><img src="assets/home/maps.jpg" width="1000" height="640" loading="lazy" alt="The offline map of northern England open in the library, ready with no connection"></figure>
+    </div>
+  </section>
 
-<!-- ══════════ WHO IT'S FOR ══════════ -->
-<section class="reveal" style="background:var(--bg-1);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
-  <div class="wrap">
-    <div class="sec-head"><div class="eyebrow">Who it's for</div><h2>Built for anyone who wants knowledge that can't be switched off</h2></div>
-    <div class="grid g4">
-      <div class="card"><span class="ic">🏕️</span><h3>Preppers</h3><p>A complete grid-down reference that doesn't depend on the grid, plus <a href="sections/prepping.html">prepping guides</a> for homes, flats, vans and shelters.</p></div>
-      <div class="card"><span class="ic">🌲</span><h3>Off-grid & homestead</h3><p>Power, water, food, animals and building — offline on a Pi at the property.</p></div>
-      <div class="card"><span class="ic">💾</span><h3>Data hoarders</h3><p>A self-contained, checksummed, torrentable archive that expands into Wikipedia.</p></div>
-      <div class="card"><span class="ic">👨‍👩‍👧</span><h3>Families & carers</h3><p>First aid, childbirth, and medical references you can reach with no signal.</p></div>
+  <section id="install">
+    <h2>Install it</h2>
+    <p class="intro">On a computer it is one line. It downloads the library (<span data-fact="standard_mb">575</span> MB) and a small AI model (<span data-fact="model_gb">1–5</span> GB, sized for your machine), then opens Bunker Bot in your browser.</p>
+    <div class="inst-tabs" role="tablist" aria-label="Your computer" hidden>
+      <button type="button" role="tab" id="tab-mac" aria-controls="i-mac" aria-selected="true">Mac</button>
+      <button type="button" role="tab" id="tab-windows" aria-controls="i-windows" aria-selected="false" tabindex="-1">Windows</button>
+      <button type="button" role="tab" id="tab-pi" aria-controls="i-pi" aria-selected="false" tabindex="-1">Raspberry Pi / Linux</button>
     </div>
-  </div>
-</section>
+    <div class="inst-panel" id="i-mac">
+      <h3>Mac</h3>
+      <p>Open Terminal, paste this line and press Return.</p>
+      <div class="cmd"><span class="tape" aria-hidden="true"></span><pre><code>curl -fsSL https://raw.githubusercontent.com/hamtechautomation/survivalai/main/mac-setup.sh | sh</code></pre><button type="button" class="copy" data-copy>Copy</button></div>
+    </div>
+    <div class="inst-panel" id="i-windows">
+      <h3>Windows</h3>
+      <p>Open PowerShell, paste this line and press Enter.</p>
+      <div class="cmd"><span class="tape" aria-hidden="true"></span><pre><code>irm https://raw.githubusercontent.com/hamtechautomation/survivalai/main/windows-setup.ps1 | iex</code></pre><button type="button" class="copy" data-copy>Copy</button></div>
+    </div>
+    <div class="inst-panel" id="i-pi">
+      <h3>Raspberry Pi or Linux</h3>
+      <p>Open a terminal, paste this line and press Enter.</p>
+      <div class="cmd"><span class="tape" aria-hidden="true"></span><pre><code>curl -fsSL https://raw.githubusercontent.com/hamtechautomation/survivalai/main/pi-setup.sh | sh</code></pre><button type="button" class="copy" data-copy>Copy</button></div>
+    </div>
+    <p class="inst-after">On a phone, or want a copy on a USB stick? <a href="install.html">See every way to install it</a>, and what each one downloads.</p>
+  </section>
 
-<!-- ══════════ HOW TO RUN ══════════ -->
-<section id="run" class="reveal">
-  <div class="wrap">
-    <div class="sec-head"><div class="eyebrow">Dead simple</div><h2>Three steps and it's yours forever</h2>
-      <p>Download once and it works offline for good.</p></div>
-    <div class="steps">
-      <div class="step">
-        <div class="n">1</div>
-        <svg class="step-scene" viewBox="0 0 130 96" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A package downloading into a folder with a progress bar.">
-          <path d="M60,16 l5,5 l5,-5 M60,26 l5,5 l5,-5" fill="none" stroke="#2a3a30" stroke-width="1.5" stroke-linecap="round"/>
-          <path d="M38,64 h16 l4,4 h34 v20 h-54 z" fill="#1e2820" stroke="#c9a94e" stroke-width="1.5"/>
-          <g class="d-pkg"><rect x="55" y="40" width="20" height="18" rx="2" fill="#c9a94e"/><path d="M55,49 h20 M65,40 v18" stroke="#0a0f0d" stroke-width="1.1"/></g>
-          <rect x="40" y="90" width="50" height="3" rx="1.5" fill="#243028"/>
-          <rect class="d-bar" x="40" y="90" width="50" height="3" rx="1.5" fill="#4b9e6a"/>
-        </svg>
-        <h3>Download</h3><p>Grab the free package below. One zip file — no account, no email.</p>
-      </div>
-      <div class="step">
-        <div class="n">2</div>
-        <svg class="step-scene" viewBox="0 0 130 96" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A zip file opening and files coming out.">
-          <path d="M48,42 h14 l3,3 h17 v34 h-51 z" fill="#182019" stroke="#c9a94e" stroke-width="1.5"/>
-          <line x1="65" y1="48" x2="65" y2="78" stroke="#c9a94e" stroke-width="1" stroke-dasharray="2 2"/>
-          <text x="65" y="91" text-anchor="middle" font-size="7" fill="#8a9e86" font-family="monospace">.zip</text>
-          <g class="z-file" style="animation-delay:0s"><rect x="22" y="20" width="16" height="20" rx="2" fill="#1e2820" stroke="#4b9e6a"/><rect x="25" y="25" width="10" height="2" fill="#4b9e6a"/></g>
-          <g class="z-file" style="animation-delay:.18s"><rect x="57" y="12" width="16" height="20" rx="2" fill="#1e2820" stroke="#c9a94e"/><rect x="60" y="17" width="10" height="2" fill="#c9a94e"/></g>
-          <g class="z-file" style="animation-delay:.36s"><rect x="92" y="20" width="16" height="20" rx="2" fill="#1e2820" stroke="#4a80b5"/><rect x="95" y="25" width="10" height="2" fill="#4a80b5"/></g>
-        </svg>
-        <h3>Unzip it</h3><p>Extract to a USB stick, your phone, or any folder. It's just files.</p>
-      </div>
-      <div class="step">
-        <div class="n">3</div>
-        <svg class="step-scene" viewBox="0 0 130 96" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A browser window opening the guide.">
-          <g class="o-win">
-            <rect x="30" y="22" width="70" height="52" rx="5" fill="#101815" stroke="#3a4838" stroke-width="1.6"/>
-            <path d="M30,27 a5,5 0 0 1 5,-5 h60 a5,5 0 0 1 5,5 v7 h-70 z" fill="#182019"/>
-            <circle cx="38" cy="28" r="2" fill="#c84848"/><circle cx="46" cy="28" r="2" fill="#c87a40"/><circle cx="54" cy="28" r="2" fill="#4b9e6a"/>
-            <rect x="38" y="58" width="40" height="3" rx="1" fill="#2a3a30"/>
-            <rect x="38" y="65" width="52" height="3" rx="1" fill="#2a3a30"/>
-          </g>
-          <g class="o-bolt"><text x="65" y="53" text-anchor="middle" font-size="18">⚡</text></g>
-        </svg>
-        <h3>Open <code style="font-family:var(--mono);color:var(--amber)">index.html</code></h3><p>Double-click it in any browser. That's it — the whole guide, fully offline.</p>
-      </div>
-    </div>
-    <p class="muted" style="text-align:center;margin-top:1.4rem;font-size:.88rem">Want the offline AI too? Point it at a free local model — <a href="install.html#advanced">set it up →</a></p>
-  </div>
-</section>
+  <section id="inside">
+    <h2>What&rsquo;s inside</h2>
+    <p class="intro">The guides sit on eight shelves. Each one starts with what to do if it is happening now.</p>
+    <ul class="shelves">
+      <li><h3>Water &amp; food</h3><a href="sections/field-water.html">Finding, treating and storing water</a></li>
+      <li><h3>First aid</h3><a href="sections/field-first-aid.html">First aid when help is a long way off</a></li>
+      <li><h3>Power &amp; heat</h3><a href="sections/solar-power.html">Solar panels, batteries and off-grid power</a></li>
+      <li><h3>Home &amp; shelter</h3><a href="sections/prep-home.html">Getting your home ready</a></li>
+      <li><h3>Comms &amp; navigation</h3><a href="sections/navigation-no-gps.html">Finding your way without GPS</a></li>
+      <li><h3>Growing &amp; animals</h3><a href="sections/smallholding.html">Keeping hens, goats and other livestock</a></li>
+      <li><h3>Disasters</h3><a href="sections/prep-24h.html">The first 24 hours</a></li>
+      <li><h3>Making &amp; mending</h3><a href="sections/knots.html">Knots and rope, step by step</a></li>
+    </ul>
+    <p class="books-cap">And <span data-fact="books">33</span> reference books, free to read offline. Tap a spine to read about it, or <a href="literature.html">see them all</a>.</p>
+    <div id="home-shelf"></div>
+  </section>
 
-<!-- ══════════ TERMINAL / CLI ══════════ -->
-<section class="reveal" style="background:var(--bg-1);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
-  <div class="wrap hero-grid">
-    <div>
-      <div class="eyebrow">No browser? No problem.</div>
-      <h2 style="font-size:clamp(1.5rem,3.5vw,2.1rem);margin-bottom:.6rem">The AI guide in one command</h2>
-      <p class="muted" style="margin-bottom:1rem">Prefer the terminal, or running headless on a Raspberry Pi over SSH? <code style="font-family:var(--mono);color:var(--amber)">bunkerbot.py</code> is the whole assistant in a single zero-dependency Python file — same book-cited answers, no browser.</p>
-      <ul style="list-style:none;font-size:.92rem">
-        <li style="padding:.25rem 0 .25rem 1.4rem;position:relative"><span style="position:absolute;left:0;color:var(--green)">✓</span> One command — interactive or one-shot</li>
-        <li style="padding:.25rem 0 .25rem 1.4rem;position:relative"><span style="position:absolute;left:0;color:var(--green)">✓</span> Auto-detects Ollama or a llamafile</li>
-        <li style="padding:.25rem 0 .25rem 1.4rem;position:relative"><span style="position:absolute;left:0;color:var(--green)">✓</span> No model? Falls back to a citing search tool</li>
-        <li style="padding:.25rem 0 .25rem 1.4rem;position:relative"><span style="position:absolute;left:0;color:var(--green)">✓</span> Python standard library only — nothing to install</li>
-      </ul>
-    </div>
-    <div class="term" aria-hidden="true">
-      <div class="term-bar"><i style="background:#e05a55"></i><i style="background:#e0b64e"></i><i style="background:#4b9e6a"></i><span class="t">bunkerbot — pi@bunker: ~</span></div>
-      <div class="term-body">
-        <div><span class="p">$</span> <span class="cmd" id="typed"></span><span class="cursor" id="cur"></span></div>
-        <div id="termout" style="margin-top:.6rem"></div>
+  <section id="book">
+    <div class="bk">
+      <div class="sheet">
+        <span class="tape" aria-hidden="true"></span>
+        <span class="book-frame">
+          <img class="book-art" src="book/29-sm.jpg" srcset="book/29-sm.jpg 360w, book/29.jpg 750w" sizes="(max-width: 900px) 88vw, 440px" width="360" height="480" loading="lazy" alt="Plate 29 from Bunker Bot&rsquo;s Logbook: a cutaway house showing where water is stored in the walls and the loft" onerror="this.closest('.sheet').classList.add('sheet--empty')">
+          <span class="sheet-empty-label" aria-hidden="true">Plate 29</span>
+        </span>
       </div>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════ DOWNLOAD ══════════ -->
-<section id="download" class="reveal">
-  <div class="wrap">
-    <div class="sec-head"><div class="eyebrow">Take it with you</div><h2>Download — free, yours to keep forever</h2>
-      <p>Both extract to a folder; open <code style="font-family:var(--mono);color:var(--amber)">index.html</code> in any browser. Free to download, free to share.</p></div>
-    <div class="tiers">
-      <div class="tier">
-        <div class="top"><span class="nm">Lite</span><span class="sz">~15 MB</span></div>
-        <p class="muted" style="font-size:.86rem;margin:.3rem 0 0">The guide app only</p>
-        <ul><li>All 59 sections, 14 tools, 36 skills</li><li>Full offline search</li><li>Bunker Bot (bring your own model)</li><li>No reference PDFs or maps</li></ul>
-        <a class="btn btn-ghost" href="downloads/last-light-survival-guide-lite.zip" download>⬇ Download Lite</a>
-      </div>
-      <div class="tier feat">
-        <div class="top"><span class="nm">Standard</span><span class="sz">~600 MB</span></div>
-        <p class="muted" style="font-size:.86rem;margin:.3rem 0 0">The full library on a pen drive</p>
-        <ul><li>Everything in Lite, plus:</li><li><strong>33 reference books</strong> (PDFs)</li><li><strong>AI cites the books</strong> (search index)</li><li><strong>A regional offline map</strong> + terminal CLI</li></ul>
-        <a class="btn btn-primary" href="downloads/last-light-survival-guide-standard.zip" download>⬇ Download Standard</a>
+      <div>
+        <h2>The book</h2>
+        <p class="bk-line">Bunker Bot&rsquo;s Logbook: <span data-fact="plates">174</span> illustrated plates for UK households, on paper.</p>
+        <p>Every plate has a QR code that opens its guide here, for when there is no screen to read or you want it on the kitchen wall.</p>
+        <div class="actions">
+          <!-- site:buy:start -->
+<button type="button" class="btn btn-primary buy-btn" disabled>Coming soon</button>
+<!-- site:buy:end -->
+          <a class="btn btn-outline" href="book.html">See inside</a>
+        </div>
       </div>
     </div>
-    <p class="muted" style="text-align:center;margin-top:1.2rem;font-size:.88rem">Add Wikipedia, Gutenberg &amp; world maps, or the offline AI model — see <a href="download.html">all download options →</a>. Verify your copy with <code style="font-family:var(--mono);color:var(--amber)">sh verify.sh</code>.</p>
-  </div>
-</section>
+  </section>
 
-<!-- ══════════ DONATE ══════════ -->
-<section style="background:var(--bg-1);border-top:1px solid var(--border);border-bottom:1px solid var(--border)" class="reveal">
-  <div class="wrap">
-    <div class="donate">
-      <div class="eyebrow" style="justify-content:center">Keep the light on</div>
-      <h2>Free, and always will be</h2>
-      <p class="muted">Hosting, maps, and the reference library cost a little to keep online. If it's helped you and you can spare it, a donation keeps it alive and ad-free for the next person — but it's never required.</p>
-      <a class="heart" href="https://buy.stripe.com/14A00lgJM72a1wNcES9Zm00" target="_blank" rel="noopener">❤ Support this project</a>
-      <small>100% optional. Secure checkout via Stripe — appears as TRADETRACKHQ on your statement.</small>
+  <section id="honest" class="honest">
+    <h2>Why I made it</h2>
+    <!-- DRAFT for the owner to approve: the two sentences below, and whether to add a name. -->
+    <p class="why">I made this because the advice you need most when the power and the internet go is usually online, and most of it was written for American homes, not British ones. It is a library and a helper, not an expert: it can be wrong, it cannot see what is in front of you, and it is no substitute for training or a first aid course.</p>
+    <div class="medical">
+      <p><strong>If someone is badly hurt or seriously ill, call 999.</strong> For urgent medical help that is not an emergency, call 111. Nothing here, including Bunker Bot&rsquo;s answers, has been checked by a clinician.</p>
     </div>
-  </div>
-</section>
-
-<!-- ══════════ FAQ ══════════ -->
-<section class="reveal">
-  <div class="wrap" style="max-width:760px">
-    <div class="sec-head"><div class="eyebrow">Questions</div><h2>Good to know</h2></div>
-    <div class="faq">
-      <details><summary>Is it really free?</summary><p>Yes — completely free to download, use, and share, forever. It's open source under CC BY-SA. There are no accounts, no ads, and no upsells. A donation button exists if you want to help with hosting costs, but it's entirely optional.</p></details>
-      <details><summary>Does it actually work with no internet?</summary><p>Yes. It's a folder of plain HTML that runs entirely offline — from a USB stick, an old laptop, a phone, or a Raspberry Pi. The optional AI runs on your own machine too. Nothing needs a connection once you've downloaded it.</p></details>
-      <details><summary>Do I need to be technical?</summary><p>No. Download, unzip, and double-click <code style="font-family:var(--mono)">index.html</code> — it opens in any browser like a normal website. The offline AI is optional; the install page sets it up with one command.</p></details>
-      <details><summary>Is the medical content safe to rely on?</summary><p>It's a reference, not a substitute for professional care. The content is broad and AI-assisted, and the medical material has not yet been reviewed by a licensed clinician — so verify anything critical and seek qualified help whenever it's available. The AI cites its sources so you can check every claim.</p></details>
-      <details><summary>What's the difference between Lite and Standard?</summary><p>Lite (~15 MB) is the guide app and offline search — bring your own AI model. Standard (~600 MB) adds all 33 reference books, the AI search index so Bunker Bot can cite them, a regional offline map, and the terminal CLI.</p></details>
-      <details><summary>Can I mirror or re-host it?</summary><p>Please do — it's CC BY-SA. The full source is on <a href="https://github.com/hamtechautomation/survivalai" target="_blank" rel="noopener">GitHub</a>, and there are torrent / IPFS options for censorship-resistant copies.</p></details>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════ FOOTER ══════════ -->
+  </section>
+</main>
 <!-- site:footer:start -->
 <footer class="site-footer no-print">
   <div class="footer-inner">
@@ -689,54 +352,9 @@
   </div>
 </footer>
 <!-- site:footer:end -->
-
-<script>
-  /* animated stat counters */
-  (function(){
-    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function countUp(el){
-      var target = +el.dataset.count, dur = 1500, t0 = performance.now();
-      if(reduce){ el.textContent = target.toLocaleString(); return; }
-      function tick(now){
-        var p = Math.min((now - t0)/dur, 1);
-        var e = 1 - Math.pow(1 - p, 3);           // ease-out cubic
-        el.textContent = Math.floor(e * target).toLocaleString();
-        if(p < 1) requestAnimationFrame(tick); else el.textContent = target.toLocaleString();
-      }
-      requestAnimationFrame(tick);
-    }
-    var io = new IntersectionObserver(function(es){
-      es.forEach(function(e){ if(e.isIntersecting){ countUp(e.target); io.unobserve(e.target); } });
-    }, { threshold: .5 });
-    document.querySelectorAll('[data-count]').forEach(function(el){ io.observe(el); });
-
-    /* reveal on scroll */
-    var ro = new IntersectionObserver(function(es){
-      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); ro.unobserve(e.target); } });
-    }, { threshold: .12 });
-    document.querySelectorAll('.reveal').forEach(function(el){ ro.observe(el); });
-
-    /* terminal typewriter (loops) */
-    var typed = document.getElementById('typed'),
-        out = document.getElementById('termout'), cur = document.getElementById('cur');
-    var CMD = 'bunkerbot "how do I stop heavy bleeding?"';
-    var OUT = '<div class="out">Apply firm direct pressure; if it doesn\'t stop, pack the<br>'
-            + 'wound and, on a limb, apply a tourniquet high and tight.</div>'
-            + '<div class="src" style="margin-top:.4rem">📚 First Aid FM 4-25.11 · p.104   ·   Where There Is No Doctor · p.312</div>';
-    function runTerm(){
-      if(reduce){ typed.textContent = CMD; out.innerHTML = OUT; cur.style.display='none'; return; }
-      typed.textContent=''; out.innerHTML=''; var i=0;
-      (function type(){
-        if(i <= CMD.length){ typed.textContent = CMD.slice(0,i++); setTimeout(type, 45); }
-        else { setTimeout(function(){ out.innerHTML = OUT; }, 350); }
-      })();
-    }
-    var tio = new IntersectionObserver(function(es){
-      es.forEach(function(e){ if(e.isIntersecting){ runTerm(); tio.unobserve(e.target); } });
-    }, { threshold: .5 });
-    if(typed) tio.observe(typed.closest('.term'));
-  })();
-</script>
+<script src="assets/js/library-data.js"></script>
+<script src="assets/js/bookshelf.js"></script>
+<script src="assets/js/home.js"></script>
 <script>
 /* Make the landing page installable too ("Add to Home Screen" from
    bunkerbot.co.uk): the service worker saves the whole guide for offline. */

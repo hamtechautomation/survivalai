@@ -199,5 +199,55 @@ class BuyBlockTests(unittest.TestCase):
         self.assertIn('book.html', site.PLAIN)
 
 
+ANSWERS = [
+    {'q': 'How do I make water safe to drink?', 'answer': 'Boil it.\n\n- **Roll** it for 1 minute\n- Let it cool <then> drink',
+     'cites': [{'book': 'Where There Is No Doctor', 'page': 12}], 'model': 'qwen3.8:27b', 'recorded': '2026-12-18'},
+    {'q': 'What first?', 'answer': '1. Check on people\n2. Water',
+     'cites': [{'book': 'UK Preparing for Emergencies', 'page': 3}, {'book': 'Book B', 'page': 9}],
+     'model': 'qwen3.8:27b', 'recorded': '2026-12-18'},
+]
+
+
+class AnswersBlockTests(unittest.TestCase):
+    """The home page's recorded answers, stamped from assets/home-answers.json so they also work from file://."""
+
+    def test_answers_block_registered(self):
+        self.assertIn('answers', site.BLOCKS)
+
+    def test_one_chip_and_one_panel_per_answer(self):
+        h = site.answers_html('home.html', {}, ANSWERS)
+        self.assertEqual(h.count('class="ask-chip"'), 2)
+        self.assertEqual(h.count('class="ask-answer"'), 2)
+        self.assertIn('aria-pressed="true" aria-controls="ans-1">How do I make water safe to drink?</button>', h)
+        self.assertIn('aria-pressed="false" aria-controls="ans-2">What first?</button>', h)
+        self.assertIn('id="ans-2" hidden', h)          # only the first answer shows before a chip is tapped
+        self.assertNotIn('id="ans-1" hidden', h)
+
+    def test_answer_text_is_rendered_not_edited(self):
+        h = site.answers_html('home.html', {}, ANSWERS)
+        self.assertIn('<p>Boil it.</p>', h)
+        self.assertIn('<ul><li><strong>Roll</strong> it for 1 minute</li><li>Let it cool &lt;then&gt; drink</li></ul>', h)
+        self.assertIn('<ol><li>Check on people</li><li>Water</li></ol>', h)
+
+    def test_warning_emoji_shows_as_the_line_icon(self):
+        # The answer text stays exactly as recorded; only the warning emoji is drawn with the site's icon.
+        h = site.answer_markup('\u26a0\ufe0f **Warning:** do not drink it.')
+        self.assertNotIn('\u26a0', h)
+        self.assertIn('class="ui-icon"', h)
+        self.assertIn('<strong>Warning:</strong> do not drink it.', h)
+
+    def test_citations_and_recording_shown(self):
+        h = site.answers_html('home.html', {}, ANSWERS)
+        self.assertIn('Where There Is No Doctor &middot; p.12', h)
+        self.assertIn('Book B &middot; p.9', h)
+        self.assertIn('qwen3.8:27b', h)
+        self.assertIn('18 December 2026', h)
+
+    def test_reads_the_json_file_by_default(self):
+        with open(os.path.join(ROOT, 'assets', 'home-answers.json')) as f:
+            first = __import__('json').load(f)[0]['q']
+        self.assertIn(first, site.answers_html('home.html', {}))
+
+
 if __name__ == '__main__':
     unittest.main()

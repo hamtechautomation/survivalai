@@ -1,0 +1,74 @@
+[
+  {
+    "q": "How do I make water safe to drink?",
+    "answer": "To make water safe to drink, the most reliable method is to boil it, which kills most biological pathogens (bacteria, viruses, and protozoa). If boiling is not possible, use a combination of filtration and chemical treatment.\n\n### 1. Filtration (Pre-treatment)\nBefore disinfecting, remove sediment, dirt, and debris from the water.\n*   **Primitive Method:** Pour water through a clean cloth, followed by a container filled with layers of sand, gravel, and charcoal.\n*   **Modern Method:** Use a portable water filter (e.g., hollow-fiber membrane or ceramic) rated to remove bacteria and protozoa.\n\n### 2. Boiling (Primary Disinfection)\nThis is the \"gold standard\" for making water microbiologically safe.\n*   Bring the water to a **rolling boil**.\n*   Maintain the boil for at least **1 minute** (3 minutes if you are at a high altitude/in the mountains).\n*   Let the water cool naturally before drinking.\n\n### 3. Chemical Treatment (Alternative)\nUse this if you cannot start a fire or use a stove.\n*   **Household Bleach:** Use unscented, plain household bleach (sodium hypochlorite). Add 2 drops per litre of clear water (4 drops if the water is cloudy). Let it stand for 30 minutes before drinking.\n*   **Iodine/Chlorine Tablets:** Follow the manufacturer's instructions for the specific volume of water and turbidity.\n\n### 4. Distillation (For Chemical Contaminants)\nBoiling and standard filters do not remove heavy metals, salts, or most chemical pollutants (like pesticides). If the water is chemically contaminated, you must distill it by capturing steam and condensing it into a separate container.\n\n**Note:** When preparing the \"Home Mix\" Rehydration Drink, ensure you use \"clean water\" that has been treated using one of the methods above (Where There Is No Doctor, p.182).\n\n⚠️ **Warning:** Boiling and chemical treatments only kill biological pathogens. They do **not** remove chemical toxins, heavy metals, or salts from the water. If the water is suspected of being chemically contaminated, do not drink it unless you have a distillation setup.\n\n→ See: Water Systems, Field Water",
+    "cites": [
+      {
+        "book": "A Book for Midwives (Hesperian)",
+        "page": 165
+      },
+      {
+        "book": "Where There Is No Doctor (Hesperian)",
+        "page": 182
+      },
+      {
+        "book": "Where There Is No Doctor (Hesperian)",
+        "page": 160
+      },
+      {
+        "book": "Where There Is No Doctor (Hesperian)",
+        "page": 183
+      }
+    ],
+    "model": "gemma4:12b",
+    "recorded": "2026-12-18"
+  },
+  {
+    "q": "How do I stop heavy bleeding?",
+    "answer": "Apply firm, direct pressure to the wound immediately. If bleeding is life-threatening and cannot be controlled by pressure alone, apply a tourniquet to a limb.\n\n1.  **Safety & Preparation**: Put on protective gloves and eyewear if available (Body Substance Isolation). Have the patient sit or lie down to prevent injury from falling if they faint. (Aerie, p.27)\n2.  **Direct Pressure**: Use a gloved hand to apply significant pressure directly onto the bleeding site. For heavy bleeds, you may need to use one or both hands with significant force. If the patient can assist, have them hold the pressure while you gather supplies. (Aerie, p.27)\n3.  **Wound Packing**: If direct pressure is effective but difficult to maintain, expose the wound, wipe away pooled blood, and tightly pack the wound cavity with gauze or similar material. Focus packing on sites of pulsating or flowing blood. Mound additional gauze over the site and apply a pressure dressing. (Aerie, p.27)\n4.  **Tourniquet (Last Resort)**: If direct pressure is not effective and the bleeding is life-threatening, immediately apply a tourniquet. (Aerie, p.27; FM 4-25.11, p.28)\n5.  **Manage Shock**: Keep the patient warm (above 34°C) and still. Monitor for signs of shock, such as clammy/pale skin, rapid breathing, confusion, or thirst. (Aerie, p.27; Emergency War Surgery, p.50; FM 4-25.11, p.13)\n\n⚠️ Warning: A tourniquet is a last resort; only use it if direct pressure fails to control life-threatening bleeding from an arm or leg. Seek professional medical help (999/112) immediately.\n\n→ See: Medical & First Aid",
+    "cites": [
+      {
+        "book": "Aerie Wilderness Medicine (15th Ed.)",
+        "page": 27
+      },
+      {
+        "book": "Emergency War Surgery 5th Ed. (Borden)",
+        "page": 50
+      },
+      {
+        "book": "First Aid FM 4-25.11",
+        "page": 28
+      },
+      {
+        "book": "First Aid FM 4-25.11",
+        "page": 13
+      }
+    ],
+    "model": "gemma4:12b",
+    "recorded": "2026-12-18"
+  },
+  {
+    "q": "How do I treat hypothermia?",
+    "answer": "Treat hypothermia by preventing further heat loss and providing gentle, gradual rewarming, focusing specifically on the upper trunk. It is critical to handle the patient very carefully, as rough movement can trigger cardiac arrest in a severely chilled heart.\n\n1. **Assess Severity:** Determine the level of hypothermia. Shivering is the first sign of mild hypothermia. If the patient becomes sluggish, irrational, or stops shivering while remaining cold, they are moving into moderate or severe hypothermia. (Aerie, p.82; US Army Survival FM 3-05.70, p.164)\n2. **Handle Gently:** Avoid excessive movement, particularly of the extremities. Keep the patient in a horizontal position; do not allow them to stand or walk, as this can cause cold, acidotic blood from the limbs to return to the heart, potentially causing cardiac arrest. (Aerie, p.80)\n3. **Prevent Heat Loss:** Move the patient out of the wind and cold. Remove wet clothing—cutting it away is preferred to minimize patient movement. (Aerie, p.80)\n4. **Apply Heat:** Place the patient in a hypothermia wrap. Apply heat sources (such as hot water bottles or heat packs) to the upper trunk only (anterior, lateral, and posterior). Never apply heat directly to the skin, and avoid using hot rocks. (Aerie, p.80)\n5. **Nutrition and Hydration:** Provide high-calorie food and drink only if the patient is conscious and has a normal level of responsiveness. Do not provide food or drink to a patient with a decreased level of responsiveness. (Aerie, p.82)\n6. **Emergency Assessment:** For severe cases, assess for central pulses (carotid, femoral) and respirations for 60 seconds. If no pulse or breathing is detected, initiate CPR. (Aerie, p.80)\n\n⚠️ Warning: Do not allow a moderately or severely hypothermic patient to stand or walk, as this can cause a fatal drop in blood pressure or cardiac arrest.\n\n→ See: Medical & First Aid (Hypothermia)",
+    "cites": [
+      {
+        "book": "Aerie Wilderness Medicine (15th Ed.)",
+        "page": 80
+      },
+      {
+        "book": "Aerie Wilderness Medicine (15th Ed.)",
+        "page": 82
+      },
+      {
+        "book": "US Army Survival FM 3-05.70",
+        "page": 46
+      },
+      {
+        "book": "US Army Survival FM 3-05.70",
+        "page": 164
+      }
+    ],
+    "model": "gemma4:12b",
+    "recorded": "2026-12-18"
+  }
+]

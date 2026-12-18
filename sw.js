@@ -1,5 +1,5 @@
 /* Bunker Bot — Service Worker v4 */
-const CACHE = 'last-light-v114';
+const CACHE = 'last-light-v115';
 /* Pictures and videos live in their own cache that survives version bumps: they are
    saved the first time they're viewed, or all at once from Download → Save pictures. */
 const MEDIA_CACHE = 'last-light-media-v1';
@@ -133,6 +133,8 @@ const PRECACHE = [
   '/assets/js/librarian.js',
   '/assets/js/bookshelf.js',
   '/assets/js/library-data.js',
+  '/assets/js/home.js',
+  '/assets/home-answers.json',
   '/assets/js/emergency.js',
   '/assets/js/calc.js',
   '/assets/js/model3d.js',
