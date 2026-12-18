@@ -295,6 +295,8 @@ const navShelves = (() => {               // [{name, hrefs}] in NAV_PAGES order,
     const x = read(f).replace(/<!-- seo:start[\s\S]*?<!-- seo:end -->/, '');
     for (const re of [/\/gal\b/, /\bquarts?\b/i, /\/qt\b/, /\bliters?\b/i, /\d ?ft\b/, /\bFRS\b/, /146\.520/]) if (re.test(x)) fail('uk', `${f}: still has ${re}`);
   }
+  // Iodine: 5 drops per US quart is 5.3 per litre, so the card rounds up to 6 (12 cloudy), never down.
+  if (!/<strong>Iodine:<\/strong> 6 drops\/L clear, 12 drops cloudy/.test(read('cards.html'))) fail('uk', 'cards.html iodine must read "6 drops/L clear, 12 drops cloudy"');
   // Stale hard-coded facts on the print pages come from facts.json instead.
   const qr = read('quick-reference.html'), ip = read('index-print.html');
   if (/June 2025|Public Domain/.test(qr)) fail('uk', 'quick-reference.html still says "June 2025" or "Public Domain"');
