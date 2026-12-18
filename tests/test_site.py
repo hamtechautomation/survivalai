@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import os
 import re
 import shutil
@@ -34,6 +35,13 @@ class BlockTests(unittest.TestCase):
     def test_fill_facts(self):
         self.assertEqual(site.fill_facts('<span data-fact="sections">29</span>', {'sections': 59}),
                          '<span data-fact="sections">59</span>')
+
+    def test_release_date_shows_as_day_month_year(self):
+        # facts.json keeps the ISO date; pages show it the UK way.
+        self.assertEqual(site.fill_facts('<span data-fact="release_date">2026-11-23</span>', {'release_date': '2026-11-23'}),
+                         '<span data-fact="release_date">23 November 2026</span>')
+        self.assertEqual(site.fill_facts('<span data-fact="release_date"></span>', {'release_date': '2027-01-05'}),
+                         '<span data-fact="release_date">5 January 2027</span>')
 
     def test_fill_facts_unknown_key(self):
         with self.assertRaises(KeyError):
@@ -156,6 +164,30 @@ class BookImageTests(unittest.TestCase):
         site.make_book_images(self.tmp, self.kit, {'snapshot': ['Plate11_Car_Power_Station']})
         self.assertFalse(os.path.exists(stale))
 
+    def test_empty_plate_out_does_not_wipe_live_images(self):
+        # plate/out exists but holds no plates (empty or half-built kit): the live images must survive, or
+        # the deploy's sync --delete would take them off the site.
+        kit = os.path.join(self.tmp, 'kit')
+        os.makedirs(os.path.join(kit, 'plate', 'out'))
+        os.makedirs(os.path.join(self.tmp, 'book'))
+        live = os.path.join(self.tmp, 'book', '11.jpg')
+        open(live, 'w').close()
+        self.assertEqual(site.make_book_images(self.tmp, kit, {'snapshot': ['Plate11_Car_Power_Station']}), [])
+        self.assertTrue(os.path.exists(live))
+
+    def test_failed_plate_does_not_wipe_live_images(self):
+        kit = os.path.join(self.tmp, 'kit')
+        out = os.path.join(kit, 'plate', 'out')
+        os.makedirs(out)
+        with open(os.path.join(out, 'Plate11_Car_Power_Station.png'), 'w') as f:
+            f.write('not a png: a plate still being drawn')
+        os.makedirs(os.path.join(self.tmp, 'book'))
+        live = os.path.join(self.tmp, 'book', '7.jpg')
+        open(live, 'w').close()
+        with self.assertRaises(subprocess.CalledProcessError):
+            site.make_book_images(self.tmp, kit, {'snapshot': ['Plate11_Car_Power_Station']})
+        self.assertTrue(os.path.exists(live))
+
     def test_book_folder_stays_out_of_git_and_packages(self):
         with open(os.path.join(ROOT, '.gitignore')) as f:
             self.assertIn('book/', f.read().split())
@@ -223,6 +255,24 @@ class AnswersBlockTests(unittest.TestCase):
         self.assertIn('id="ans-2" hidden', h)          # only the first answer shows before a chip is tapped
         self.assertNotIn('id="ans-1" hidden', h)
 
+    def test_hypothermia_answer_gets_a_999_line_outside_the_recording(self):
+        a = [{'q': 'How do I treat hypothermia?', 'answer': 'Warm them slowly.', 'cites': [],
+              'model': 'gemma4:12b', 'recorded': '2026-12-18'}]
+        h = site.answers_html('home.html', {}, a)
+        self.assertIn('<div class="ask-text"><p>Warm them slowly.</p></div>\n  <p class="ask-after">In an emergency call 999.</p>', h)
+        self.assertNotIn('999', site.answers_html('home.html', {}, ANSWERS))   # only under that answer
+
+    def test_home_note_names_the_recording_model(self):
+        # The demo answers came from a bigger model than the installers choose: home.html says so, by name.
+        with open(os.path.join(ROOT, 'assets', 'home-answers.json'), encoding='utf-8') as f:
+            models = {a['model'] for a in json.load(f)}
+        with open(os.path.join(ROOT, 'home.html'), encoding='utf-8') as f:
+            home = f.read()
+        note = home[home.index('<!-- site:answers:end -->'):home.index('</section>', home.index('<!-- site:answers:end -->'))]
+        for m in models:
+            self.assertIn('recorded with %s' % m, note)
+        self.assertIn('smaller model', note)
+
     def test_answer_text_is_rendered_not_edited(self):
         h = site.answers_html('home.html', {}, ANSWERS)
         self.assertIn('<p>Boil it.</p>', h)
@@ -288,6 +338,30 @@ class ShelfTests(unittest.TestCase):
             with open(os.path.join(ROOT, page), encoding='utf-8') as fh:
                 src = fh.read()
             self.assertEqual(site.process_html(src, page, facts), src, '%s is stale: run python3 tools/site.py' % page)
+
+
+
+class RootPageTests(unittest.TestCase):
+    """home.html is served at / (CloudFront default root object); index.html stays the reading app at /index.html."""
+
+    def test_seo_root_page_matches_cloudfront(self):
+        spec = importlib.util.spec_from_file_location('seo_tool', os.path.join(ROOT, 'tools', 'seo.py'))
+        seo = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(seo)
+        self.assertEqual(seo.ROOT_PAGE, 'home.html')
+        with open(os.path.join(ROOT, 'infra', 'cloudformation.yaml')) as f:
+            self.assertRegex(f.read(), r'DefaultRootObject:\s*home\.html')
+
+    def test_canonicals_sitemap_and_llms_follow(self):
+        def read(p):
+            with open(os.path.join(ROOT, p), encoding='utf-8') as f:
+                return f.read()
+        self.assertIn('<link rel="canonical" href="https://bunkerbot.co.uk/">', read('home.html'))
+        self.assertIn('<link rel="canonical" href="https://bunkerbot.co.uk/index.html">', read('index.html'))
+        sitemap = read('sitemap.xml')
+        self.assertIn('<loc>https://bunkerbot.co.uk/index.html</loc>', sitemap)
+        self.assertNotIn('<loc>https://bunkerbot.co.uk/home.html</loc>', sitemap)
+        self.assertNotIn('https://bunkerbot.co.uk/home.html', read('llms.txt'))
 
 
 if __name__ == '__main__':

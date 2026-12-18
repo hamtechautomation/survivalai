@@ -6,8 +6,8 @@ Content is cross-checked against the bundled reference books and cited inline. T
 
 ## Start here
 
-- [Bunker Bot — Offline Survival Library, Maps & AI](https://bunkerbot.co.uk/): Open the full offline survival guide: 59 sections on medical care, water, food, shelter, power, fuel, navigation and rebuilding, emergency cards, calculators, maps and an AI that cites its sources.
-- [Bunker Bot — Free Offline Survival Library](https://bunkerbot.co.uk/home.html): A free survival library for UK homes that works with the internet off: 59 guides, 33 reference books, offline maps, and a small AI that answers from them and shows you the page.
+- [Bunker Bot — Free Offline Survival Library](https://bunkerbot.co.uk/): A free survival library for UK homes that works with the internet off: 59 guides, 33 reference books, offline maps, and a small AI that answers from them and shows you the page.
+- [Bunker Bot — Offline Survival Library, Maps & AI](https://bunkerbot.co.uk/index.html): Open the full offline survival guide: 59 sections on medical care, water, food, shelter, power, fuel, navigation and rebuilding, emergency cards, calculators, maps and an AI that cites its sources.
 - [Emergency Quick Reference](https://bunkerbot.co.uk/quick-reference.html): Emergency Quick Reference Card — critical survival information on one printable page.
 - [Install](https://bunkerbot.co.uk/install.html): Install Bunker Bot on a Mac, Windows PC, Raspberry Pi, phone or USB stick. One command sets up the offline library and a small local AI, then opens it in your browser.
 - [About](https://bunkerbot.co.uk/about.html): Who makes Bunker Bot and why, how far the medical pages can be trusted, how it is licensed, and where to find the changelog and the system prompt.

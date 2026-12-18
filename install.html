@@ -183,7 +183,8 @@
       <dt>Ollama</dt><dd>The free program that runs the model, installed with winget</dd>
     </dl>
     <h3>When it finishes</h3>
-    <p>Bunker Bot opens in your browser. Press <strong>Bunker Bot</strong> at the top of any page to ask it something.</p>
+    <p>If your PC has Python, the script opens Bunker Bot with <code>start.bat</code>, a small server on your own PC at <code>http://localhost:8080</code>, so Bunker Bot can answer from the books. Keep that window open while you use it. Next time, double-click <code>start.bat</code> in the <code>last-light</code> folder. Press <strong>Bunker Bot</strong> at the top of any page to ask it something.</p>
+    <p>Without Python, the library opens as a plain file. Bunker Bot then answers from the guides only, because the browser won&rsquo;t let a file read the book index. For answers from the books too, install Python from <a href="https://www.python.org/downloads/">python.org</a>, or run <code>winget install -e --id Python.Python.3.12</code> in PowerShell, then double-click <code>start.bat</code>.</p>
     <p class="note">If it says it can&rsquo;t reach Ollama, quit Ollama from the system tray and open it again from the Start menu.</p>
   </section>
 
@@ -277,7 +278,7 @@
     <p>A copy on a USB stick or pen drive works on any computer without installing anything. Keep one with your kit and another somewhere else.</p>
     <div class="row">
       <a class="btn btn-primary" href="https://bunkerbot.co.uk/downloads/last-light-survival-guide-standard.zip" download><span>Download the library (<span data-fact="standard_mb">575</span> MB)</span></a>
-      <a class="btn btn-outline" href="https://bunkerbot.co.uk/downloads/last-light-survival-guide-lite.zip" download><span>Guides only (<span data-fact="lite_mb">2</span> MB)</span></a>
+      <a class="btn btn-outline" href="https://bunkerbot.co.uk/downloads/last-light-survival-guide-lite.zip" download><span>Guides only (<span data-fact="lite_mb">15</span> MB)</span></a>
     </div>
     <ol class="num">
       <li><strong>Download</strong> the library. It saves as one <code>.zip</code> file.</li>
@@ -285,7 +286,7 @@
       <li><strong>Drag that folder onto the stick</strong> and wait for it to finish copying.</li>
       <li><strong>Open it anywhere.</strong> Plug the stick in, open the folder and double-click <code>index.html</code>.</li>
     </ol>
-    <p>Opened that way, as a plain file, the browser blocks the maps and installing as an app, and the AI only works if Ollama on that computer was set up to allow it (the Mac and Windows commands do this). To unlock everything, double-click <code>start.command</code> on a Mac or Linux, or <code>start.bat</code> on Windows (it needs Python). It starts a small local server and opens the guide.</p>
+    <p>Opened that way, as a plain file, the browser blocks the maps, Bunker Bot&rsquo;s answers from the books and installing as an app, and the AI only works if Ollama on that computer was set up to allow it (the Mac and Windows commands do this). To unlock everything, double-click <code>start.command</code> on a Mac or Linux, or <code>start.bat</code> on Windows (it needs Python). It starts a small local server and opens the guide.</p>
     <p class="note">Happy in a terminal? Inside the unzipped folder, <code>sh make-usb.sh /Volumes/YOURSTICK</code> copies the guide and then re-reads every file on the stick against its checksum, so a faulty stick shows up now rather than on the day you need it. <code>sh verify.sh</code> checks a copy you already have.</p>
   </section>
 
@@ -367,7 +368,7 @@ ollama run phi3:mini "What are the first things to do in a power cut?"</code></p
 <pre><code>python3 ~/last-light/bunkerbot.py "how do I stop heavy bleeding"</code></pre>
 
       <h3>From a downloaded copy</h3>
-      <p>The setup scripts are in the library folder too. Run them from there and they use that copy instead of downloading another:</p>
+      <p>The setup scripts are in the library folder too. On a Mac, run <code>mac-setup.sh</code> from there and it uses that copy instead of downloading another. The Raspberry Pi and Windows scripts always use <code>last-light</code> in your home folder, and download the library there unless it is already there.</p>
 <pre><code># check the copy is complete
 sh verify.sh
 # then the one for your computer: Mac, Raspberry Pi or Linux, Windows
@@ -388,7 +389,7 @@ powershell -ExecutionPolicy Bypass -File windows-setup.ps1</code></pre>
       <a href="https://buy.stripe.com/14A00lgJM72a1wNcES9Zm00">Support the project</a>
     </nav>
     <p class="footer-note">Payments show as TRADETRACKHQ, the company behind Bunker Bot.</p>
-    <p class="footer-meta"><a href="https://creativecommons.org/licenses/by-sa/4.0/">Licence CC BY-SA 4.0</a>, except the book&rsquo;s images (&copy; the author, all rights reserved) &middot; v<span data-fact="version">1.4</span> &middot; <span data-fact="release_date">2026-11-23</span></p>
+    <p class="footer-meta"><a href="https://creativecommons.org/licenses/by-sa/4.0/">Licence CC BY-SA 4.0</a>, except the book&rsquo;s images (&copy; the author, all rights reserved) &middot; v<span data-fact="version">1.4</span> &middot; <span data-fact="release_date">23 November 2026</span></p>
   </div>
 </footer>
 <!-- site:footer:end -->

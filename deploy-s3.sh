@@ -29,6 +29,43 @@ if [ -f .env.deploy ]; then
   . ./.env.deploy
 fi
 
+# Release order: build the packages AFTER the last commit, then deploy. The site states each zip's size and
+# contents, so refuse to upload downloads that are missing or older than the newest commit.
+# Emergency override (e.g. a copy-only fix):  ALLOW_STALE_ZIPS=1 sh deploy-s3.sh
+# ZIP_GATE_ONLY=1 runs just this check and stops (used by tests/test_installers.sh; no network).
+file_mtime() { stat -c %Y "$1" 2>/dev/null || stat -f %m "$1"; }   # GNU first: BSD stat -c fails cleanly
+zips_fresh() {
+  last_commit=$(git log -1 --format=%ct 2>/dev/null) || last_commit=""
+  if [ -z "$last_commit" ]; then
+    echo "✗ Can't read the last commit time (not a git checkout?), so can't tell if downloads/ is current."
+    return 1
+  fi
+  stale=0
+  for z in downloads/last-light-survival-guide-lite.zip downloads/last-light-survival-guide-standard.zip; do
+    if [ ! -f "$z" ]; then
+      echo "✗ $z is missing."
+      stale=1
+    elif [ "$(file_mtime "$z")" -lt "$last_commit" ]; then
+      echo "✗ $z is older than the last commit ($(git log -1 --format='%h %cd' --date=short))."
+      stale=1
+    fi
+  done
+  [ "$stale" -eq 0 ]
+}
+if ! zips_fresh; then
+  if [ "${ALLOW_STALE_ZIPS:-0}" = "1" ]; then
+    echo "⚠ ALLOW_STALE_ZIPS=1 — deploying the download zips as they are."
+  else
+    echo "  Build them first:  sh build-packages.sh   (then re-run this script)"
+    echo "  Emergency only:    ALLOW_STALE_ZIPS=1 sh deploy-s3.sh"
+    exit 1
+  fi
+fi
+if [ "${ZIP_GATE_ONLY:-0}" = "1" ]; then
+  echo "Download zips checked (ZIP_GATE_ONLY=1, stopping here)."
+  exit 0
+fi
+
 if [ -z "$BUCKET" ]; then
   echo "No bucket set. Create .env.deploy (copy .env.deploy.example) or run:"
   echo "  BUCKET=my-bucket CF_DIST=E123 sh deploy-s3.sh"
@@ -42,7 +79,7 @@ echo "0/3  Refreshing page furniture and facts, the book's web images, search me
 python3 tools/site.py && python3 tools/site.py book || exit 1
 python3 tools/seo.py
 
-EXCLUDES="--exclude .git/* --exclude .claude/* --exclude node_modules/* \
+EXCLUDES="--exclude .git/* --exclude .claude/* --exclude .superpowers/* --exclude node_modules/* \
   --exclude .DS_Store --exclude */.DS_Store --exclude .gitignore \
   --exclude .env* --exclude *.sh --exclude *.md --exclude docs/* \
   --exclude infra/* --exclude marketing/* --exclude LICENSE* --exclude pmtiles \

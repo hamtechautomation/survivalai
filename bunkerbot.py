@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-bunkerbot.py — The Last Light Survival Guide, in your terminal. No browser.
+bunkerbot.py — Bunker Bot, in your terminal. No browser.
 
 One command turns the whole offline library into an AI guide that cites its
 sources. It runs the same BM25 retrieval over the bundled books as the web app,
@@ -44,7 +44,7 @@ BOLD  = lambda s: c('1', s)
 BLUE  = lambda s: c('38;5;74', s)
 RED   = lambda s: c('38;5;167', s)
 
-SYSTEM_PROMPT = """You are Bunker Bot — your offline survival AI — embedded in "The Last Light Survival Guide," a comprehensive offline emergency preparedness reference.
+SYSTEM_PROMPT = """You are Bunker Bot — your offline survival AI — embedded in the Bunker Bot survival library, a comprehensive offline emergency preparedness reference.
 
 Your purpose:
 - Answer ONLY questions related to survival, emergency preparedness, first aid, food/water, energy, shelter, navigation, security, and community resilience.
@@ -380,7 +380,7 @@ def main():
     emergency = False
 
     # banner
-    print(AMBER(BOLD("\n  ⚡ Bunker Bot — The Last Light Survival Guide")))
+    print(AMBER(BOLD("\n  ⚡ Bunker Bot")))
     n = len(lib.chunks)
     src_count = len({ch['s'] for ch in lib.chunks})
     print(DIM(f"  {n:,} indexed passages from {src_count} bundled books"))

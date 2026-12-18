@@ -33,8 +33,10 @@ IMAGE = SITE + '/assets/og-image.png'
 REPO = 'https://github.com/hamtechautomation/survivalai'
 LICENSE = 'https://creativecommons.org/licenses/by-sa/4.0/'
 
-# The page CloudFront serves at / (its default root object — keep the two in step).
-ROOT_PAGE = 'index.html'
+# The page CloudFront serves at / (its default root object in infra/cloudformation.yaml — keep the two in step).
+# home.html is the front page at /; index.html stays the reading app at /index.html (PWA start_url, packages).
+# Ship this only in the same deploy window as the owner-approved CloudFront DefaultRootObject change.
+ROOT_PAGE = 'home.html'
 
 # Pages served at a URL other than their file path.
 URL_FOR = {ROOT_PAGE: '/'}
@@ -241,7 +243,7 @@ def page_info(page):
 
 
 LLMS_GROUPS = [
-    ('Start here', ['index.html', 'home.html', 'quick-reference.html', 'install.html', 'about.html']),
+    ('Start here', ['home.html', 'index.html', 'quick-reference.html', 'install.html', 'about.html']),
     ('Guide sections', None),  # every page in sections/
     ('Reference and tools', ['tools.html', 'cards.html', 'gear.html', 'skills.html', 'literature.html',
                              'maps.html', 'print-essentials.html', 'index-print.html']),

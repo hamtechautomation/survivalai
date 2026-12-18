@@ -38,7 +38,7 @@ open it on a machine that has never seen it.
 ## 2. Offline behaviour
 - [ ] Load the site once over `http://localhost`, then **turn off Wi-Fi** and reload — pages still open (service worker cache)
 - [ ] Install as a PWA (Chrome/Edge "Install", iOS Safari "Add to Home Screen"); launch it with the network off — it works
-- [ ] An unknown URL falls back to `offline.html`, not a browser error
+- [ ] Offline, an unknown page opens the Library (`index.html`), not a browser error
 
 ## 3. Search
 - [ ] Press `/` (or click the box) and search "bleeding", "water", "antibiotic" — relevant results appear

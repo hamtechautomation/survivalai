@@ -16,8 +16,10 @@ are managed here:
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -200,6 +202,10 @@ def answer_markup(text):
 MONTHS = ('January February March April May June July August September October November December').split()
 
 
+# A line the site adds under a recorded answer (not part of the recording, which is never edited).
+ANSWER_NOTES = {'How do I treat hypothermia?': 'In an emergency call 999.'}
+
+
 def answers_html(page, facts, answers=None):
     """The home page's "Ask it something": one chip and one recorded answer per item in assets/home-answers.json."""
     if answers is None:
@@ -215,6 +221,7 @@ def answers_html(page, facts, answers=None):
             '<article class="ask-answer" id="ans-%d"%s aria-label="Bunker Bot&rsquo;s answer">' % (i, '' if i == 1 else ' hidden'),
             '  <p class="ask-q">%s</p>' % _esc(a['q']),
             '  <div class="ask-text">%s</div>' % answer_markup(a['answer']),
+        ] + (['  <p class="ask-after">%s</p>' % _esc(ANSWER_NOTES[a['q']])] if a['q'] in ANSWER_NOTES else []) + [
             '  <ul class="ask-cites" aria-label="Sources it used">%s</ul>' % cites,
             '  <p class="ask-meta">Recorded %d %s %d with %s</p>' % (d, MONTHS[m - 1], y, _esc(a['model'])),
             '</article>',
@@ -303,9 +310,17 @@ def replace_block(html, name, body):
     return html[:i] + body + html[j:]
 
 
+def display_fact(key, value):
+    """How a fact reads on a page. Dates stay ISO in facts.json and show as "23 November 2026"."""
+    if key.endswith('_date') and value:
+        y, m, d = (int(n) for n in str(value).split('-'))
+        return '%d %s %d' % (d, MONTHS[m - 1], y)
+    return value
+
+
 def fill_facts(html, facts):
     def sub(m):
-        return '%s%s</span>' % (m.group(1), facts[m.group(2)])
+        return '%s%s</span>' % (m.group(1), display_fact(m.group(2), facts[m.group(2)]))
     return re.sub(r'(<span data-fact="([^"]+)">).*?</span>', sub, html, flags=re.S)
 
 
@@ -367,39 +382,59 @@ def plate_number(name):
 
 
 def make_book_images(root, kit, facts):
-    """Write book/<n>.jpg and book/<n>-sm.jpg for each snapshot plate, and book/cover.jpg; return the paths."""
+    """Write book/<n>.jpg and book/<n>-sm.jpg for each snapshot plate, and book/cover.jpg; return the paths.
+
+    Images are made in a staging folder first. Old images in book/ are cleared (so a plate taken out of the
+    snapshot doesn't stay online) only once at least one plate has been made: an empty or half-built
+    plate/out must never leave book/ empty, because the deploy's sync --delete would then wipe the live images.
+    """
     out_dir = os.path.join(kit, 'plate', 'out')
     if not os.path.isdir(out_dir):
         print('book: kit not found, skipping')
         return []
-    book = os.path.join(root, 'book')
-    os.makedirs(book, exist_ok=True)
-    for f in os.listdir(book):          # start clean: a plate taken out of the snapshot must not stay online
-        if f.endswith(('.jpg', '.png')):
-            os.remove(os.path.join(book, f))
-    written = []
-    for name in facts.get('snapshot', []):
-        src = os.path.join(out_dir, name + '.png')
-        if not os.path.exists(src):
-            print('book: %s not in the kit, skipping' % name)
-            continue
-        n = plate_number(name)
-        for dest, px in ((os.path.join(book, n + '.jpg'), BIG), (os.path.join(book, n + '-sm.jpg'), SMALL)):
-            _jpeg(src, dest, px)
+    stage = tempfile.mkdtemp(prefix='bunkerbot-book-')
+    try:
+        made, plates = [], 0
+        for name in facts.get('snapshot', []):
+            src = os.path.join(out_dir, name + '.png')
+            if not os.path.exists(src):
+                print('book: %s not in the kit, skipping' % name)
+                continue
+            n = plate_number(name)
+            for fname, px in ((n + '.jpg', BIG), (n + '-sm.jpg', SMALL)):
+                _jpeg(src, os.path.join(stage, fname), px)
+                made.append(fname)
+            plates += 1
+        wrap = os.path.join(out_dir, 'Cover_full.png')
+        if os.path.exists(wrap):
+            w, h = _size(wrap)
+            bleed = round(h * BLEED / (TRIM_H + 2 * BLEED))
+            fh = h - 2 * bleed
+            fw = round(fh * TRIM_W / TRIM_H)
+            front = os.path.join(stage, 'cover-front.png')
+            _sips(['-c', str(fh), str(fw), '--cropOffset', str(bleed), str(w - bleed - fw), wrap, '--out', front])
+            _jpeg(front, os.path.join(stage, 'cover.jpg'), BIG)
+            os.remove(front)
+            made.append('cover.jpg')
+        if not made:
+            print('book: no images made, leaving book/ as it is')
+            return []
+        book = os.path.join(root, 'book')
+        os.makedirs(book, exist_ok=True)
+        if plates:
+            for f in os.listdir(book):
+                if f.endswith(('.jpg', '.png')):
+                    os.remove(os.path.join(book, f))
+        else:
+            print('book: no plates made, keeping the plates already in book/')
+        written = []
+        for fname in made:
+            dest = os.path.join(book, fname)
+            shutil.move(os.path.join(stage, fname), dest)
             written.append(dest)
-    wrap = os.path.join(out_dir, 'Cover_full.png')
-    if os.path.exists(wrap):
-        w, h = _size(wrap)
-        bleed = round(h * BLEED / (TRIM_H + 2 * BLEED))
-        fh = h - 2 * bleed
-        fw = round(fh * TRIM_W / TRIM_H)
-        front = os.path.join(book, 'cover-front.png')
-        _sips(['-c', str(fh), str(fw), '--cropOffset', str(bleed), str(w - bleed - fw), wrap, '--out', front])
-        dest = os.path.join(book, 'cover.jpg')
-        _jpeg(front, dest, BIG)
-        os.remove(front)
-        written.append(dest)
-    return written
+        return written
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
 
 
 if __name__ == '__main__':

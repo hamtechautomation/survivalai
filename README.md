@@ -11,14 +11,14 @@
 *Recorded in a real browser against a local model: open the guide, ask Bunker Bot, and it answers from the bundled books with inline source citations — fully offline.*
 
 [![Live site](https://img.shields.io/badge/live-bunkerbot.co.uk-c9a94e?style=flat-square)](https://bunkerbot.co.uk)
-[![Download](https://img.shields.io/badge/download-free-4b9e6a?style=flat-square)](https://bunkerbot.co.uk/download.html)
+[![Download](https://img.shields.io/badge/download-free-4b9e6a?style=flat-square)](https://bunkerbot.co.uk/install.html)
 [![License: CC BY-SA 4.0](https://img.shields.io/badge/license-CC%20BY--SA%204.0-c9a94e?style=flat-square)](https://creativecommons.org/licenses/by-sa/4.0/)
 ![No dependencies](https://img.shields.io/badge/dependencies-zero-4b9e6a?style=flat-square)
 ![Offline-first PWA](https://img.shields.io/badge/offline-first-070a09?style=flat-square)
 
 A comprehensive, **dependency-free** survival reference built for the grid-down scenario. Zero internet required after download. Works from a USB drive, laptop, tablet, phone, or a Raspberry Pi. No accounts, no tracking, no ads.
 
-- 🌐 **Live:** https://bunkerbot.co.uk · **Download (free):** https://bunkerbot.co.uk/download.html
+- 🌐 **Live:** https://bunkerbot.co.uk · **Download (free):** https://bunkerbot.co.uk/install.html
 - 🤖 **Offline AI** that runs locally (Ollama / llamafile) and **cites its sources** — it won't invent drug doses.
 - 📚 **33 bundled reference books** + browser-side full-text search, all offline.
 - 🗺️ **Offline maps** (PMTiles) and one-click **Kiwix** expansion for all of Wikipedia & Project Gutenberg.
@@ -301,7 +301,7 @@ Progress is stored locally via `localStorage` and can be exported/imported as JS
 - **`quick-reference.html`** — 2-page printable emergency card covering the first 72 hours
 - **`cards.html`** — 16 wallet-sized lamination cards (water purification, Morse, wound care, dental, solar troubleshooting, etc.)
 - **`gear.html`** — Interactive gear checklist with localStorage persistence
-- **`ai-setup.html`** — Step-by-step Bunker Bot / Ollama setup with troubleshooting
+- **`install.html`** — Every way to install it (Mac, Windows, Pi, phone, USB), Bunker Bot / Ollama setup and troubleshooting
 - **`expansion.html`** — Expansion Library: one-click links to download all of Wikipedia, Project Gutenberg, and offline maps (Kiwix/ZIM + OSM)
 - **`maps.html`** — Interactive offline browser map (PMTiles) with a region picker; works on a minimal static server, no internet
 - **`index-print.html`** — Printable master index of the whole archive (for paper)
@@ -314,7 +314,7 @@ Progress is stored locally via `localStorage` and can be exported/imported as JS
 last-light-survival-guide/
 ├── index.html                  ← Dashboard — start here
 ├── about.html                  ← About the project (ethos, credits, get involved)
-├── download.html               ← Download packages + install guides
+├── install.html                ← Install: packages, one-line installers, AI setup
 ├── skills.html                 ← Practical Skills — 36 interactive guides
 ├── tools.html                  ← 14 interactive calculators
 ├── quick-reference.html        ← 72-hour emergency card (print first)
@@ -324,11 +324,11 @@ last-light-survival-guide/
 ├── expansion.html              ← Expansion Library (Wikipedia/Gutenberg/maps)
 ├── maps.html                   ← Offline browser map (PMTiles) + region picker
 ├── index-print.html            ← Printable master index
-├── ai-setup.html               ← Bunker Bot / Ollama setup guide
+├── download.html, ai-setup.html ← Old links: forward to install.html
 ├── changelog.html              ← Version history
 ├── manifest.json               ← PWA manifest
 ├── sw.js                       ← Service worker (offline caching)
-├── offline.html                ← Offline fallback page
+├── offline.html                ← Old link: forwards to install.html
 ├── verify.sh                   ← Check a copied archive is intact (SHA-256)
 ├── make-usb.sh                 ← One-command verified USB copy
 ├── pi-setup.sh                  ← Raspberry Pi / Linux one-line server bootstrap
@@ -655,5 +655,5 @@ You are free to share and adapt the content for any purpose, even commercially, 
 
 ---
 
-*Bunker Bot — v1.4.0 — November 2026*  
+*Bunker Bot — v1.4 — November 2026*  
 *Lite app ~15 MB · full bundle (33 PDFs + AI index + a regional map) ~600 MB · fits any pen drive — and expands to all of Wikipedia, Gutenberg and world maps on demand.*

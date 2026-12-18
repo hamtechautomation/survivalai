@@ -23,7 +23,7 @@ NC='\033[0m'
 
 clear
 echo ""
-echo -e "${BOLD}${AMBER}  ⚡ The Last Light Survival Guide${NC}"
+echo -e "${BOLD}${AMBER}  ⚡ Bunker Bot${NC}"
 echo -e "  ─────────────────────────────────────────"
 echo ""
 
@@ -52,7 +52,7 @@ echo -e "${CYAN}  [1/3] Checking Ollama AI...${NC}"
 
 # Detect if Ollama CLI is available at all
 if ! command -v ollama &>/dev/null; then
-  echo -e "${AMBER}  ⚠  Ollama not installed — ARIA assistant will be offline.${NC}"
+  echo -e "${AMBER}  ⚠  Ollama not installed — Bunker Bot's AI will be offline.${NC}"
   echo -e "     Install from: https://ollama.com"
   echo ""
 else
@@ -93,7 +93,7 @@ else
   if [ "$MODEL_COUNT" = "0" ]; then
     echo ""
     echo -e "${AMBER}  ⚠  No AI models installed yet.${NC}"
-    echo -e "     To enable ARIA, run in another terminal:"
+    echo -e "     To give Bunker Bot an AI, run in another terminal:"
     echo -e "       ${BOLD}ollama pull phi3:mini${NC}   (2.2 GB, fast on Apple Silicon)"
     echo -e "     Or: ollama pull llama3:8b (better quality, needs 8 GB RAM)"
     echo ""
@@ -139,7 +139,7 @@ fi
 echo ""
 echo -e "  ─────────────────────────────────────────"
 echo -e "${BOLD}${GREEN}  ⚡ Guide:  http://localhost:${PORT}${NC}"
-echo -e "     ARIA:  http://localhost:11434"
+echo -e "     AI:    http://localhost:11434"
 echo -e "  ─────────────────────────────────────────"
 echo -e "  Press ${BOLD}Ctrl-C${NC} to stop everything."
 echo ""

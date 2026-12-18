@@ -409,6 +409,11 @@ echo "AI:  $MODEL, running as a login service, reachable at http://localhost:114
 [ "$EXPANSION" -eq 1 ] && echo "Zim: see $GUIDE_DIR/zim — 'sh get-knowledge.sh --recheck' re-verifies anytime"
 echo "Want Wikipedia and Gutenberg too (~300 GB)? Re-run with --expansion."
 if [ "$SERVED" -eq 1 ]; then
+  # launchd starts the server a moment after load: wait up to ~5 s so the browser doesn't open on a refused connection.
+  i=0
+  while [ "$i" -lt 10 ] && ! curl -fs -o /dev/null --max-time 1 "http://localhost:$SERVE_PORT/"; do
+    sleep 0.5; i=$((i + 1))
+  done
   echo "Opening http://localhost:$SERVE_PORT — try Bunker Bot there."
   open "http://localhost:$SERVE_PORT" >/dev/null 2>&1
 elif [ -f "$GUIDE_DIR/index.html" ]; then

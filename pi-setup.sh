@@ -110,7 +110,7 @@ if [ -z "$AI_SKIPPED" ]; then
 fi
 sudo tee /etc/systemd/system/lastlight.service >/dev/null <<EOF
 [Unit]
-Description=The Last Light Survival Guide (offline web server)
+Description=Bunker Bot (offline web server)
 After=network.target
 
 [Service]

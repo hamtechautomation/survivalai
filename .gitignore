@@ -30,6 +30,8 @@ downloads/
 *.zip
 dist/
 .claude/
+# Agent working notes, review diffs and screenshots (may hold full-size book plates): never commit or deploy
+.superpowers/
 
 # Private marketing/outreach material — never publish
 marketing/
