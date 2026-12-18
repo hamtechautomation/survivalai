@@ -201,10 +201,14 @@ else {
   if (med < 0 || h2 < 0 || med > h2) fail('about', 'the medical caveat (999 / 111, not clinician-reviewed) must come before the first <h2>');
   if (!/not (yet )?(been )?(reviewed|checked) by a clinician/i.test(body.slice(0, h2))) fail('about', 'medical status before the first <h2> must say it is not reviewed by a clinician');
   if (!/all rights reserved/i.test(h)) fail('about', 'about.html must carve out the book images (all rights reserved)');
-  // Changelog and system prompt are for tinkerers: linked only from About, not from general navigation.
+  // Changelog and system prompt are for tinkerers: not in main navigation (header, sidebar, palette).
+  // The footer may link the changelog; the system prompt is linked only from About.
   for (const f of htmlPages) {
-    if (f === 'about.html' || f === 'changelog.html' || f === 'bunker-bot-prompt.html') continue;
-    if (/href="(\.\.\/)?(changelog|bunker-bot-prompt)\.html"/.test(read(f))) fail('about', `${f} links changelog/system prompt; only about.html should`);
+    if (f === 'about.html' || f === 'bunker-bot-prompt.html') continue;
+    const x = read(f);
+    if (/href="(\.\.\/)?bunker-bot-prompt\.html"/.test(x)) fail('about', `${f} links the system prompt; only about.html should`);
+    const hdr = x.match(/<!-- site:header:start -->[\s\S]*?<!-- site:header:end -->/);
+    if (hdr && /changelog\.html/.test(hdr[0])) fail('about', `${f}: header links the changelog`);
   }
   const app = read('assets/js/app.js');
   if (/changelog\.html|bunker-bot-prompt\.html/.test(app)) fail('about', 'app.js navigation still links changelog/system prompt');

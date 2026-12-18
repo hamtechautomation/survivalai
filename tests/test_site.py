@@ -80,7 +80,7 @@ class ChromeTests(unittest.TestCase):
 
     def test_footer_links_and_facts(self):
         f = site.footer_html('sections/medical.html', {'version': '1.4', 'release_date': '2026-11-23'})
-        for needle in ('href="../about.html"', 'github.com', 'TRADETRACKHQ',
+        for needle in ('href="../about.html"', 'href="../changelog.html"', 'github.com', 'TRADETRACKHQ',
                        'CC BY-SA', '<span data-fact="version">', '<span data-fact="release_date">'):
             self.assertIn(needle, f)
         page = '<!-- site:footer:start --><!-- site:footer:end -->'
