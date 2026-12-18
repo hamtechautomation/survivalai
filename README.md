@@ -1,6 +1,6 @@
-# The Last Light Survival Guide
+# Bunker Bot
 
-![The Last Light Survival Guide](assets/og-image.png)
+![Bunker Bot](assets/og-image.png)
 
 > **A complete, fully-offline survival library — 59 sections, 33 reference books, an AI that cites them, and offline maps. Runs off a USB stick. Free.**
 
@@ -655,5 +655,5 @@ You are free to share and adapt the content for any purpose, even commercially, 
 
 ---
 
-*The Last Light Survival Guide — v1.4.0 — November 2026*  
+*Bunker Bot — v1.4.0 — November 2026*  
 *Lite app ~15 MB · full bundle (33 PDFs + AI index + a regional map) ~600 MB · fits any pen drive — and expands to all of Wikipedia, Gutenberg and world maps on demand.*

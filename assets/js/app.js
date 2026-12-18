@@ -336,8 +336,8 @@
   }
 
   /* =================== BREADCRUMB =================== */
-  /* "Core Survival › Medical & First Aid" instead of always "Last Light
-     Guide". Tapping the group opens it in the sidebar. */
+  /* "Core Survival › Medical & First Aid" on pages that still have a
+     .crumb-parent breadcrumb. Tapping the group opens it in the sidebar. */
   function setupBreadcrumb() {
     const cur = currentNavPage();
     const crumb = document.querySelector('.header-breadcrumb .crumb-parent');
@@ -501,7 +501,8 @@
       const l = document.createElement('span'); l.className = 'btn-label'; l.textContent = 'Search'; btn.appendChild(l);
       const k = document.createElement('kbd'); k.className = 'search-kbd'; k.textContent = mac ? '⌘K' : 'Ctrl K'; btn.appendChild(k);
       btn.addEventListener('click', () => open());
-      anchor.insertBefore(btn, anchor.firstChild);
+      const sos = anchor.querySelector('.sos-btn');
+      anchor.insertBefore(btn, sos ? sos.nextSibling : anchor.firstChild);
     }
 
     const pal = document.createElement('div');
@@ -633,7 +634,10 @@
     const anchor = document.querySelector('.header-actions') ||
                    (document.getElementById('aria-toggle') && document.getElementById('aria-toggle').parentNode) ||
                    document.querySelector('.top-bar');
-    if (anchor) {
+    const headerSos = anchor && anchor.querySelector('.sos-btn');
+    if (headerSos) {
+      headerSos.addEventListener('click', e => { e.preventDefault(); openSOS(); });
+    } else if (anchor) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'btn btn-sm sos-btn no-print';
@@ -1580,7 +1584,7 @@
     const iosMeta = [
       ['apple-mobile-web-app-capable',        'yes'],
       ['apple-mobile-web-app-status-bar-style','black-translucent'],
-      ['apple-mobile-web-app-title',           'Last Light'],
+      ['apple-mobile-web-app-title',           'Bunker Bot'],
       ['theme-color',                          '#070a09'],
     ];
     iosMeta.forEach(([name, content]) => {
@@ -1709,8 +1713,8 @@
         <a href="${base}index.html" class="logo-link">
           <span class="logo-icon">${ICONS.energy}</span>
           <span class="logo-text-block">
-            <span class="logo-text">Last Light</span>
-            <span class="logo-sub">Survival Guide</span>
+            <span class="logo-text">Bunker Bot</span>
+            <span class="logo-sub">Survival library</span>
           </span>
         </a>
         <button id="sidebar-close" class="btn-icon" aria-label="Close navigation">✕</button>
@@ -1897,6 +1901,7 @@
     const panel     = document.getElementById('aria-panel');
     const main      = document.querySelector('.main-content');
     const overlay   = document.getElementById('overlay');
+    if (toggleBtn && !panel) toggleBtn.style.display = 'none';   // shared header, page without a Bunker Bot panel
     if (!toggleBtn || !panel) return;
 
     toggleBtn.addEventListener('click', () => {
@@ -2204,7 +2209,7 @@
       banner.innerHTML = `
         <span class="ib-icon"><img src="${base}assets/icons/icon-192.png" alt="" width="40" height="40"></span>
         <div class="ib-text">
-          <strong>Keep Last Light on your phone</strong>
+          <strong>Keep Bunker Bot on your phone</strong>
           <small>${msg}</small>
         </div>
         ${kind === 'prompt' ? '<button class="ib-install btn btn-sm btn-primary">Install</button>'

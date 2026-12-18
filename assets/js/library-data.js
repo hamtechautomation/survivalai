@@ -11,7 +11,7 @@ window.LIBRARY_PDFS = [
   {
     file:    'bunkerbot-compendium.pdf',
     title:   'Bunker Bot Compendium — Master Index & Quick-Reference',
-    author:  'The Last Light Survival Guide · 2026',
+    author:  'Bunker Bot · 2026',
     desc:    'A single-volume master index and quick-reference to the entire library — how to read it by goal, the fastest route to each answer, and condensed cross-references across every bundled book. 477 pages.',
     size:    '4.2 MB',
     license: 'CC BY-SA 4.0', licenseClass: 'badge-free',

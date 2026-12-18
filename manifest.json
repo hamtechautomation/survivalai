@@ -1,6 +1,6 @@
 {
-  "name": "The Last Light Survival Guide",
-  "short_name": "Last Light",
+  "name": "Bunker Bot",
+  "short_name": "Bunker Bot",
   "description": "Complete offline emergency preparedness reference — 59 sections, tools, maps and search. Works with no internet once installed.",
   "start_url": "/index.html",
   "scope": "/",

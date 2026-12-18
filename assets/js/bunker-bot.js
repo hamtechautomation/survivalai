@@ -24,7 +24,7 @@
     { id: 'claude-sonnet-4-6',         label: 'Sonnet 4.6 — best quality'    },
   ];
 
-  const SYSTEM_PROMPT = `You are Bunker Bot — your offline survival AI — embedded in "The Last Light Survival Guide," a comprehensive offline emergency preparedness reference.
+  const SYSTEM_PROMPT = `You are Bunker Bot — your offline survival AI — embedded in the Bunker Bot survival library, a comprehensive offline emergency preparedness reference.
 
 Your purpose:
 - Answer ONLY questions related to survival, emergency preparedness, first aid, food/water, energy, shelter, navigation, security, and community resilience.
@@ -944,7 +944,7 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
       ? `Claude API · ${claudeModel}`
       : `Ollama · ${ollamaModel}`;
     const lines = [
-      'The Last Light Survival Guide — Bunker Bot Chat Export',
+      'Bunker Bot — Chat Export',
       `Exported: ${new Date().toLocaleString()}`,
       `Provider: ${provider}`,
       `Temperature: ${currentTemperature}`,

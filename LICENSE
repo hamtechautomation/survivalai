@@ -1,5 +1,5 @@
-The Last Light Survival Guide — Licensing
-==========================================
+Bunker Bot — Licensing
+======================
 
 This project is dual-licensed to separate the *software* from the *content*:
 
@@ -14,6 +14,13 @@ This project is dual-licensed to separate the *software* from the *content*:
    licenses (public domain or their respective CC licenses). The Hesperian Health
    Guides are CC BY-SA non-commercial — keep them free. See the README for the
    list of incorporated sources.
+
+4. BOOK IMAGES — the images from the Bunker Bot book (its plates, 3D figures and
+   the robot character) are © the author, all rights reserved. They are NOT
+   covered by the CC BY-SA licence above or by the MIT licence. They are not
+   stored in this repository or included in the download packages; the live
+   site shows some of them on its home and book pages. Do not copy,
+   redistribute or adapt them without the author's written permission.
 
 
 CC BY-SA 4.0 (content) — summary

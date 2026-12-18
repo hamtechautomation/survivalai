@@ -1,5 +1,5 @@
-/* The Last Light Survival Guide — Service Worker v4 */
-const CACHE = 'last-light-v112';
+/* Bunker Bot — Service Worker v4 */
+const CACHE = 'last-light-v113';
 /* Pictures and videos live in their own cache that survives version bumps: they are
    saved the first time they're viewed, or all at once from Download → Save pictures. */
 const MEDIA_CACHE = 'last-light-media-v1';
@@ -87,6 +87,7 @@ const PRECACHE = [
   '/sections/build-water.html',
   '/sections/projects.html',
   '/assets/css/style.css',
+  '/assets/fonts/big-shoulders-stencil-eb.ttf',
   '/assets/fonts/bitter-latin-wght-normal.woff2',
   '/assets/fonts/inter-latin-wght-normal.woff2',
   '/assets/fonts/jetbrains-mono-latin-wght-normal.woff2',
@@ -125,6 +126,7 @@ const PRECACHE = [
   '/assets/covers/where-there-is-no-doctor.jpg',
   '/skills.html',
   '/assets/js/app.js',
+  '/assets/js/icons.js',
   '/assets/js/search.js',
   '/assets/js/bunker-bot.js',
   '/assets/js/librarian.js',

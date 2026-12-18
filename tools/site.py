@@ -21,8 +21,92 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Built separately or not part of the public site (same as tools/seo.py).
 SKIP = {'pdfs/index.html'}
 
-# name -> function(page, facts) -> html body for that block. Later tasks add header/footer/buy.
-BLOCKS = {}
+SITE = 'https://bunkerbot.co.uk'
+REPO = 'https://github.com/hamtechautomation/survivalai'
+SUPPORT = 'https://buy.stripe.com/14A00lgJM72a1wNcES9Zm00'
+LICENCE = 'https://creativecommons.org/licenses/by-sa/4.0/'
+
+# Pages that do not load assets/js/app.js (no sidebar, no Bunker Bot panel): their
+# header has no menu, print or Bunker Bot buttons and sits in the page flow.
+# New stand-alone pages (install, book) belong here too.
+PLAIN = {'404.html', 'home.html', 'index-print.html', 'offline.html'}
+
+
+def prefix(page):
+    """Relative path from a page back to the site root ('../' for sections/*)."""
+    return '../' if page.startswith('sections/') else ''
+
+
+_ICONS = None
+
+
+def icon(key):
+    """A line icon from assets/js/icons.js (the one icon set), as button markup."""
+    global _ICONS
+    if _ICONS is None:
+        with open(os.path.join(ROOT, 'assets', 'js', 'icons.js'), encoding='utf-8') as f:
+            _ICONS = dict(re.findall(r"^\s+(\w+):\s+'([^']*)'", f.read(), flags=re.M))
+    return ('<span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            'stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="%s"/></svg></span>' % _ICONS[key])
+
+
+def header_html(page):
+    p = prefix(page)
+    app = page not in PLAIN
+    lib = ' aria-current="page"' if page == 'index.html' else ''
+    out = ['', '<header class="site-header%s">' % ('' if app else ' site-header--plain')]
+    if app:
+        out.append('  <button id="menu-toggle" class="btn-icon" aria-label="Toggle navigation">%s</button>' % icon('menu'))
+    out += [
+        '  <a class="wordmark" href="%s/">Bunker Bot</a>' % SITE,
+        '  <nav class="site-nav" aria-label="Site">',
+        '    <a href="%s/#what">What it does</a>' % SITE,
+        '    <a href="%s/install.html">Install</a>' % SITE,
+        '    <a href="%sindex.html"%s>Library</a>' % (p, lib),
+        '    <a href="%s/book.html">The book</a>' % SITE,
+        '  </nav>',
+        '  <div class="header-actions">',
+        '    <a href="%sindex.html#sos" class="btn btn-sm sos-btn no-print" aria-label="Emergency: step-by-step first aid">%s'
+        '<span class="sos-l-long">Emergency</span><span class="sos-l-short">SOS</span></a>' % (p, icon('warning')),
+    ]
+    if app:
+        out += [
+            '    <button type="button" onclick="window.print()" class="btn btn-sm btn-outline" data-print>%s'
+            '<span class="btn-label">Print</span></button>' % icon('print'),
+            '    <button type="button" id="aria-toggle" class="btn btn-sm btn-primary" title="Open Bunker Bot, the offline assistant">%s'
+            '<span class="btn-label">Bunker Bot</span></button>' % icon('bot'),
+        ]
+    out += ['  </div>', '</header>', '']
+    return '\n'.join(out)
+
+
+def footer_html(page, facts):
+    p = prefix(page)
+    return '\n'.join([
+        '',
+        '<footer class="site-footer no-print">',
+        '  <div class="footer-inner">',
+        '    <nav class="footer-links" aria-label="About this site">',
+        '      <a href="%sabout.html">About</a>' % p,
+        '      <a href="%schangelog.html">Changelog</a>' % p,
+        '      <a href="%s">Source on GitHub</a>' % REPO,
+        '      <a href="%s">Support the project</a>' % SUPPORT,
+        '    </nav>',
+        '    <p class="footer-note">Payments show as TRADETRACKHQ, the company behind Bunker Bot.</p>',
+        '    <p class="footer-meta"><a href="%s">Licence CC BY-SA 4.0</a>, except the book&rsquo;s images '
+        '(&copy; the author, all rights reserved) &middot; v<span data-fact="version"></span> &middot; '
+        '<span data-fact="release_date"></span></p>' % LICENCE,
+        '  </div>',
+        '</footer>',
+        '',
+    ])
+
+
+# name -> function(page, facts) -> html body for that block. Later tasks add more (buy).
+BLOCKS = {
+    'header': lambda page, facts: header_html(page),
+    'footer': footer_html,
+}
 
 
 def load_facts(root):

@@ -48,5 +48,46 @@ class BlockTests(unittest.TestCase):
         self.assertEqual(f['plates'], 174)
 
 
+class ChromeTests(unittest.TestCase):
+    def test_header_library_link_is_relative(self):
+        self.assertIn('href="index.html"', site.header_html('about.html'))
+        self.assertIn('href="../index.html"', site.header_html('sections/medical.html'))
+        self.assertNotIn('href="/index.html"', site.header_html('sections/medical.html'))
+
+    def test_header_site_links_are_absolute(self):
+        h = site.header_html('sections/medical.html')
+        for url in ('https://bunkerbot.co.uk/#what', 'https://bunkerbot.co.uk/install.html',
+                    'https://bunkerbot.co.uk/book.html'):
+            self.assertIn('href="%s"' % url, h)
+        self.assertIn('>Bunker Bot</a>', h)
+
+    def test_header_keeps_app_buttons_on_app_pages_only(self):
+        app = site.header_html('sections/medical.html')
+        for needle in ('id="menu-toggle"', 'id="aria-toggle"', 'class="header-actions"', 'sos-btn'):
+            self.assertIn(needle, app)
+        plain = site.header_html('404.html')
+        self.assertNotIn('id="menu-toggle"', plain)
+        self.assertNotIn('id="aria-toggle"', plain)
+        self.assertIn('sos-btn', plain)
+
+    def test_emergency_link_opens_emergency_mode(self):
+        self.assertIn('href="../index.html#sos"', site.header_html('sections/food.html'))
+        self.assertIn('href="index.html#sos"', site.header_html('about.html'))
+
+    def test_footer_links_and_facts(self):
+        f = site.footer_html('sections/medical.html', {'version': '1.4', 'release_date': '2026-11-23'})
+        for needle in ('href="../about.html"', 'href="../changelog.html"', 'github.com', 'TRADETRACKHQ',
+                       'CC BY-SA', '<span data-fact="version">', '<span data-fact="release_date">'):
+            self.assertIn(needle, f)
+        page = '<!-- site:footer:start --><!-- site:footer:end -->'
+        out = site.process_html(page, 'about.html', {'version': '1.4', 'release_date': '2026-11-23'})
+        self.assertIn('v<span data-fact="version">1.4</span>', out)
+        self.assertEqual(site.process_html(out, 'about.html', {'version': '1.4', 'release_date': '2026-11-23'}), out)
+
+    def test_blocks_registered(self):
+        self.assertIn('header', site.BLOCKS)
+        self.assertIn('footer', site.BLOCKS)
+
+
 if __name__ == '__main__':
     unittest.main()

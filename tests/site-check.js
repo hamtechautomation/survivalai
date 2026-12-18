@@ -67,7 +67,8 @@ for (const page of htmlPages) {
     // PDFs, map data and release zips are built/shipped separately (gitignored)
     if (/\.pdf(#|$)/.test(href) || /\.pmtiles$/.test(href) || href.startsWith('downloads/')) continue;
     // #sos and #sos-<card> open Emergency mode (emergency.js), so they must name a real card.
-    const sos = /^#sos(?:-([a-z]+))?$/.exec(href);
+    // The shared header links to index.html#sos (../index.html#sos from sections/).
+    const sos = /^(?:(?:\.\.\/)?index\.html)?#sos(?:-([a-z]+))?$/.exec(href);
     if (sos) { if (sos[1] && !new RegExp("id: ['\"]" + sos[1] + "['\"]").test(read('assets/js/emergency.js'))) fail('links', `${page} → ${href}: no emergency card "${sos[1]}"`); continue; }
     checkTarget('links', page, href);
   }
@@ -138,6 +139,16 @@ for (const b of books) if (!exists('assets/covers/' + b.file.replace(/\.pdf$/, '
       if (+m[1] !== r.want) fail('counts', `${f}: says "${m[0]}" but there are ${r.want} ${r.what}`);
     }
   }
+}
+
+/* ── 7. Shared header/footer and one name ── */
+for (const page of htmlPages.filter(p => p !== 'pdfs/index.html')) {
+  const html = read(page);
+  for (const b of ['header', 'footer']) if (!html.includes(`<!-- site:${b}:start`)) fail('chrome', `${page}: no site:${b} block — run python3 tools/site.py`);
+  const lib = page.startsWith('sections/') ? 'href="../index.html"' : 'href="index.html"';
+  if (!html.includes(lib)) fail('chrome', `${page}: header Library link must be ${lib}`);   // Review Focus 1
+  const visible = html.replace(/<script[\s\S]*?<\/script>|<!--[\s\S]*?-->/g, '');
+  if (/Last Light/.test(visible.replace(/last-light-survival-guide[\w.-]*/g, ''))) fail('brand', `${page}: still says "Last Light"`);
 }
 
 /* ── Browser checks ─────────────────────────────────────────────── */

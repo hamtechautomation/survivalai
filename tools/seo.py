@@ -27,7 +27,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://bunkerbot.co.uk'
-NAME = 'The Last Light Survival Guide'
+NAME = 'Bunker Bot'
+SEP = ' · '   # page titles read "Topic · Bunker Bot"
 IMAGE = SITE + '/assets/og-image.png'
 REPO = 'https://github.com/hamtechautomation/survivalai'
 LICENSE = 'https://creativecommons.org/licenses/by-sa/4.0/'
@@ -47,7 +48,7 @@ SKIP = {'pdfs/index.html'}
 # Pages that had no meta description of their own.
 DESCRIPTIONS = {
     'index.html': 'Open the full offline survival guide: 59 sections on medical care, water, food, shelter, power, fuel, navigation and rebuilding, emergency cards, calculators, maps and an AI that cites its sources.',
-    'offline.html': 'You are offline. Every section of the Last Light Survival Guide is still available on this device.',
+    'offline.html': 'You are offline. Every section of Bunker Bot is still available on this device.',
     'cards.html': 'Printable wallet-size emergency cards — CPR, bleeding control, water purification, signals and key numbers. Print on cardstock, cut out, laminate and keep in a wallet or go-bag.',
     'literature.html': 'The reference library: 33 public-domain survival, medical and engineering books bundled as searchable PDFs, plus 60 curated titles worth owning, with acquisition tracking.',
     'tools.html': 'Offline survival calculators: food and water needs for a group, off-grid power sizing, supply tracker, planting calendar, stay-or-go decision, radio frequencies, antibiotic dosing and firewood estimates.',
@@ -59,8 +60,19 @@ DESCRIPTIONS = {
 }
 
 TOP_TITLE = {  # better <title>s where the existing one names the site only
-    'index.html': 'The Last Light Survival Guide — Offline Survival Manual, Maps & AI',
+    'index.html': 'Bunker Bot — Offline Survival Library, Maps & AI',
+    'home.html': 'Bunker Bot — Free Offline Survival Library',
 }
+
+# Old and current site-name suffixes; a title ending in one is rewritten as "Topic · Bunker Bot".
+OLD_SUFFIX = re.compile(r'\s+[—·|-]\s+(?:The Last Light Survival Guide|Bunker Bot)\s*$')
+
+
+def page_title(page, title):
+    """The <title> a page should have: TOP_TITLE, or "Topic · Bunker Bot"."""
+    if page in TOP_TITLE:
+        return TOP_TITLE[page]
+    return OLD_SUFFIX.sub('', title) + SEP + NAME
 
 
 def git_date(path):
@@ -94,7 +106,7 @@ def attr(s):
 
 def block(page, title, desc, date):
     url = url_of(page)
-    short = title.split(' — ' + NAME)[0] if title != NAME else NAME
+    short = title.split(SEP + NAME)[0] if title != NAME else NAME
     section = page.startswith('sections/')
     og_type = 'article' if section else 'website'
 
@@ -183,9 +195,8 @@ def process(page):
     for pat in OWNED:
         head = re.sub(pat, '', head, flags=re.S)
 
-    if page in TOP_TITLE:
-        head = re.sub(r'<title>.*?</title>', f'<title>{html.escape(TOP_TITLE[page], quote=False)}</title>', head, flags=re.S)
-    title = text(re.search(r'<title>(.*?)</title>', head, re.S).group(1))
+    title = page_title(page, text(re.search(r'<title>(.*?)</title>', head, re.S).group(1)))
+    head = re.sub(r'<title>.*?</title>', lambda m: f'<title>{html.escape(title, quote=False)}</title>', head, count=1, flags=re.S)
 
     m = re.search(r'<meta name="description" content="([^"]*)">', head)
     if page in DESCRIPTIONS:
@@ -225,7 +236,7 @@ def sitemap(all_pages):
 
 def page_info(page):
     head = open(os.path.join(ROOT, page), encoding='utf-8').read().split('</head>')[0]
-    title = text(re.search(r'<title>(.*?)</title>', head, re.S).group(1)).split(' — ' + NAME)[0]
+    title = text(re.search(r'<title>(.*?)</title>', head, re.S).group(1)).split(SEP + NAME)[0]
     desc = html.unescape(re.search(r'<meta name="description" content="([^"]*)">', head).group(1))
     return title, desc
 
