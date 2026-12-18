@@ -526,7 +526,6 @@
       { href: 'quick-reference.html', label: 'Emergency Card', group: 'Quick access' },
       { href: 'ai-setup.html', label: 'Bunker Bot setup', group: 'Help' },
       { href: 'about.html', label: 'About', group: 'Help' },
-      { href: 'changelog.html', label: 'Changelog', group: 'Help' },
     ];
     const pages = () => navPagesWithGroups().map(p => ({ href: p.href, label: p.label, group: p.group || '' })).concat(EXTRA);
     const row = (href, title, sub, icon) =>
@@ -1773,7 +1772,6 @@
         <div class="sidebar-minor">
           <a href="${base}ai-setup.html">${ICONS.robot} Bunker Bot setup</a>
           <a href="${base}about.html">${ICONS.info} About</a>
-          <a href="${base}changelog.html">${ICONS.changelog} Changelog</a>
         </div>
         <div class="sidebar-live-indicator">
           <span class="sidebar-live-dot"></span>

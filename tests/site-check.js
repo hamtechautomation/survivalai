@@ -188,6 +188,28 @@ else {
   if (a.length !== 3 || a.some(x => !x.cites.length || !x.model || !x.recorded)) fail('home', 'home-answers.json needs 3 recorded answers with citations');
 }
 
+/* ── 11. About page ── */
+{
+  const h = read('about.html');
+  const t = id => { const m = h.match(new RegExp(`<section[^>]*id="${id}"[\\s\\S]*?</section>`)); return m ? m[0] : ''; };
+  const tink = t('tinkerers');
+  if (!tink) fail('about', 'about.html has no #tinkerers section');
+  for (const f of ['changelog.html', 'bunker-bot-prompt.html']) if (!tink.includes(`href="${f}"`)) fail('about', `#tinkerers does not link ${f}`);
+  if (!h.includes('TRADETRACKHQ')) fail('about', 'about.html does not explain TRADETRACKHQ');
+  const body = h.slice(h.indexOf('<main'));
+  const h2 = body.indexOf('<h2'), med = body.search(/999/);
+  if (med < 0 || h2 < 0 || med > h2) fail('about', 'the medical caveat (999 / 111, not clinician-reviewed) must come before the first <h2>');
+  if (!/not (yet )?(been )?(reviewed|checked) by a clinician/i.test(body.slice(0, h2))) fail('about', 'medical status before the first <h2> must say it is not reviewed by a clinician');
+  if (!/all rights reserved/i.test(h)) fail('about', 'about.html must carve out the book images (all rights reserved)');
+  // Changelog and system prompt are for tinkerers: linked only from About, not from general navigation.
+  for (const f of htmlPages) {
+    if (f === 'about.html' || f === 'changelog.html' || f === 'bunker-bot-prompt.html') continue;
+    if (/href="(\.\.\/)?(changelog|bunker-bot-prompt)\.html"/.test(read(f))) fail('about', `${f} links changelog/system prompt; only about.html should`);
+  }
+  const app = read('assets/js/app.js');
+  if (/changelog\.html|bunker-bot-prompt\.html/.test(app)) fail('about', 'app.js navigation still links changelog/system prompt');
+}
+
 /* ── Browser checks ─────────────────────────────────────────────── */
 async function browserChecks() {
   let chromium;

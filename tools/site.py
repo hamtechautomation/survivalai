@@ -93,7 +93,6 @@ def footer_html(page, facts):
         '  <div class="footer-inner">',
         '    <nav class="footer-links" aria-label="About this site">',
         '      <a href="%sabout.html">About</a>' % p,
-        '      <a href="%schangelog.html">Changelog</a>' % p,
         '      <a href="%s">Source on GitHub</a>' % REPO,
         '      <a href="%s">Support the project</a>' % SUPPORT,
         '    </nav>',
