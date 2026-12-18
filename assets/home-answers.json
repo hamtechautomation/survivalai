@@ -24,24 +24,24 @@
     "recorded": "2026-12-18"
   },
   {
-    "q": "How do I stop heavy bleeding?",
-    "answer": "Apply firm, direct pressure to the wound immediately. If bleeding is life-threatening and cannot be controlled by pressure alone, apply a tourniquet to a limb.\n\n1.  **Safety & Preparation**: Put on protective gloves and eyewear if available (Body Substance Isolation). Have the patient sit or lie down to prevent injury from falling if they faint. (Aerie, p.27)\n2.  **Direct Pressure**: Use a gloved hand to apply significant pressure directly onto the bleeding site. For heavy bleeds, you may need to use one or both hands with significant force. If the patient can assist, have them hold the pressure while you gather supplies. (Aerie, p.27)\n3.  **Wound Packing**: If direct pressure is effective but difficult to maintain, expose the wound, wipe away pooled blood, and tightly pack the wound cavity with gauze or similar material. Focus packing on sites of pulsating or flowing blood. Mound additional gauze over the site and apply a pressure dressing. (Aerie, p.27)\n4.  **Tourniquet (Last Resort)**: If direct pressure is not effective and the bleeding is life-threatening, immediately apply a tourniquet. (Aerie, p.27; FM 4-25.11, p.28)\n5.  **Manage Shock**: Keep the patient warm (above 34°C) and still. Monitor for signs of shock, such as clammy/pale skin, rapid breathing, confusion, or thirst. (Aerie, p.27; Emergency War Surgery, p.50; FM 4-25.11, p.13)\n\n⚠️ Warning: A tourniquet is a last resort; only use it if direct pressure fails to control life-threatening bleeding from an arm or leg. Seek professional medical help (999/112) immediately.\n\n→ See: Medical & First Aid",
+    "q": "How do I keep warm without power?",
+    "answer": "To keep warm without power, you should focus on three principles: **Zoning** (heating only the space you occupy), **Radiant Heat** (warming bodies directly), and **Body-Level Thermoregulation** (trapping your own body heat).\n\n1.  **Zone your space:** Do not attempt to heat an entire building or large shelter. Concentrate heat in a small, well-insulated \"warm room\" or sleeping area. The smaller the volume, the less fuel you will consume (Bunker Bot Compendium, p.98).\n2.  **Prioritize Radiant Heat:** Use a stove or a \"mass bench\" (a heavy object that holds heat) to warm your body and nearby objects directly via infrared. This is more fuel-efficient than convective heating, which tries to heat the entire volume of air (Bunker Bot Compendium, p.98).\n3.  **Manage Heat Stratification:** Because warm air is buoyant, it will collect at the ceiling. Use a low-power fan (if available) to mix the air or ensure your seating/sleeping area is at a level where you can benefit from the heat rather than letting it escape through the roof (Bunker Bot Compendium, p.98).\n4.  **Body-Level Thermoregulation:** If fuel is extremely limited or exhausted, your primary strategy is to heat the person, not the room. Use high-quality layers and a proper sleeping system to trap the ~100W of heat your body produces continuously (Bunker Bot Compendium, p.98, p.101).\n5.  **Maintain Air Quality:** If using any combustion source (wood, gas, etc.) for heat, you must ensure proper ventilation and have functioning CO alarms to prevent lethal carbon monoxide buildup (Bunker Bot Compendium, p.101).\n\n⚠️ **Warning:** Any solid-fuel or gas heating system, including flues and combustion-air provision, must be designed and installed by a competent professional (e.g., Gas Safe or HETAS registered) to comply with Building Regulations. A flue or combustion-air error in a confined space is lethal.\n\n→ See: Deep-Dive: Heating, Insulation & Thermal",
     "cites": [
       {
-        "book": "Aerie Wilderness Medicine (15th Ed.)",
-        "page": 27
+        "book": "Bunker Bot Compendium (Master Index & Quick-Reference)",
+        "page": 98
       },
       {
-        "book": "Emergency War Surgery 5th Ed. (Borden)",
-        "page": 50
+        "book": "Bunker Bot Compendium (Master Index & Quick-Reference)",
+        "page": 101
       },
       {
-        "book": "First Aid FM 4-25.11",
-        "page": 28
+        "book": "Bunker Bot Compendium (Master Index & Quick-Reference)",
+        "page": 3
       },
       {
-        "book": "First Aid FM 4-25.11",
-        "page": 13
+        "book": "Bunker Bot Compendium (Master Index & Quick-Reference)",
+        "page": 164
       }
     ],
     "model": "gemma4:12b",
