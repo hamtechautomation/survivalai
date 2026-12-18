@@ -1,21 +1,31 @@
 #!/bin/sh
-# mac-setup.sh — one command, on a Mac, that:
-#   1. Installs & starts Ollama (as a persistent background service — survives
-#      reboots), picks a model sized to THIS machine's real RAM/CPU, pulls it,
-#      and proves it actually answers a prompt before moving on.
-#   2. If run from inside an actual guide checkout (this file sitting next to
-#      index.html — true for a git clone or the unzipped download package),
-#      serves the whole guide to your network on boot, port 8080 — the macOS
-#      equivalent of pi-setup.sh's systemd service. Turns an old Mac mini into
-#      a backup server other devices on your network can reach.
-#   3. Downloads the full Project Gutenberg library and full Wikipedia (maxi,
-#      with images) into ./zim — the two biggest Expansion Library archives —
-#      using get-knowledge.sh's checkpointed/resumable/verified downloader.
+# mac-setup.sh — one command, on a Mac, that leaves you with the offline
+# library AND Bunker Bot (the local AI) ready to use:
 #
-#   sh mac-setup.sh            # asks to confirm before the ~300+ GB ZIM phase
-#   sh mac-setup.sh --yes      # unattended: no prompts (e.g. running overnight)
-#   sh mac-setup.sh --ai-only  # step 1 only — skip serving and Gutenberg/Wikipedia
-#   sh mac-setup.sh --no-serve # skip step 2 (serving), still do 1 and 3
+#   curl -fsSL https://raw.githubusercontent.com/hamtechautomation/survivalai/main/mac-setup.sh | sh
+#
+#   1. Library: downloads the Standard package (~600 MB) to ~/last-light and
+#      verifies it. (Run from inside a guide checkout — a git clone or the
+#      unzipped download, this file sitting next to index.html — it uses that
+#      folder instead and downloads nothing.)
+#   2. Bunker Bot: installs & starts Ollama (as a persistent background
+#      service — survives reboots), picks a model sized to THIS machine's real
+#      RAM/CPU, pulls it, and proves it actually answers a prompt.
+#   3. Serves the library to your network on boot, port 8080 — the macOS
+#      equivalent of pi-setup.sh's systemd service — and opens it in your
+#      browser. Turns an old Mac mini into a backup server other devices on
+#      your network can reach.
+#   4. Only with --expansion: downloads the full Project Gutenberg library and
+#      full Wikipedia (maxi, with images) into ./zim — the two biggest
+#      Expansion Library archives (~300 GB) — using get-knowledge.sh's
+#      checkpointed/resumable/verified downloader.
+#
+#   sh mac-setup.sh              # library + Bunker Bot + serve
+#   sh mac-setup.sh --yes        # unattended: no prompts
+#   sh mac-setup.sh --ai-only    # Bunker Bot only — skip library and serving
+#   sh mac-setup.sh --no-serve   # skip serving (still library + Bunker Bot)
+#   sh mac-setup.sh --expansion  # also the ~300 GB Wikipedia/Gutenberg phase
+#   DRY_RUN=1 sh mac-setup.sh    # print the plan, change nothing, no network
 #
 # Old Intel Macs (i5/i7, no GPU) run Ollama fine on CPU — just slower than
 # Apple Silicon. This script picks a small, fast model on Intel regardless of
@@ -27,25 +37,58 @@
 # and the ZIM downloads resume from a checkpoint if interrupted — see
 # get-knowledge.sh for that machinery.
 
-cd "$(dirname "$0")" || exit 2
+ZIP_URL="https://bunkerbot.co.uk/downloads/last-light-survival-guide-standard.zip"
+
+# Everything runs inside main() so that when this is piped from curl the shell
+# has read the whole script before anything (brew, ollama...) can touch stdin.
+main() {
 
 YES=0
 AI_ONLY=0
 NO_SERVE=0
+EXPANSION=0
 MODEL_OVERRIDE=""
 while [ $# -gt 0 ]; do
   case "$1" in
     -y|--yes) YES=1 ;;
     --ai-only) AI_ONLY=1 ;;
     --no-serve) NO_SERVE=1 ;;
+    --expansion) EXPANSION=1 ;;
     --model) shift; MODEL_OVERRIDE="$1" ;;
     -h|--help)
-      echo "Usage: sh mac-setup.sh [--yes] [--ai-only] [--no-serve] [--model NAME]"
+      echo "Usage: sh mac-setup.sh [--yes] [--ai-only] [--no-serve] [--expansion] [--model NAME]"
       exit 0 ;;
     *) echo "Unknown option: $1"; exit 2 ;;
   esac
   shift
 done
+
+# Where is the library? Inside a checkout (this file next to index.html and
+# sw.js) it is that folder. Piped from curl, $0 is "sh", not a file, so it is
+# always ~/last-light.
+SELF_DIR=""
+[ -f "$0" ] && SELF_DIR=$(cd "$(dirname "$0")" 2>/dev/null && pwd)
+if [ -n "$SELF_DIR" ] && [ -f "$SELF_DIR/index.html" ] && [ -f "$SELF_DIR/sw.js" ]; then
+  GUIDE_DIR="$SELF_DIR"
+else
+  GUIDE_DIR="$HOME/last-light"
+fi
+
+if [ "${DRY_RUN:-0}" = "1" ]; then
+  echo "plan (DRY_RUN=1 — no network, nothing changed):"
+  if [ "$AI_ONLY" -eq 1 ]; then
+    echo "library: skipped (--ai-only)"
+  elif [ -f "$GUIDE_DIR/index.html" ]; then
+    echo "library: already present"
+  else
+    echo "library: download"
+  fi
+  echo "library folder: $GUIDE_DIR"
+  echo "bunker bot: ollama + model sized to this machine"
+  [ "$AI_ONLY" -eq 0 ] && [ "$NO_SERVE" -eq 0 ] && echo "serve: http://localhost:8080"
+  [ "$EXPANSION" -eq 1 ] && echo "expansion: wikipedia + gutenberg"
+  exit 0
+fi
 
 if [ "$(uname)" != "Darwin" ]; then
   echo "This script is for macOS. For Linux/Raspberry Pi, use pi-setup.sh instead."
@@ -82,10 +125,41 @@ fi
 echo ""
 
 # ---------------------------------------------------------------------------
-# Step 1 — Ollama: install, start as a persistent service, pick+pull+test model
+# Step 1 — the library (Standard package -> ~/last-light)
+# ---------------------------------------------------------------------------
+if [ "$AI_ONLY" -eq 0 ]; then
+  echo "══════════════════════════════════════════════════════════"
+  echo "  Step 1 — The library"
+  echo "══════════════════════════════════════════════════════════"
+  if [ -f "$GUIDE_DIR/index.html" ]; then
+    echo "Library already at $GUIDE_DIR — skipping download."
+  else
+    for tool in curl unzip; do
+      command -v "$tool" >/dev/null 2>&1 || { echo "✗ $tool not found — needed to fetch the library."; exit 2; }
+    done
+    echo "Downloading the library (~600 MB — go make a brew)…"
+    LIB_TMP=$(mktemp -d "${TMPDIR:-/tmp}/bunkerbot.XXXXXX") || { echo "✗ could not make a temp folder."; exit 1; }
+    if ! curl -fL --progress-bar -o "$LIB_TMP/library.zip" "$ZIP_URL"; then
+      rm -rf "$LIB_TMP"; echo "✗ download failed — check your connection and re-run."; exit 1
+    fi
+    if ! unzip -q "$LIB_TMP/library.zip" -d "$LIB_TMP/unpack" || [ ! -d "$LIB_TMP/unpack/last-light-survival-guide" ]; then
+      rm -rf "$LIB_TMP"; echo "✗ the download did not unpack — re-run to try again."; exit 1
+    fi
+    mkdir -p "$GUIDE_DIR" && mv "$LIB_TMP/unpack/last-light-survival-guide/"* "$GUIDE_DIR"/ \
+      || { rm -rf "$LIB_TMP"; echo "✗ could not install into $GUIDE_DIR."; exit 1; }
+    rm -rf "$LIB_TMP"
+    echo "Verifying the copy…"
+    ( cd "$GUIDE_DIR" && sh verify.sh ) || { echo "✗ verification failed — delete $GUIDE_DIR and re-run to re-download."; exit 1; }
+    echo "✓ Library installed at $GUIDE_DIR."
+  fi
+  echo ""
+fi
+
+# ---------------------------------------------------------------------------
+# Step 2 — Ollama: install, start as a persistent service, pick+pull+test model
 # ---------------------------------------------------------------------------
 echo "══════════════════════════════════════════════════════════"
-echo "  Step 1 — Ollama"
+echo "  Step 2 — Bunker Bot (Ollama + a model)"
 echo "══════════════════════════════════════════════════════════"
 
 if ! command -v ollama >/dev/null 2>&1; then
@@ -219,19 +293,18 @@ if [ "$AI_ONLY" -eq 1 ]; then
 fi
 
 # ---------------------------------------------------------------------------
-# Step 2 — serve the guide to your network (the "backup server" part)
+# Step 3 — serve the library to your network (the "backup server" part)
 # ---------------------------------------------------------------------------
 echo "══════════════════════════════════════════════════════════"
-echo "  Step 2 — Serve the guide to your network"
+echo "  Step 3 — Serve the library to your network"
 echo "══════════════════════════════════════════════════════════"
 SERVE_PORT=8080
+SERVED=0
 if [ "$NO_SERVE" -eq 1 ]; then
   echo "--no-serve requested — skipping."
-elif [ ! -f "index.html" ] || [ ! -f "sw.js" ]; then
-  echo "Not running from inside a guide checkout (no index.html here) — skipping."
-  echo "Run this script from inside the unzipped guide folder to enable serving."
+elif [ ! -f "$GUIDE_DIR/index.html" ] || [ ! -f "$GUIDE_DIR/sw.js" ]; then
+  echo "No library at $GUIDE_DIR (no index.html) — skipping."
 else
-  GUIDE_DIR=$(pwd)
   PORT_OWNER=$(lsof -nP -iTCP:"$SERVE_PORT" -sTCP:LISTEN 2>/dev/null | awk 'NR==2{print $1, $2}')
   SERVE_PLIST="$HOME/Library/LaunchAgents/uk.co.bunkerbot.guide.plist"
   ALREADY_OURS=0
@@ -267,6 +340,7 @@ EOF
       launchctl unload "$SERVE_PLIST" >/dev/null 2>&1
       launchctl load -w "$SERVE_PLIST" 2>&1 | grep -v '^$'
       LAN_IP=$(ifconfig 2>/dev/null | awk '/inet /{print $2}' | grep -v '^127\.' | head -1)
+      SERVED=1
       echo "✓ Serving $GUIDE_DIR on boot (uk.co.bunkerbot.guide), restarts if it crashes."
       echo "  On this Mac:         http://localhost:$SERVE_PORT"
       [ -n "$LAN_IP" ] && echo "  From other devices:   http://$LAN_IP:$SERVE_PORT"
@@ -276,10 +350,19 @@ fi
 echo ""
 
 # ---------------------------------------------------------------------------
-# Step 3 — the two big Expansion Library archives
+# Step 4 (--expansion only) — the two big Expansion Library archives
 # ---------------------------------------------------------------------------
+result=0
+if [ "$EXPANSION" -eq 1 ]; then
+if [ ! -f "$GUIDE_DIR/get-knowledge.sh" ] || [ ! -f "$GUIDE_DIR/get-library.sh" ]; then
+  echo "✗ --expansion needs get-knowledge.sh and get-library.sh in $GUIDE_DIR — not found."
+  exit 1
+fi
+cd "$GUIDE_DIR" || exit 2
+FREE_KB=$(df -Pk . 2>/dev/null | awk 'NR==2{print $4}')
+FREE_GB=$(( FREE_KB / 1024 / 1024 ))
 echo "══════════════════════════════════════════════════════════"
-echo "  Step 3 — Project Gutenberg (full) + Wikipedia (maxi)"
+echo "  Step 4 — Project Gutenberg (full) + Wikipedia (maxi)"
 echo "══════════════════════════════════════════════════════════"
 echo "Checking current sizes on download.kiwix.org (live — no download yet) …"
 LIST_OUT=$(sh get-knowledge.sh list 2>/dev/null)
@@ -292,12 +375,16 @@ echo "home connection — it WILL resume automatically if interrupted."
 
 if [ "$YES" -ne 1 ]; then
   printf "Continue with the download? [y/N] "
-  read -r ans
-  case "$ans" in y|Y|yes|YES) ;; *) echo "Skipped. Re-run with 'sh get-library.sh gutenberg wikipedia-maxi' whenever you're ready."; exit 0 ;; esac
+  ans=""
+  { read -r ans </dev/tty; } 2>/dev/null || echo "(no terminal to ask — skipping; use --yes to run unattended)"
+  case "$ans" in y|Y|yes|YES) ;; *) echo "Skipped. Run 'sh get-library.sh gutenberg wikipedia-maxi' in $GUIDE_DIR whenever you're ready."; EXPANSION=0 ;; esac
 fi
 
-sh get-library.sh gutenberg wikipedia-maxi
-result=$?
+if [ "$EXPANSION" -eq 1 ]; then
+  sh get-library.sh gutenberg wikipedia-maxi
+  result=$?
+fi
+fi
 
 echo ""
 echo "══════════════════════════════════════════════════════════"
@@ -305,6 +392,15 @@ echo "  Done"
 echo "══════════════════════════════════════════════════════════"
 echo "AI:  $MODEL, running as a login service, reachable at http://localhost:11434"
 [ -n "$LAN_IP" ] && echo "Guide: serving at http://localhost:$SERVE_PORT and http://$LAN_IP:$SERVE_PORT"
-echo "Zim: see ./zim — 'sh get-knowledge.sh --recheck' re-verifies anytime"
-echo "Open index.html or expansion.html in a browser and try Bunker Bot."
+[ "$EXPANSION" -eq 1 ] && echo "Zim: see $GUIDE_DIR/zim — 'sh get-knowledge.sh --recheck' re-verifies anytime"
+echo "Want Wikipedia and Gutenberg too (~300 GB)? Re-run with --expansion."
+if [ "$SERVED" -eq 1 ]; then
+  echo "Opening http://localhost:$SERVE_PORT — try Bunker Bot there."
+  open "http://localhost:$SERVE_PORT" >/dev/null 2>&1
+elif [ -f "$GUIDE_DIR/index.html" ]; then
+  echo "Open $GUIDE_DIR/index.html in a browser and try Bunker Bot."
+fi
 exit $result
+}
+
+main "$@"

@@ -1,5 +1,6 @@
 # windows-setup.ps1 - one command: install Ollama, pick a model sized to THIS
-# PC's real RAM/GPU, pull it, and prove it actually answers a prompt.
+# PC's real RAM/GPU, pull it, prove it actually answers a prompt, then download
+# the offline library (the Standard package) and open it.
 #
 #   irm https://raw.githubusercontent.com/hamtechautomation/survivalai/main/windows-setup.ps1 | iex
 #
@@ -7,14 +8,14 @@
 #   powershell -ExecutionPolicy Bypass -File windows-setup.ps1
 #   powershell -ExecutionPolicy Bypass -File windows-setup.ps1 -Model llama3:8b
 #
-# Safe to re-run: skips the install/pull if already done.
+# Safe to re-run: skips the install/pull/download if already done. The library
+# goes to $HOME\last-light (~600 MB).
 #
-# This script only handles Ollama + the model (the same job as mac-setup.sh's
-# --ai-only mode / pi-setup.sh's model step). For the big Expansion Library
-# downloads (Wikipedia/Gutenberg), use Git Bash or WSL from a clone of this
-# repo and run get-knowledge.sh / get-library.sh there - they're POSIX shell
-# scripts with checkpointing/resume logic that doesn't need reimplementing
-# in PowerShell to work fine under Git Bash/WSL.
+# This script does Ollama + the model (Bunker Bot) and the Standard library.
+# For the big Expansion Library downloads (Wikipedia/Gutenberg), use Git Bash
+# or WSL and run get-knowledge.sh / get-library.sh from the library folder -
+# they're POSIX shell scripts with checkpointing/resume logic that doesn't
+# need reimplementing in PowerShell to work fine under Git Bash/WSL.
 
 param(
   [string]$Model = ""
@@ -145,9 +146,42 @@ if ($resp.response -and $resp.response.Trim().Length -gt 0) {
 
 Write-Host ""
 Write-Host "==============================================================="
+Write-Host "  Step 2 - The library"
+Write-Host "==============================================================="
+$zipUrl = "https://bunkerbot.co.uk/downloads/last-light-survival-guide-standard.zip"
+$guideDir = Join-Path $HOME "last-light"
+if (Test-Path (Join-Path $guideDir "index.html")) {
+  Write-Host "Library already at $guideDir - skipping download."
+} else {
+  $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ("bunkerbot-" + [guid]::NewGuid().ToString("N"))
+  New-Item -ItemType Directory -Path $tmp | Out-Null
+  try {
+    Write-Host "Downloading the library (~600 MB - go make a brew)..."
+    $oldProgress = $ProgressPreference
+    $ProgressPreference = "SilentlyContinue"   # the progress bar makes Invoke-WebRequest very slow
+    try { Invoke-WebRequest -Uri $zipUrl -OutFile (Join-Path $tmp "library.zip") -UseBasicParsing }
+    finally { $ProgressPreference = $oldProgress }
+    Write-Host "Unpacking..."
+    Expand-Archive -Path (Join-Path $tmp "library.zip") -DestinationPath (Join-Path $tmp "unpack") -Force
+    New-Item -ItemType Directory -Path $guideDir -Force | Out-Null
+    Get-ChildItem -Force -Path (Join-Path $tmp "unpack\last-light-survival-guide") | Move-Item -Destination $guideDir -Force
+  } catch {
+    Write-Host "X Could not download or unpack the library: $($_.Exception.Message)"
+    Write-Host "  Check your connection and re-run this script."
+    exit 1
+  } finally {
+    Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
+  }
+  Write-Host "OK - library installed at $guideDir."
+}
+
+Write-Host ""
+Write-Host "==============================================================="
 Write-Host "  Done"
 Write-Host "==============================================================="
 Write-Host "AI: $Model, running on http://localhost:11434"
-Write-Host "Open index.html (or the guide's URL) in a browser and try Bunker Bot."
-Write-Host "For Wikipedia/Gutenberg (Expansion Library), use Git Bash or WSL and run:"
+Write-Host "Library: $guideDir"
+Write-Host "For Wikipedia/Gutenberg (Expansion Library), use Git Bash or WSL, cd into the library folder and run:"
 Write-Host "  sh get-library.sh core"
+Write-Host "Opening the library - try Bunker Bot there."
+Start-Process (Join-Path $guideDir "index.html")

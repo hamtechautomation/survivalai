@@ -28,7 +28,7 @@ GUIDE_DIR="$HOME/last-light"
 ZIP_URL="https://bunkerbot.co.uk/downloads/last-light-survival-guide-standard.zip"
 PORT=8080
 
-echo "── The Last Light — Raspberry Pi setup ──────────────────────"
+echo "── Bunker Bot — Raspberry Pi setup ──────────────────────"
 
 # 0. sanity
 command -v python3 >/dev/null 2>&1 || { echo "python3 not found — install it first (sudo apt install python3)"; exit 2; }
@@ -118,7 +118,7 @@ sudo systemctl enable --now lastlight.service
 
 IP=$(hostname -I 2>/dev/null | awk '{print $1}')
 echo ""
-echo "✓ Done. The Last Light is serving on boot."
+echo "✓ Done. Bunker Bot and the library are serving on boot."
 echo "  On this Pi:            http://localhost:$PORT"
 [ -n "$IP" ] && echo "  From other devices:    http://$IP:$PORT"
 if [ -n "$AI_SKIPPED" ]; then
