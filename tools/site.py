@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Shared page furniture and site-wide facts, stamped into every page.
 
-    python3 tools/site.py
+    python3 tools/site.py          stamp blocks and facts into every page
+    python3 tools/site.py book     make book/ (web copies of the chosen plates) from the private kit
 
 Same pattern as tools/seo.py: idempotent, run it before deploying. Two things
 are managed here:
@@ -15,6 +16,8 @@ are managed here:
 import json
 import os
 import re
+import subprocess
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -29,7 +32,7 @@ LICENCE = 'https://creativecommons.org/licenses/by-sa/4.0/'
 # Pages that do not load assets/js/app.js (no sidebar, no Bunker Bot panel): their
 # header has no menu, print or Bunker Bot buttons and sits in the page flow.
 # New stand-alone pages (install, book) belong here too.
-PLAIN = {'404.html', 'home.html', 'index-print.html', 'install.html',
+PLAIN = {'404.html', 'home.html', 'index-print.html', 'install.html', 'book.html',
          'download.html', 'ai-setup.html', 'expansion.html', 'offline.html'}  # the last four forward to install.html
 
 
@@ -55,6 +58,7 @@ def header_html(page):
     p = prefix(page)
     app = page not in PLAIN
     lib = ' aria-current="page"' if page == 'index.html' else ''
+    book = ' aria-current="page"' if page == 'book.html' else ''
     out = ['', '<header class="site-header%s">' % ('' if app else ' site-header--plain')]
     if app:
         out.append('  <button id="menu-toggle" class="btn-icon" aria-label="Toggle navigation">%s</button>' % icon('menu'))
@@ -64,7 +68,7 @@ def header_html(page):
         '    <a href="%s/#what">What it does</a>' % SITE,
         '    <a href="%s/install.html">Install</a>' % SITE,
         '    <a href="%sindex.html"%s>Library</a>' % (p, lib),
-        '    <a href="%s/book.html">The book</a>' % SITE,
+        '    <a href="%s/book.html"%s>The book</a>' % (SITE, book),
         '  </nav>',
         '  <div class="header-actions">',
         '    <a href="%sindex.html#sos" class="btn btn-sm sos-btn no-print" aria-label="Emergency: step-by-step first aid">%s'
@@ -103,10 +107,50 @@ def footer_html(page, facts):
     ])
 
 
-# name -> function(page, facts) -> html body for that block. Later tasks add more (buy).
+def buy_html(page, facts):
+    """The book's buy button: a link once facts['book_url'] is set, a disabled "Coming soon" until then."""
+    url = facts.get('book_url', '')
+    if url:
+        return '\n<a class="btn btn-primary buy-btn" href="%s">Buy on Amazon</a>\n' % url
+    return '\n<button type="button" class="btn btn-primary buy-btn" disabled>Coming soon</button>\n'
+
+
+ART_FALLBACK = 'onerror="this.closest(\'.sheet\').classList.add(\'sheet--empty\')"'
+ROTATIONS = ('-2.5deg', '2deg', '1.5deg', '-3deg', '-1.5deg', '2.5deg')   # hand-placed, never more than 5deg
+
+
+def plate_title(name):
+    """'Plate29_Water_In_The_House' -> 'Water in the house'."""
+    words = name.split('_')[1:]
+    return ' '.join(words).capitalize()
+
+
+def snapshot_html(page, facts):
+    """The chosen plates (facts['snapshot']) as taped paper sheets; tapping one opens the larger copy."""
+    out = ['']
+    for i, name in enumerate(facts.get('snapshot', [])):
+        n, title = plate_number(name), plate_title(name)
+        out += [
+            '<figure class="sheet plate" style="--rot:%s">' % ROTATIONS[i % len(ROTATIONS)],
+            '  <span class="tape" aria-hidden="true"></span>',
+            '  <button type="button" class="book-frame plate-open" data-full="book/%s.jpg" '
+            'aria-label="Plate %s, %s: see it larger">' % (n, n, title.lower()),
+            '    <img class="book-art" src="book/%s-sm.jpg" width="360" height="480" loading="lazy" '
+            'alt="Plate %s from Bunker Bot&rsquo;s Logbook: %s" %s>' % (n, n, title.lower(), ART_FALLBACK),
+            '    <span class="sheet-empty-label" aria-hidden="true">Plate %s</span>' % n,
+            '  </button>',
+            '  <figcaption>Plate %s &middot; %s</figcaption>' % (n, title),
+            '</figure>',
+        ]
+    return '\n'.join(out) + '\n'
+
+
+# name -> function(page, facts) -> html body for that block.
 BLOCKS = {
     'header': lambda page, facts: header_html(page),
     'footer': footer_html,
+    'buy': buy_html,
+    'snapshot': snapshot_html,
 }
 
 
@@ -159,7 +203,79 @@ def process(root, page, facts):
     return False
 
 
+# ── Book art, made at deploy ──────────────────────────────────────────────────
+# The book (Bunker Bot's Logbook) is private and its images are all rights reserved, so they are never committed
+# here or put in packages. `site.py book` writes web-sized copies of the chosen plates into book/ (gitignored,
+# excluded from packages) and deploy-s3.sh uploads them. A clone without the kit gets no book/ and the pages
+# show a plain placeholder instead.
+KIT = os.path.join(ROOT, 'BunkerBot_Local_Kit')
+BIG, SMALL = 1000, 480          # longest side: enlarged view, sheet on the page
+# The cover PNG is the whole KDP wrap (bleed, back, spine, front, bleed). Trim 8.25 x 11 in, 0.125 in bleed
+# (BunkerBot_Local_Kit/plate/cover.py). The front board is cut from the right-hand edge using those
+# proportions, so it does not depend on the spine width, which changes with the page count.
+TRIM_W, TRIM_H, BLEED = 8.25, 11.0, 0.125
+
+
+def _sips(args):
+    subprocess.run(['sips'] + args, capture_output=True, check=True)
+
+
+def _jpeg(src, dest, px):
+    _sips(['-Z', str(px), '-s', 'format', 'jpeg', '-s', 'formatOptions', '82', src, '--out', dest])
+
+
+def _size(path):
+    out = subprocess.run(['sips', '-g', 'pixelWidth', '-g', 'pixelHeight', path],
+                         capture_output=True, text=True, check=True).stdout
+    return tuple(int(n) for n in re.findall(r'pixel(?:Width|Height): (\d+)', out))
+
+
+def plate_number(name):
+    """'Plate11_Car_Power_Station' -> '11' (digits in the name, no leading zeros)."""
+    return str(int(re.search(r'\d+', name).group()))
+
+
+def make_book_images(root, kit, facts):
+    """Write book/<n>.jpg and book/<n>-sm.jpg for each snapshot plate, and book/cover.jpg; return the paths."""
+    out_dir = os.path.join(kit, 'plate', 'out')
+    if not os.path.isdir(out_dir):
+        print('book: kit not found, skipping')
+        return []
+    book = os.path.join(root, 'book')
+    os.makedirs(book, exist_ok=True)
+    for f in os.listdir(book):          # start clean: a plate taken out of the snapshot must not stay online
+        if f.endswith(('.jpg', '.png')):
+            os.remove(os.path.join(book, f))
+    written = []
+    for name in facts.get('snapshot', []):
+        src = os.path.join(out_dir, name + '.png')
+        if not os.path.exists(src):
+            print('book: %s not in the kit, skipping' % name)
+            continue
+        n = plate_number(name)
+        for dest, px in ((os.path.join(book, n + '.jpg'), BIG), (os.path.join(book, n + '-sm.jpg'), SMALL)):
+            _jpeg(src, dest, px)
+            written.append(dest)
+    wrap = os.path.join(out_dir, 'Cover_full.png')
+    if os.path.exists(wrap):
+        w, h = _size(wrap)
+        bleed = round(h * BLEED / (TRIM_H + 2 * BLEED))
+        fh = h - 2 * bleed
+        fw = round(fh * TRIM_W / TRIM_H)
+        front = os.path.join(book, 'cover-front.png')
+        _sips(['-c', str(fh), str(fw), '--cropOffset', str(bleed), str(w - bleed - fw), wrap, '--out', front])
+        dest = os.path.join(book, 'cover.jpg')
+        _jpeg(front, dest, BIG)
+        os.remove(front)
+        written.append(dest)
+    return written
+
+
 if __name__ == '__main__':
+    if sys.argv[1:] == ['book']:
+        made = make_book_images(ROOT, KIT, load_facts(ROOT))
+        print('book: %d images written to book/' % len(made))
+        sys.exit(0)
     facts = load_facts(ROOT)
     ps = pages(ROOT)
     changed = [p for p in ps if process(ROOT, p, facts)]

@@ -161,6 +161,24 @@ else {
     if (!new RegExp(`http-equiv="refresh"[^>]+install\\.html${anchor}`).test(read(stub))) fail('install', `${stub} should forward to install.html${anchor}`);
 }
 
+/* ── 9. Book page ── */
+if (!/\.sheet--empty/.test(read('assets/css/style.css'))) fail('book', 'no placeholder style for missing book art');
+if (!exists('book.html')) fail('book', 'book.html does not exist');
+else {
+  const h = read('book.html');
+  if (/© [^<]*all rights reserved/i.test(h) === false) fail('book', 'book.html must state the image copyright');
+  if (!h.includes('<!-- site:buy:start')) fail('book', 'book.html has no site:buy block — run python3 tools/site.py');
+  // Every piece of book art falls back to the plain placeholder if its image is missing (a clone has no book/).
+  for (const m of h.matchAll(/<img\b[^>]*class="book-art"[^>]*>/g))
+    if (!/onerror="this\.closest\('\.sheet'\)\.classList\.add\('sheet--empty'\)"/.test(m[0]) || !/\salt="[^"]+"/.test(m[0]))
+      fail('book', `book.html: book art without placeholder fallback or alt text: ${m[0].slice(0, 80)}`);
+}
+// Book images are never committed (Review Focus 3).
+{
+  const tracked = require('child_process').execSync('git ls-files book', { cwd: ROOT, encoding: 'utf8' }).trim();
+  if (tracked) fail('book', `book images are committed to the public repo: ${tracked.split('\n')[0]}`);
+}
+
 /* ── Browser checks ─────────────────────────────────────────────── */
 async function browserChecks() {
   let chromium;

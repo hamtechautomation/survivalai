@@ -91,6 +91,7 @@ Content is cross-checked against the bundled reference books and cited inline. T
 
 ## Optional
 
+- [The book](https://bunkerbot.co.uk/book.html): Bunker Bot's Logbook, the paper companion to the free offline library: illustrated plates for UK households, each one a practical job drawn out step by step.
 - [Changelog](https://bunkerbot.co.uk/changelog.html): Changelog — version history and update notes for Bunker Bot.
 
 ## Source

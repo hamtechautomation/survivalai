@@ -1,5 +1,9 @@
 import importlib.util
 import os
+import re
+import shutil
+import subprocess
+import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -87,6 +91,112 @@ class ChromeTests(unittest.TestCase):
     def test_blocks_registered(self):
         self.assertIn('header', site.BLOCKS)
         self.assertIn('footer', site.BLOCKS)
+
+
+def image_size(path):
+    """(width, height) of an image, read with macOS sips."""
+    out = subprocess.run(['sips', '-g', 'pixelWidth', '-g', 'pixelHeight', path],
+                         capture_output=True, text=True, check=True).stdout
+    return tuple(int(n) for n in re.findall(r'pixel(?:Width|Height): (\d+)', out))
+
+
+class BookImageTests(unittest.TestCase):
+    """Book art is made at deploy from the private kit, never committed (Review Focus 3)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.kit = tempfile.mkdtemp()
+        out = os.path.join(cls.kit, 'plate', 'out')
+        os.makedirs(out)
+        icon = os.path.join(ROOT, 'assets', 'icons', 'apple-touch-icon.png')
+        # A tall "plate", 1238 x 1650 like the kit's, and a wide "cover wrap", both made from a repo PNG.
+        subprocess.run(['sips', '-z', '1650', '1238', icon, '--out', os.path.join(out, 'Plate11_Car_Power_Station.png')],
+                       capture_output=True, check=True)
+        subprocess.run(['sips', '-z', '1569', '2400', icon, '--out', os.path.join(out, 'Cover_full.png')],
+                       capture_output=True, check=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.kit)
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def test_book_images_skip_without_kit(self):
+        self.assertEqual(site.make_book_images(self.tmp, '/nonexistent', FACTS), [])
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, 'book')))
+
+    def test_book_images_from_kit(self):
+        paths = site.make_book_images(self.tmp, self.kit, {'snapshot': ['Plate11_Car_Power_Station']})
+        big, small = os.path.join(self.tmp, 'book', '11.jpg'), os.path.join(self.tmp, 'book', '11-sm.jpg')
+        self.assertIn(big, paths)
+        self.assertIn(small, paths)
+        self.assertLessEqual(max(image_size(big)), 1000)
+        self.assertLessEqual(max(image_size(small)), 480)
+
+    def test_book_cover_is_front_panel_only(self):
+        paths = site.make_book_images(self.tmp, self.kit, {'snapshot': []})
+        cover = os.path.join(self.tmp, 'book', 'cover.jpg')
+        self.assertIn(cover, paths)
+        w, h = image_size(cover)
+        self.assertLess(w, h)                       # portrait: one board, not the wide wrap
+        self.assertLessEqual(max(w, h), 1000)
+
+    def test_missing_plate_is_skipped_not_fatal(self):
+        paths = site.make_book_images(self.tmp, self.kit, {'snapshot': ['Plate99_Not_Drawn_Yet']})
+        self.assertFalse(any(p.endswith('99.jpg') for p in paths))
+
+    def test_plates_dropped_from_the_snapshot_are_removed(self):
+        os.makedirs(os.path.join(self.tmp, 'book'))
+        stale = os.path.join(self.tmp, 'book', '7.jpg')
+        open(stale, 'w').close()
+        site.make_book_images(self.tmp, self.kit, {'snapshot': ['Plate11_Car_Power_Station']})
+        self.assertFalse(os.path.exists(stale))
+
+    def test_book_folder_stays_out_of_git_and_packages(self):
+        with open(os.path.join(ROOT, '.gitignore')) as f:
+            self.assertIn('book/', f.read().split())
+        with open(os.path.join(ROOT, 'build-packages.sh')) as f:
+            self.assertIn("--exclude 'book'", f.read())
+
+
+class BuyBlockTests(unittest.TestCase):
+    def test_buy_block_registered(self):
+        self.assertIn('buy', site.BLOCKS)
+
+    def test_coming_soon_when_no_link(self):
+        h = site.buy_html('book.html', {'book_url': ''})
+        self.assertIn('Coming soon', h)
+        self.assertIn('disabled', h)
+        self.assertNotIn('href=', h)
+
+    def test_buy_on_amazon_when_link_set(self):
+        url = 'https://www.amazon.co.uk/dp/EXAMPLE'
+        h = site.buy_html('book.html', {'book_url': url})
+        self.assertIn('Buy on Amazon', h)
+        self.assertIn('href="%s"' % url, h)
+        self.assertNotIn('Coming soon', h)
+
+    def test_snapshot_block_follows_facts(self):
+        self.assertIn('snapshot', site.BLOCKS)
+        h = site.snapshot_html('book.html', {'snapshot': ['Plate61_Rocket_Stove', 'Plate29_Water_In_The_House']})
+        self.assertEqual(h.count('class="sheet plate'), 2)
+        self.assertIn('src="book/61-sm.jpg"', h)
+        self.assertIn('data-full="book/61.jpg"', h)
+        self.assertIn('Plate 29 &middot; Water in the house', h)
+        # The art contract: every image names a fallback to the plain placeholder and has alt text.
+        self.assertEqual(h.count('onerror="this.closest(\'.sheet\').classList.add(\'sheet--empty\')"'), 2)
+        self.assertIn('alt="Plate 61 from Bunker Bot&rsquo;s Logbook: rocket stove"', h)
+
+    def test_header_marks_the_book_page(self):
+        self.assertIn('book.html" aria-current="page">The book', site.header_html('book.html'))
+        self.assertNotIn('aria-current', site.header_html('about.html'))
+
+    def test_book_page_is_plain(self):
+        self.assertIn('book.html', site.PLAIN)
 
 
 if __name__ == '__main__':

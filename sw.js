@@ -367,6 +367,9 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  /* Book art (/book/) is online only: never kept in the offline caches, so a new plate shows on the next visit. */
+  if (url.pathname.startsWith('/book/')) return;
+
   /* PDF files — not pre-cached, but serve from cache if the user manually saved one offline */
   if (url.pathname.match(/\/pdfs\/.+\.pdf$/)) {
     event.respondWith(cacheFirst(event.request));

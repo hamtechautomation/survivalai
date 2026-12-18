@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Bunker Bot's Logbook, the paper companion to the free offline library: illustrated plates for UK households, each one a practical job drawn out step by step.">
+  <meta name="theme-color" content="#070a09">
+  <title>The book · Bunker Bot</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    body { background: var(--bg-1); }
+    .bk { max-width: 1080px; margin: 0 auto; padding: 0 1.25rem; }
+    .bk :focus-visible { outline: 2px solid var(--amber-light); outline-offset: 3px; }
+    .bk p { color: var(--text-1); }
+
+    /* Hero: the cover on the right, the one line on the left */
+    .bk-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 3.5rem; align-items: center; padding: 3.5rem 0 4.5rem; }
+    .bk h1 { font-size: clamp(3rem, 8.5vw, 5rem); line-height: .92; margin: 0 0 1.2rem; color: var(--amber-light); }
+    .bk-line { font: 600 clamp(1.3rem, 2.8vw, 1.75rem)/1.25 'Bitter', Georgia, serif; color: var(--text-0) !important; margin: 0 0 1.1rem; max-width: 26ch; }
+    .bk .lede { margin: 0 0 1.8rem; max-width: 46ch; }
+    .bk-actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+    .bk-actions .btn { min-height: 48px; padding: .7rem 1.5rem; font-size: 1rem; }
+    /* Not on sale yet: a dashed outline, so it can't be mistaken for a working button */
+    .buy-btn[disabled] { background: transparent; color: var(--amber-light); border: 1px dashed var(--amber); cursor: default; }
+    .bk-cover { justify-self: center; width: min(100%, 380px); }
+    .sheet--cover { --rot: 2.5deg; padding: 0; border-radius: 2px 5px 5px 2px;
+      box-shadow: 0 2px 3px rgba(0,0,0,.5), 0 22px 50px rgba(0,0,0,.6), -14px 18px 40px rgba(0,0,0,.25); }
+    .sheet--cover .book-art { border-radius: inherit; }
+
+    /* A look inside: plates pinned up two at a time, staggered */
+    .bk-inside { border-top: 1px solid var(--border); padding: 3.5rem 0 4.5rem; }
+    .bk h2 { border: 0; padding: 0; margin: 0 0 .5rem; font-size: clamp(2.1rem, 5vw, 2.9rem); line-height: 1; color: var(--amber-light); }
+    .bk-plates { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4rem; row-gap: 1rem; align-items: start; margin: 3rem auto 0; max-width: 860px; }
+    .plate { width: min(100%, 350px); justify-self: end; transition: transform .2s ease; }
+    .plate:nth-child(even) { justify-self: start; margin-top: 7rem; }
+    .plate:nth-child(odd):not(:first-child) { margin-top: -3rem; }
+    .plate:nth-child(4n+2) .tape { left: 62%; transform: rotate(4deg); }
+    .plate:nth-child(4n+3) .tape { left: 38%; transform: rotate(-5deg); }
+    .plate:nth-child(4n) .tape { transform: rotate(2deg); }
+    .plate figcaption { font: 500 .8rem/1.3 var(--mono); color: #3d362a; padding: .65rem .15rem .05rem; }
+    .plate-open { cursor: zoom-in; }
+    .plate-open:focus-visible { outline: 3px solid var(--amber-dim); outline-offset: 4px; }
+    .plate:hover { transform: rotate(var(--rot)) translateY(-4px); }
+    .sheet--empty.plate:hover { transform: rotate(var(--rot)); }
+
+    /* After the plates: where the QR codes go, and whose pictures these are */
+    .bk-after { border-top: 1px solid var(--border); padding: 3rem 0 3.5rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem 4rem; }
+    .bk-after h2 { font-size: clamp(1.8rem, 4vw, 2.3rem); }
+    .bk-after p { margin: 0 0 1rem; max-width: 50ch; }
+    .bk-after .btn { min-height: 44px; padding: .6rem 1.2rem; }
+    .bk-rights { font-size: var(--fs-sm); color: var(--text-2) !important; border-left: 2px solid var(--amber-dim); padding-left: 1rem; align-self: end; }
+
+    /* The larger view */
+    .plate-view { margin: auto; padding: 0; border: 0; background: none; max-width: 94vw; overflow: visible; }
+    .plate-view::backdrop { background: rgba(4,6,5,.88); }
+    .plate-view img { display: block; max-width: 94vw; max-height: calc(100vh - 5rem); max-height: calc(100dvh - 5rem); width: auto; height: auto;
+      background: var(--paper); padding: .6rem; border-radius: 2px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+    .plate-view form { display: flex; justify-content: flex-end; margin: 0 0 .6rem; }
+    .plate-view .btn { min-height: 44px; padding: .55rem 1.1rem; background: var(--bg-1); color: var(--text-0); }
+
+    @media (max-width: 760px) {
+      .bk-hero { grid-template-columns: 1fr; gap: 2.6rem; padding: 2.2rem 0 3rem; }
+      .bk-cover { width: min(78%, 320px); }
+      .bk-plates { grid-template-columns: 1fr; row-gap: 3rem; margin-top: 2.4rem; }
+      .plate, .plate:nth-child(even) { width: min(86%, 310px); margin-top: 0; justify-self: start; }
+      .plate:nth-child(odd):not(:first-child) { margin-top: 0; }
+      .plate:nth-child(even) { justify-self: end; }
+      .bk-after { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { .plate { transition: none; } .plate:hover { transform: rotate(var(--rot)); } }
+  </style>
+<!-- seo:start — generated by tools/seo.py; edit that, not this -->
+<link rel="canonical" href="https://bunkerbot.co.uk/book.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bunker Bot">
+<meta property="og:title" content="The book">
+<meta property="og:description" content="Bunker Bot&#x27;s Logbook, the paper companion to the free offline library: illustrated plates for UK households, each one a practical job drawn out step by step.">
+<meta property="og:url" content="https://bunkerbot.co.uk/book.html">
+<meta property="og:image" content="https://bunkerbot.co.uk/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bunker Bot — a complete, fully-offline survival library.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The book">
+<meta name="twitter:description" content="Bunker Bot&#x27;s Logbook, the paper companion to the free offline library: illustrated plates for UK households, each one a practical job drawn out step by step.">
+<meta name="twitter:image" content="https://bunkerbot.co.uk/assets/og-image.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://bunkerbot.co.uk/#website","url":"https://bunkerbot.co.uk/","name":"Bunker Bot","description":"A complete, fully-offline survival reference and library.","inLanguage":"en","license":"https://creativecommons.org/licenses/by-sa/4.0/","publisher":{"@id":"https://bunkerbot.co.uk/#org"}},{"@type":"Organization","@id":"https://bunkerbot.co.uk/#org","name":"Bunker Bot","url":"https://bunkerbot.co.uk/","logo":"https://bunkerbot.co.uk/assets/icons/apple-touch-icon.png","sameAs":["https://github.com/hamtechautomation/survivalai"]},{"@type":"WebPage","@id":"https://bunkerbot.co.uk/book.html#page","url":"https://bunkerbot.co.uk/book.html","name":"The book","description":"Bunker Bot's Logbook, the paper companion to the free offline library: illustrated plates for UK households, each one a practical job drawn out step by step.","inLanguage":"en","image":"https://bunkerbot.co.uk/assets/og-image.png","isPartOf":{"@id":"https://bunkerbot.co.uk/#website"},"breadcrumb":{"@id":"https://bunkerbot.co.uk/book.html#breadcrumb"},"license":"https://creativecommons.org/licenses/by-sa/4.0/"},{"@type":"BreadcrumbList","@id":"https://bunkerbot.co.uk/book.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://bunkerbot.co.uk/"},{"@type":"ListItem","position":2,"name":"The book","item":"https://bunkerbot.co.uk/book.html"}]}]}
+</script>
+<!-- seo:end -->
+</head>
+<body>
+<!-- site:header:start -->
+<header class="site-header site-header--plain">
+  <a class="wordmark" href="https://bunkerbot.co.uk/">Bunker Bot</a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="https://bunkerbot.co.uk/#what">What it does</a>
+    <a href="https://bunkerbot.co.uk/install.html">Install</a>
+    <a href="index.html">Library</a>
+    <a href="https://bunkerbot.co.uk/book.html" aria-current="page">The book</a>
+  </nav>
+  <div class="header-actions">
+    <a href="index.html#sos" class="btn btn-sm sos-btn no-print" aria-label="Emergency: step-by-step first aid"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg></span><span class="sos-l-long">Emergency</span><span class="sos-l-short">SOS</span></a>
+  </div>
+</header>
+<!-- site:header:end -->
+<main class="bk" id="main-content">
+  <section class="bk-hero">
+    <div>
+      <h1>Bunker Bot&rsquo;s Logbook</h1>
+      <p class="bk-line"><span data-fact="plates">174</span> illustrated plates for UK households.</p>
+      <p class="lede">The paper companion to the free library, for when there is no screen to read. Each plate takes one job and draws it out: getting power from a car, finding the water already in your house, building a stove from a few bricks.</p>
+      <div class="bk-actions">
+        <!-- site:buy:start -->
+<button type="button" class="btn btn-primary buy-btn" disabled>Coming soon</button>
+<!-- site:buy:end -->
+        <a class="btn btn-outline" href="#inside">Look inside</a>
+      </div>
+    </div>
+    <div class="bk-cover">
+      <div class="sheet sheet--cover">
+        <span class="book-frame">
+          <img class="book-art" src="book/cover.jpg" width="750" height="1000" alt="The cover of Bunker Bot&rsquo;s Logbook: a small robot on tracks on an olive cloth cover" onerror="this.closest('.sheet').classList.add('sheet--empty')">
+          <span class="sheet-empty-label" aria-hidden="true">The Logbook</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="bk-inside" id="inside">
+    <h2>A look inside</h2>
+    <p>Tap a plate to see it larger.</p>
+    <div class="bk-plates">
+      <!-- site:snapshot:start -->
+<figure class="sheet plate" style="--rot:-2.5deg">
+  <span class="tape" aria-hidden="true"></span>
+  <button type="button" class="book-frame plate-open" data-full="book/11.jpg" aria-label="Plate 11, car power station: see it larger">
+    <img class="book-art" src="book/11-sm.jpg" width="360" height="480" loading="lazy" alt="Plate 11 from Bunker Bot&rsquo;s Logbook: car power station" onerror="this.closest('.sheet').classList.add('sheet--empty')">
+    <span class="sheet-empty-label" aria-hidden="true">Plate 11</span>
+  </button>
+  <figcaption>Plate 11 &middot; Car power station</figcaption>
+</figure>
+<figure class="sheet plate" style="--rot:2deg">
+  <span class="tape" aria-hidden="true"></span>
+  <button type="button" class="book-frame plate-open" data-full="book/29.jpg" aria-label="Plate 29, water in the house: see it larger">
+    <img class="book-art" src="book/29-sm.jpg" width="360" height="480" loading="lazy" alt="Plate 29 from Bunker Bot&rsquo;s Logbook: water in the house" onerror="this.closest('.sheet').classList.add('sheet--empty')">
+    <span class="sheet-empty-label" aria-hidden="true">Plate 29</span>
+  </button>
+  <figcaption>Plate 29 &middot; Water in the house</figcaption>
+</figure>
+<figure class="sheet plate" style="--rot:1.5deg">
+  <span class="tape" aria-hidden="true"></span>
+  <button type="button" class="book-frame plate-open" data-full="book/40.jpg" aria-label="Plate 40, crystal radio: see it larger">
+    <img class="book-art" src="book/40-sm.jpg" width="360" height="480" loading="lazy" alt="Plate 40 from Bunker Bot&rsquo;s Logbook: crystal radio" onerror="this.closest('.sheet').classList.add('sheet--empty')">
+    <span class="sheet-empty-label" aria-hidden="true">Plate 40</span>
+  </button>
+  <figcaption>Plate 40 &middot; Crystal radio</figcaption>
+</figure>
+<figure class="sheet plate" style="--rot:-3deg">
+  <span class="tape" aria-hidden="true"></span>
+  <button type="button" class="book-frame plate-open" data-full="book/61.jpg" aria-label="Plate 61, rocket stove: see it larger">
+    <img class="book-art" src="book/61-sm.jpg" width="360" height="480" loading="lazy" alt="Plate 61 from Bunker Bot&rsquo;s Logbook: rocket stove" onerror="this.closest('.sheet').classList.add('sheet--empty')">
+    <span class="sheet-empty-label" aria-hidden="true">Plate 61</span>
+  </button>
+  <figcaption>Plate 61 &middot; Rocket stove</figcaption>
+</figure>
+<figure class="sheet plate" style="--rot:-1.5deg">
+  <span class="tape" aria-hidden="true"></span>
+  <button type="button" class="book-frame plate-open" data-full="book/132.jpg" aria-label="Plate 132, bicycle repair: see it larger">
+    <img class="book-art" src="book/132-sm.jpg" width="360" height="480" loading="lazy" alt="Plate 132 from Bunker Bot&rsquo;s Logbook: bicycle repair" onerror="this.closest('.sheet').classList.add('sheet--empty')">
+    <span class="sheet-empty-label" aria-hidden="true">Plate 132</span>
+  </button>
+  <figcaption>Plate 132 &middot; Bicycle repair</figcaption>
+</figure>
+<figure class="sheet plate" style="--rot:2.5deg">
+  <span class="tape" aria-hidden="true"></span>
+  <button type="button" class="book-frame plate-open" data-full="book/134.jpg" aria-label="Plate 134, trailers: see it larger">
+    <img class="book-art" src="book/134-sm.jpg" width="360" height="480" loading="lazy" alt="Plate 134 from Bunker Bot&rsquo;s Logbook: trailers" onerror="this.closest('.sheet').classList.add('sheet--empty')">
+    <span class="sheet-empty-label" aria-hidden="true">Plate 134</span>
+  </button>
+  <figcaption>Plate 134 &middot; Trailers</figcaption>
+</figure>
+<!-- site:snapshot:end -->
+    </div>
+  </section>
+
+  <section class="bk-after">
+    <div>
+      <h2>From the page to the library</h2>
+      <p>Every plate has a QR code that opens its guide here. The guides are free to read in the library, online or off.</p>
+      <a class="btn btn-outline" href="index.html">Open the library</a>
+    </div>
+    <p class="bk-rights">The book&rsquo;s images are © the author, all rights reserved. They are not covered by the CC BY-SA licence that applies to the rest of this site, so please don&rsquo;t copy or share them.</p>
+  </section>
+</main>
+
+<dialog class="plate-view" id="plate-view" aria-label="Plate, larger">
+  <form method="dialog"><button class="btn btn-outline">Close</button></form>
+  <img alt="">
+</dialog>
+<!-- site:footer:start -->
+<footer class="site-footer no-print">
+  <div class="footer-inner">
+    <nav class="footer-links" aria-label="About this site">
+      <a href="about.html">About</a>
+      <a href="changelog.html">Changelog</a>
+      <a href="https://github.com/hamtechautomation/survivalai">Source on GitHub</a>
+      <a href="https://buy.stripe.com/14A00lgJM72a1wNcES9Zm00">Support the project</a>
+    </nav>
+    <p class="footer-note">Payments show as TRADETRACKHQ, the company behind Bunker Bot.</p>
+    <p class="footer-meta"><a href="https://creativecommons.org/licenses/by-sa/4.0/">Licence CC BY-SA 4.0</a>, except the book&rsquo;s images (&copy; the author, all rights reserved) &middot; v<span data-fact="version">1.4</span> &middot; <span data-fact="release_date">2026-11-23</span></p>
+  </div>
+</footer>
+<!-- site:footer:end -->
+<script>
+/* Tap a plate to see the larger copy. No app.js on this page. */
+(function () {
+  var dlg = document.getElementById('plate-view');
+  var big = dlg.querySelector('img');
+  /* A plate whose picture is missing (no book/ folder) shows a placeholder and has nothing larger to open. */
+  function off(img) { var b = img.closest('.plate-open'); if (b) b.disabled = true; }
+  [].forEach.call(document.querySelectorAll('.sheet--empty .book-art'), off);
+  document.addEventListener('error', function (e) {
+    if (e.target.classList && e.target.classList.contains('book-art')) off(e.target);
+  }, true);
+  if (!dlg.showModal) return;
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.plate-open');
+    if (!b || b.closest('.sheet--empty')) return;
+    var small = b.querySelector('img');
+    big.onerror = function () { big.onerror = null; big.src = small.src; };
+    big.src = b.getAttribute('data-full');
+    big.alt = small.alt;
+    dlg.showModal();
+  });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+})();
+</script>
+</body>
+</html>

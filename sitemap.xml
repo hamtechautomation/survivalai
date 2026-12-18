@@ -11,6 +11,10 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://bunkerbot.co.uk/book.html</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://bunkerbot.co.uk/bunker-bot-prompt.html</loc>
     <lastmod>2026-12-18</lastmod>
     <priority>0.7</priority>
