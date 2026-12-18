@@ -117,7 +117,7 @@
 <meta name="twitter:description" content="Install Bunker Bot on a Mac, Windows PC, Raspberry Pi, phone or USB stick. One command sets up the offline library and a small local AI, then opens it in your browser.">
 <meta name="twitter:image" content="https://bunkerbot.co.uk/assets/og-image.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://bunkerbot.co.uk/#website","url":"https://bunkerbot.co.uk/","name":"Bunker Bot","description":"A complete, fully-offline survival reference and library.","inLanguage":"en","license":"https://creativecommons.org/licenses/by-sa/4.0/","publisher":{"@id":"https://bunkerbot.co.uk/#org"}},{"@type":"Organization","@id":"https://bunkerbot.co.uk/#org","name":"Bunker Bot","url":"https://bunkerbot.co.uk/","logo":"https://bunkerbot.co.uk/assets/icons/apple-touch-icon.png","sameAs":["https://github.com/hamtechautomation/survivalai"]},{"@type":"WebPage","@id":"https://bunkerbot.co.uk/install.html#page","url":"https://bunkerbot.co.uk/install.html","name":"Install","description":"Install Bunker Bot on a Mac, Windows PC, Raspberry Pi, phone or USB stick. One command sets up the offline library and a small local AI, then opens it in your browser.","inLanguage":"en","image":"https://bunkerbot.co.uk/assets/og-image.png","isPartOf":{"@id":"https://bunkerbot.co.uk/#website"},"breadcrumb":{"@id":"https://bunkerbot.co.uk/install.html#breadcrumb"},"license":"https://creativecommons.org/licenses/by-sa/4.0/"},{"@type":"BreadcrumbList","@id":"https://bunkerbot.co.uk/install.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://bunkerbot.co.uk/"},{"@type":"ListItem","position":2,"name":"Install","item":"https://bunkerbot.co.uk/install.html"}]}]}
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://bunkerbot.co.uk/#website","url":"https://bunkerbot.co.uk/","name":"Bunker Bot","description":"A complete, fully-offline survival reference and library.","inLanguage":"en","license":"https://creativecommons.org/licenses/by-sa/4.0/","publisher":{"@id":"https://bunkerbot.co.uk/#org"}},{"@type":"Organization","@id":"https://bunkerbot.co.uk/#org","name":"Bunker Bot","url":"https://bunkerbot.co.uk/","logo":"https://bunkerbot.co.uk/assets/icons/apple-touch-icon.png","sameAs":["https://github.com/hamtechautomation/survivalai"]},{"@type":"WebPage","@id":"https://bunkerbot.co.uk/install.html#page","url":"https://bunkerbot.co.uk/install.html","name":"Install","description":"Install Bunker Bot on a Mac, Windows PC, Raspberry Pi, phone or USB stick. One command sets up the offline library and a small local AI, then opens it in your browser.","inLanguage":"en","image":"https://bunkerbot.co.uk/assets/og-image.png","isPartOf":{"@id":"https://bunkerbot.co.uk/#website"},"breadcrumb":{"@id":"https://bunkerbot.co.uk/install.html#breadcrumb"},"license":"https://creativecommons.org/licenses/by-sa/4.0/","dateModified":"2026-12-18"},{"@type":"BreadcrumbList","@id":"https://bunkerbot.co.uk/install.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://bunkerbot.co.uk/"},{"@type":"ListItem","position":2,"name":"Install","item":"https://bunkerbot.co.uk/install.html"}]}]}
 </script>
 <!-- seo:end -->
 </head>
@@ -175,7 +175,7 @@
       <li>Paste this line and press Enter.</li>
     </ol>
     <div class="cmd"><span class="tape" aria-hidden="true"></span><pre><code>irm https://raw.githubusercontent.com/hamtechautomation/survivalai/main/windows-setup.ps1 | iex</code></pre><button type="button" class="copy" data-copy>Copy</button></div>
-    <p class="note">PowerShell asks before running scripts from the internet; this one only installs Ollama and the library. It needs 64-bit Windows 10 or 11, and it is safe to run again.</p>
+    <p class="note">Windows may ask you to approve the Ollama installer. The script installs Ollama, downloads the library and lets the guide talk to Ollama. It needs 64-bit Windows 10 or 11, and it is safe to run again.</p>
     <h3>What it downloads</h3>
     <dl class="pack">
       <dt>The library</dt><dd><span data-fact="standard_mb">575</span> MB, saved to <code>last-light</code> in your user folder</dd>
@@ -184,6 +184,7 @@
     </dl>
     <h3>When it finishes</h3>
     <p>Bunker Bot opens in your browser. Press <strong>Bunker Bot</strong> at the top of any page to ask it something.</p>
+    <p class="note">If it says it can&rsquo;t reach Ollama, quit Ollama from the system tray and open it again from the Start menu.</p>
   </section>
 
   <section class="inst-panel" id="pi">
@@ -284,7 +285,7 @@
       <li><strong>Drag that folder onto the stick</strong> and wait for it to finish copying.</li>
       <li><strong>Open it anywhere.</strong> Plug the stick in, open the folder and double-click <code>index.html</code>.</li>
     </ol>
-    <p>Opened that way, as a plain file, the browser blocks the AI, the maps and installing as an app. To unlock them, double-click <code>start.command</code> on a Mac or Linux, or <code>start.bat</code> on Windows. It starts a small local server and opens the guide.</p>
+    <p>Opened that way, as a plain file, the browser blocks the maps and installing as an app, and the AI only works if Ollama on that computer was set up to allow it (the Mac and Windows commands do this). To unlock everything, double-click <code>start.command</code> on a Mac or Linux, or <code>start.bat</code> on Windows (it needs Python). It starts a small local server and opens the guide.</p>
     <p class="note">Happy in a terminal? Inside the unzipped folder, <code>sh make-usb.sh /Volumes/YOURSTICK</code> copies the guide and then re-reads every file on the stick against its checksum, so a faulty stick shows up now rather than on the day you need it. <code>sh verify.sh</code> checks a copy you already have.</p>
   </section>
 
@@ -352,7 +353,7 @@ ollama run phi3:mini "What are the first things to do in a power cut?"</code></p
       <p class="note">Small models get things wrong, especially medical questions. Bunker Bot answers from the books and shows you the page, so check anything that matters against the guide.</p>
 
       <h3>Let the browser reach Ollama</h3>
-      <p>Bunker Bot talks to Ollama at <code>http://localhost:11434</code>. Ollama only answers web pages it trusts, so set <code>OLLAMA_ORIGINS=*</code> before starting it (the install commands do this for you). Some browsers also refuse to connect from a page opened as a plain file. If Bunker Bot can&rsquo;t connect, start the guide with <code>start.command</code> or <code>start.bat</code>, or run this in the library folder and open <code>http://localhost:8080</code>:</p>
+      <p>Bunker Bot talks to Ollama at <code>http://localhost:11434</code>. Ollama only answers web pages it trusts. Pages served from <code>localhost</code> are trusted already. A page opened as a plain file is not, unless Ollama was started with <code>OLLAMA_ORIGINS=*</code>; the install commands set this, and on Windows a copy of Ollama that was already running is restarted so it takes effect. If Bunker Bot can&rsquo;t connect, start the guide with <code>start.command</code> or <code>start.bat</code>, or run this in the library folder and open <code>http://localhost:8080</code>:</p>
 <pre><code>python3 -m http.server 8080</code></pre>
 
       <h3>A llamafile instead of Ollama</h3>

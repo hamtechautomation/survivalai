@@ -88,8 +88,24 @@ if (-not (Get-Command ollama -ErrorAction SilentlyContinue)) {
 $env:OLLAMA_ORIGINS = "*"
 [Environment]::SetEnvironmentVariable("OLLAMA_ORIGINS", "*", "User")
 
+# The library opens as a file, and the browser then sends "Origin: null".
+# Ollama only accepts that if it was started with OLLAMA_ORIGINS set, which a
+# copy started before this script (often by the installer a moment ago) was not.
+function Test-OllamaFromFile {
+  try {
+    $r = Invoke-WebRequest -Uri "http://localhost:11434/api/tags" -Headers @{ Origin = "null" } -UseBasicParsing -TimeoutSec 2
+    return ($r.StatusCode -eq 200)
+  } catch { return $false }
+}
+
 $running = $false
 try { Invoke-RestMethod -Uri "http://localhost:11434/api/tags" -TimeoutSec 2 | Out-Null; $running = $true } catch {}
+if ($running -and -not (Test-OllamaFromFile)) {
+  Write-Host "Restarting Ollama so the guide can reach it from your browser..."
+  Get-Process -Name "ollama app", "ollama" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  Start-Sleep -Seconds 2
+  $running = $false
+}
 if (-not $running) {
   Write-Host "Starting Ollama..."
   Start-Process -WindowStyle Hidden ollama -ArgumentList "serve"
@@ -105,6 +121,10 @@ if (-not $running) {
   exit 1
 }
 Write-Host "OK - Ollama is running."
+if (-not (Test-OllamaFromFile)) {
+  Write-Host "! Ollama is refusing pages opened as files, so Bunker Bot may not connect."
+  Write-Host "  Quit Ollama from the system tray and open it again from the Start menu."
+}
 
 if ([string]::IsNullOrEmpty($Model)) {
   if ($hasNvidia -and $ramGB -ge 16) { $Model = "llama3:8b" }
