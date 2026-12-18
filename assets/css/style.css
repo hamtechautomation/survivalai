@@ -2254,11 +2254,9 @@ body.mode-nv .quick-emergency { color: var(--text-0); }
   gap: 0.5rem;
   padding: 0.6rem var(--sp-lg);
   font: inherit;
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-1);
   background: transparent;
   border: 0;
   cursor: pointer;

@@ -214,6 +214,75 @@ else {
   if (/changelog\.html|bunker-bot-prompt\.html/.test(app)) fail('about', 'app.js navigation still links changelog/system prompt');
 }
 
+/* ── 12. Shelves: the Library's eight shelves come from NAV_PAGES ── */
+const decode = s => s.replace(/&amp;/g, '&').replace(/&rsquo;/g, '’').trim();
+const navShelves = (() => {               // [{name, hrefs}] in NAV_PAGES order, one entry per `section:`
+  const app = read('assets/js/app.js');
+  const list = app.slice(app.indexOf('const NAV_PAGES = ['), app.indexOf('];', app.indexOf('const NAV_PAGES = [')));
+  const out = [];
+  for (const line of list.split('\n')) {
+    const h = /href: '([^']+)'/.exec(line); if (!h) continue;
+    const s = /section: '([^']+)'/.exec(line);
+    if (s) out.push({ name: s[1], hrefs: [] });
+    if (out.length) out[out.length - 1].hrefs.push(h[1]);
+  }
+  return out;
+})();
+{
+  const app = read('assets/js/app.js');
+  const shelves = [...app.matchAll(/section: '([^']+)'/g)].map(m => m[1]);
+  const want = ['Water & food','First aid','Power & heat','Home & shelter','Comms & navigation','Growing & animals','Disasters','Making & mending','British regions'];
+  if (JSON.stringify(shelves) !== JSON.stringify(want)) fail('shelves', `sidebar groups are ${shelves.join(', ')}`);
+  const hrefs = [...app.matchAll(/href: '(sections\/[^']+)'/g)].map(m => m[1]);
+  for (const s of sectionPages) if (hrefs.filter(h => h === s).length !== 1) fail('shelves', `${s} must be on exactly one shelf`);
+  const regions = (navShelves.find(g => g.name === 'British regions') || { hrefs: [] }).hrefs.slice().sort();
+  const wantRegions = sectionPages.filter(s => /\/regions?[-.]/.test(s)).sort();
+  if (JSON.stringify(regions) !== JSON.stringify(wantRegions)) fail('shelves', `British regions holds ${regions.join(', ')}`);
+
+  // The Library opens on search and the shelves: no hero, no stale hard-coded version.
+  const idx = read('index.html');
+  if (/hero-dashboard|hero-version|v1\.4\.0/.test(idx)) fail('library', 'index.html still has the hero or a hard-coded version');
+  const main = idx.slice(idx.indexOf('<main'), idx.indexOf('</main>'));
+  const firstH2 = main.indexOf('<h2');
+  if (!/class="lib-search"/.test(main.slice(0, firstH2))) fail('library', 'index.html must open on search, before the first shelf');
+  const sh = idx.match(/<!-- site:shelves:start -->([\s\S]*?)<!-- site:shelves:end -->/);
+  if (!sh) fail('library', 'index.html has no site:shelves block — run python3 tools/site.py');
+  else {
+    const names = [...sh[1].matchAll(/<h2[^>]*>([^<]+)<\/h2>/g)].map(m => decode(m[1]));
+    if (JSON.stringify(names) !== JSON.stringify(want)) fail('library', `index.html shelves are ${names.join(', ')}`);
+    const got = [...sh[1].matchAll(/href="(sections\/[^"]+)"/g)].map(m => m[1]);
+    const order = navShelves.flatMap(g => g.hrefs.filter(h => h.startsWith('sections/')));
+    if (JSON.stringify(got) !== JSON.stringify(order)) fail('library', 'index.html shelves differ from NAV_PAGES — run python3 tools/site.py');
+  }
+  // One Print entry in the Library links the four print pages; no other navigation does.
+  const PRINT = ['cards.html', 'quick-reference.html', 'print-essentials.html', 'index-print.html'];
+  const pr = main.match(/<section[^>]*id="print"[\s\S]*?<\/section>/);
+  if (!pr) fail('library', 'index.html has no #print entry');
+  else for (const f of PRINT) if (!pr[0].includes(`href="${f}"`)) fail('library', `#print does not link ${f}`);
+  if ((main.match(/href="(cards|quick-reference|print-essentials|index-print)\.html"/g) || []).length !== PRINT.length)
+    fail('library', 'index.html links the print pages outside the Print entry');
+  if (/['"}](cards|quick-reference|print-essentials|index-print)\.html/.test(app.replace(/\/\*[\s\S]*?\*\//g, '')))
+    fail('library', 'app.js navigation (sidebar, quick tiles, palette) still links a print page — use the Library Print entry');
+  if (!/href: 'index\.html#print'/.test(app)) fail('library', 'the sidebar has no Print entry pointing at index.html#print');
+  // Preparedness status starts hidden (no empty dashboard for first-time visitors).
+  if (!/<section[^>]*id="readiness"[^>]*\shidden[\s>]/.test(main)) fail('library', 'Preparedness status must start hidden');
+
+  // Home page: each of the eight shelves shows "N guides", and N is that shelf's NAV_PAGES count.
+  const home = read('home.html');
+  const inside = (home.match(/<section[^>]*id="inside"[\s\S]*?<\/section>/) || [''])[0];
+  const items = [...inside.matchAll(/<li>\s*<h3>([^<]+)<\/h3>([\s\S]*?)<\/li>/g)];
+  if (items.length !== 8) fail('home-shelves', `home.html #inside lists ${items.length} shelves, expected 8`);
+  for (const [, h3, rest] of items) {
+    const name = decode(h3), g = navShelves.find(x => x.name === name);
+    const m = /<span data-fact="(shelf_[a-z_]+)">(\d+)<\/span> guides/.exec(rest);
+    if (!g) { fail('home-shelves', `home.html shelf "${name}" is not a sidebar shelf`); continue; }
+    if (!m) { fail('home-shelves', `home.html shelf "${name}" has no "N guides" count`); continue; }
+    if (+m[2] !== g.hrefs.length) fail('home-shelves', `home.html says ${name} has ${m[2]} guides; NAV_PAGES has ${g.hrefs.length} — run python3 tools/site.py`);
+    const ex = /href="(sections\/[^"]+)"/.exec(rest);
+    if (ex && !g.hrefs.includes(ex[1])) fail('home-shelves', `home.html's ${name} example ${ex[1]} is on another shelf`);
+  }
+}
+
 /* ── Browser checks ─────────────────────────────────────────────── */
 async function browserChecks() {
   let chromium;
@@ -248,7 +317,8 @@ async function browserChecks() {
 
   // Prev/Next walks the guide in menu order and never repeats a page.
   const desk = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  await desk.goto(BASE_URL + 'sections/food.html');
+  const firstSection = navShelves.flatMap(g => g.hrefs).find(h => h.startsWith('sections/'));
+  await desk.goto(BASE_URL + firstSection);
   const seen = [];
   for (let i = 0; i < 60; i++) {
     const here = new URL(desk.url()).pathname;
@@ -538,10 +608,15 @@ async function browserChecks() {
   const sky = await desk.evaluate(() => ({ svg: !!document.querySelector('.sky-panel .home-sky svg'), note: (document.querySelector('.sky-panel .sky-note') || {}).textContent || '', zoom: !!document.querySelector('.home-sky .dg-zoomable, .sky-panel > .dg-enlarge') }));
   if (!sky.svg || !/moon|lit/.test(sky.note) || sky.zoom) fail('home-sky', `navigation sky: drawn ${sky.svg}, note "${sky.note}", enlarge ${sky.zoom}`);
 
-  // Home bunker scene: animating, and not treated as an enlargeable diagram.
-  await desk.goto(BASE_URL + 'index.html'); await desk.waitForTimeout(300);
-  const hero = await desk.evaluate(() => ({ svg: !!document.querySelector('.hero-scene svg.scene'), running: document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('.hero-scene')).length, zoom: !!document.querySelector('.hero-scene .dg-zoomable, .hero-scene .dg-enlarge') }));
-  if (!hero.svg || !hero.running || hero.zoom) fail('home-scene', `home scene: drawn ${hero.svg}, ${hero.running} animations, enlarge ${hero.zoom}`);
+  // Library: Preparedness status stays hidden until the gear checklist has data, then shows the count.
+  await desk.goto(BASE_URL + 'index.html'); await desk.waitForTimeout(200);
+  if (await desk.$eval('#readiness', e => getComputedStyle(e).display !== 'none' || !e.hidden).catch(() => true)) fail('library', 'Preparedness status shows with no gear checklist data');
+  { const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await ctx.addInitScript(() => { try { localStorage.setItem('gear-w1', '1'); localStorage.setItem('gear-w2', '1'); localStorage.setItem('gear-w3', '0'); } catch (e) {} });
+    const pg = await ctx.newPage(); await pg.goto(BASE_URL + 'index.html'); await pg.waitForTimeout(200);
+    const r = await pg.evaluate(() => { const s = document.getElementById('readiness'); return s && !s.hidden && getComputedStyle(s).display !== 'none' ? (document.getElementById('rc-gear-value') || {}).textContent : null; });
+    if (!r || !/^2 items/.test(r)) fail('library', `with two gear items ticked, Preparedness status shows "${r}"`);
+    await ctx.close(); }
 
   // New step players exist and have controls.
   await desk.goto(BASE_URL + 'sections/medical.html'); await desk.waitForTimeout(300);

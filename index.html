@@ -10,472 +10,69 @@
   <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="stylesheet" href="assets/css/style.css">
   <style>
-    /* Index-specific overrides */
+    /* Library (index.html): search first, then the shelves. */
     .main-content { margin-left: var(--sidebar-w); }
     @media (max-width: 900px) { .main-content { margin-left: 0; } }
 
-    /* === HERO === */
-    .hero-dashboard {
-      text-align: center;
-      padding: var(--sp-2xl) 0 var(--sp-xl);
-    }
-    .hero-scene { width: 100%; max-width: 400px; margin: 0 auto var(--sp-lg); }
-    .hero-scene .scene { aspect-ratio: 4/3; }
-    .hero-scene .scene{width:100%;aspect-ratio:16/11;background:linear-gradient(#0a1016,#0c0f0d 55%,#070a09);
-      border:1px solid var(--border);border-radius:14px;overflow:hidden;display:block}
-    /* one coordinated 8s loop: city lit → strike → buildings go dark → bunker powers on → hold → loop */
-    .hero-scene .flash{opacity:0;animation:hsc-flash 8s ease-out infinite}
-    @keyframes hsc-flash{0%,24%,100%{opacity:0}26%{opacity:.9}28%{opacity:.15}29.5%{opacity:.7}32%{opacity:0}}
-    .hero-scene .bolt-strike{opacity:0;animation:hsc-bolt 8s ease-out infinite}
-    @keyframes hsc-bolt{0%,25%,33%,100%{opacity:0}26%{opacity:1}27%{opacity:.2}29%{opacity:.85}31%{opacity:0}}
-    .hero-scene .win{fill:var(--amber-light);animation:hsc-winflk 8s steps(1) infinite}
-    @keyframes hsc-winflk{0%,25%{opacity:.9}30%{opacity:.15}33%{opacity:.7}40%{opacity:0}92%{opacity:0}95%,100%{opacity:.9}}
-    /* white rim on the struck building */
-    .hero-scene .bldg-rim{opacity:0;animation:hsc-brim 8s ease-out infinite}
-    @keyframes hsc-brim{0%,25.5%,32%,100%{opacity:0}26.5%{opacity:.9}28%{opacity:.25}29.5%{opacity:.7}}
-    .hero-scene .rain line{stroke:#3a5064;stroke-width:1.4;opacity:.35;animation:hsc-rain 1s linear infinite}
-    @keyframes hsc-rain{from{transform:translateY(-16px)}to{transform:translateY(16px)}}
-    /* the bunker only lights up AFTER the buildings go dark — a faint "ghost" of the room is always there, then it blooms */
-    .hero-scene .bunker-power{opacity:.07;animation:hsc-power 8s ease-in-out infinite}
-    @keyframes hsc-power{0%,46%{opacity:.07}48%{opacity:.85}50%{opacity:.2}52%{opacity:1}54%{opacity:.45}57%{opacity:1}90%{opacity:1}96%,100%{opacity:.07}}
-    .hero-scene .lastlight{transform-origin:center;animation:hsc-breathe 3.4s ease-in-out infinite}
-    @keyframes hsc-breathe{0%,100%{opacity:.85;filter:drop-shadow(0 0 6px rgba(201,169,78,.6))}
-      50%{opacity:1;filter:drop-shadow(0 0 16px rgba(201,169,78,.95))}}
-    .hero-scene .halo{transform-origin:center;opacity:.22;animation:hsc-halo 3.4s ease-in-out infinite}
-    @keyframes hsc-halo{0%,100%{opacity:.18;r:26px}50%{opacity:.32;r:34px}}
-    /* ── enhanced bunker (hero) ── */
-    .hero-scene .bnk-sig{fill:none;stroke:#6fb0e0;stroke-width:2;opacity:0}
-    .hero-scene .bnk-sig.a{animation:hsc-bnksig 3s ease-out infinite}
-    .hero-scene .bnk-sig.b{animation:hsc-bnksig 3s ease-out infinite 1s}
-    .hero-scene .bnk-sig.c{animation:hsc-bnksig 3s ease-out infinite 2s}
-    @keyframes hsc-bnksig{0%{opacity:.7;r:3px}70%{opacity:0}100%{opacity:0;r:26px}}
-    .hero-scene .bnk-led{animation:hsc-bnkled 2s steps(1) infinite}
-    @keyframes hsc-bnkled{0%,55%{fill:#4b9e6a}58%,100%{fill:#17251b}}
-    .hero-scene .bnk-glowbook{animation:hsc-bnkbook 3.4s ease-in-out infinite}
-    @keyframes hsc-bnkbook{0%,100%{opacity:.45}50%{opacity:.95}}
-    .hero-scene .bnk-warm{animation:hsc-bnkwarm 3.4s ease-in-out infinite}
-    @keyframes hsc-bnkwarm{0%,100%{opacity:.32}50%{opacity:.6}}
-    .hero-scene .bnk-dust{animation:hsc-bnkdust 7s linear infinite;opacity:0}
-    @keyframes hsc-bnkdust{0%{opacity:0;transform:translateY(-4px)}25%{opacity:.5}100%{opacity:0;transform:translateY(26px)}}
-    /* ── disaster phases on a 24s master loop: storm (0–8s) → meteor (8–16s) → horde (16–24s) ──
-       the 8s window/bunker cycle repeats inside every phase: lights die → bunker powers on */
-    .hero-scene .dz{opacity:0;animation:hsc-dzwin 24s linear infinite}
-    .hero-scene .dz.z2{animation-delay:8s}
-    .hero-scene .dz.z3{animation-delay:16s}
-    @keyframes hsc-dzwin{0%,1.2%{opacity:0}3.5%{opacity:1}31%{opacity:1}33.34%,100%{opacity:0}}
-    /* precursor shooting stars before the big one */
-    .hero-scene .pre-star{opacity:0;animation:hsc-prestar 8s linear infinite}
-    @keyframes hsc-prestar{0%,4%{opacity:0;transform:translate(0,0)}5.5%{opacity:.8}8.5%{opacity:0;transform:translate(-44px,30px)}100%{opacity:0}}
-    .hero-scene .meteor{opacity:0;animation:hsc-meteor 8s cubic-bezier(.55,0,1,1) infinite}
-    @keyframes hsc-meteor{0%,22%{transform:translate(0,0);opacity:0}23.5%{opacity:1}30%{transform:translate(-270px,195px);opacity:1}30.5%,100%{opacity:0}}
-    .hero-scene .mflash{opacity:0;animation:hsc-mflash 8s ease-out infinite}
-    @keyframes hsc-mflash{0%,29.5%{opacity:0}31%{opacity:.8}33%{opacity:.2}35%{opacity:.5}40%,100%{opacity:0}}
-    .hero-scene .mglow{opacity:0;animation:hsc-mglow 8s ease-out infinite}
-    @keyframes hsc-mglow{0%,29.5%{opacity:0}31%{opacity:.9}45%{opacity:.25}55%,100%{opacity:0}}
-    .hero-scene .horde{animation:hsc-horde 8s linear infinite}
-    @keyframes hsc-horde{from{transform:translateX(-10px)}to{transform:translateX(130px)}}
-    .hero-scene .zmb{transform-origin:bottom center;transform-box:fill-box;animation:hsc-zbob 1s ease-in-out infinite alternate}
-    @keyframes hsc-zbob{from{transform:translateY(0) rotate(-2.5deg)}to{transform:translateY(1.6px) rotate(2.5deg)}}
-    /* meteor damage: appears at impact (~43% of the 24s master), stays wrecked through the horde, resets for the storm */
-    .hero-scene .dmg{opacity:0;animation:hsc-dmgwin 24s linear infinite}
-    @keyframes hsc-dmgwin{0%,43%{opacity:0}44.5%{opacity:1}98%{opacity:1}99.5%,100%{opacity:0}}
-    .hero-scene .dmg-smoke{opacity:0;transform-box:fill-box;transform-origin:center;animation:hsc-dsmk 3.5s linear infinite}
-    @keyframes hsc-dsmk{0%{opacity:0;transform:translateY(0) scale(.55)}20%{opacity:.45}100%{opacity:0;transform:translateY(-26px) scale(1.9)}}
-    .hero-scene .dmg-ember{animation:hsc-demb 1.6s ease-in-out infinite alternate}
-    @keyframes hsc-demb{from{opacity:.75}to{opacity:.15}}
-    /* fires burning in the ruined top (also masks the covered windows) */
-    .hero-scene .dmg-fire{animation:hsc-dfire .9s ease-in-out infinite alternate}
-    @keyframes hsc-dfire{from{fill:#6a2c14}to{fill:#e08a3e}}
-    /* the survivor turns a page every few seconds */
-    .hero-scene .fig-arm{transform-box:fill-box;transform-origin:100% 100%;animation:hsc-page 5s ease-in-out infinite}
-    @keyframes hsc-page{0%,84%,100%{transform:rotate(0deg)}90%{transform:rotate(-9deg)}96%{transform:rotate(0deg)}}
-    @media(prefers-reduced-motion:reduce){.hero-scene .scene *{animation:none!important}.hero-scene .bunker-power{opacity:1}.hero-scene .flash{opacity:0}
-      .hero-scene .dz{opacity:0!important}.hero-scene .dz.z1{opacity:1!important}.hero-scene .dmg{opacity:0!important}}
-    .hero-dashboard h1 {
-      font-size: clamp(1.8rem, 5vw, 2.8rem);
-      font-weight: 800;
-      color: var(--text-0);
-      line-height: 1.2;
-      margin-bottom: var(--sp-md);
-      letter-spacing: -0.02em;
-    }
-    .hero-dashboard .hero-subtitle {
-      color: var(--text-1);
-      font-size: var(--fs-md);
-      max-width: 560px;
-      margin: 0 auto var(--sp-sm);
-      line-height: 1.6;
-    }
-    .hero-dashboard .hero-version {
-      display: inline-block;
-      font-size: var(--fs-xs);
-      color: var(--amber-dim);
-      background: rgba(201,169,78,0.08);
-      border: 1px solid var(--amber-dim);
-      border-radius: 20px;
-      padding: 2px 10px;
-      margin-bottom: var(--sp-xl);
-      letter-spacing: 0.04em;
-      font-family: var(--mono);
-    }
-    .hero-dashboard .hero-actions {
-      display: flex;
-      gap: var(--sp-md);
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-    .hero-stats {
-      display: flex;
-      gap: 0.5rem;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin: var(--sp-md) 0;
-    }
-    .hero-stat {
-      font-size: var(--fs-xs);
-      color: var(--text-2);
-      background: var(--bg-3);
-      border: 1px solid var(--border-hi);
-      border-radius: 20px;
-      padding: 2px 10px;
-      letter-spacing: 0.03em;
+    .lib-top { padding: var(--sp-xl) 0 var(--sp-md); }
+    .lib-top h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); line-height: 1.05; margin-bottom: var(--sp-sm); }
+    .lib-lede { color: var(--text-1); max-width: 60ch; margin-bottom: var(--sp-lg); }
+    .lib-search { display: flex; align-items: center; gap: .6rem; max-width: 640px; padding: 0 var(--sp-md);
+      background: var(--bg-2); border: 1px solid var(--border-hi); border-radius: 10px; }
+    .lib-search:focus-within { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(201,169,78,.25); }
+    .lib-search svg { width: 20px; height: 20px; flex: none; color: var(--text-2); }
+    .lib-search input { flex: 1; min-width: 0; padding: .9rem 0; background: transparent; border: 0; outline: none;
+      color: var(--text-0); font: inherit; font-size: var(--fs-md); }
+    .lib-search input::placeholder { color: var(--text-3); opacity: 1; }
+    .lib-hint { margin-top: var(--sp-sm); font-size: var(--fs-sm); color: var(--text-2); }
+    .lib-hint a { color: var(--amber-light); }
+
+    /* One row per shelf: name and count on the left, its guides as an index on the right. */
+    .lib-shelves { margin-top: var(--sp-xl); border-top: 1px solid var(--border); }
+    .lib-shelf { display: grid; grid-template-columns: 13rem 1fr; gap: var(--sp-sm) var(--sp-xl);
+      padding: var(--sp-lg) 0; border-bottom: 1px solid var(--border); }
+    .lib-shelf-head h2 { margin: 0; padding: 0; border: 0; font-size: 1.65rem; line-height: 1.1; color: var(--amber-light); }
+    .lib-shelf-count { display: block; margin-top: 4px; font-size: var(--fs-sm); color: var(--text-2); }
+    .lib-shelf-list { list-style: none; columns: 14rem auto; column-gap: var(--sp-xl); }
+    .lib-shelf-list li { break-inside: avoid; }
+    .lib-shelf-list a { display: inline-block; min-height: 24px; padding: .3rem 0; color: var(--text-0); text-decoration: none;
+      border-bottom: 1px solid transparent; }
+    .lib-shelf-list a:hover { color: var(--amber-light); border-bottom-color: var(--amber-dim); }
+    .lib-shelf-list a:focus-visible { outline: 2px solid var(--amber-light); outline-offset: 2px; }
+    .lib-shelf-list small { display: block; margin-top: -2px; padding-bottom: .3rem; font-size: var(--fs-sm); color: var(--text-2); }
+    .lib-shelves--more { margin-top: var(--sp-2xl); }
+    .lib-shelves--more .lib-shelf-head h2 { color: var(--text-0); }
+    @media (max-width: 700px) {
+      .lib-shelf { grid-template-columns: 1fr; padding: var(--sp-md) 0; }
+      .lib-shelf-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-md); }
+      .lib-shelf-count { margin: 0; }
+      .lib-shelf-list a { padding: .45rem 0; }
+      .lib-shelves:not(.lib-shelves--more) .lib-shelf-list { columns: 2; column-gap: var(--sp-md); }
+      .lib-shelf-list a { line-height: 1.3; }
     }
 
-    /* === READINESS WIDGET === */
-    .readiness-section {
-      margin: var(--sp-2xl) 0;
-    }
-    .readiness-section .section-label {
-      font-size: var(--fs-sm);
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--text-3);
-      font-weight: 700;
-      margin-bottom: var(--sp-md);
-    }
-    .readiness-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: var(--sp-md);
-    }
-    @media (max-width: 640px) {
-      .readiness-grid { grid-template-columns: 1fr; }
-    }
-    .readiness-card {
-      background: var(--bg-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: var(--sp-lg);
-      text-decoration: none;
-      display: block;
-      transition: border-color var(--ease), background var(--ease);
-      position: relative;
-      overflow: hidden;
-    }
-    .readiness-card:hover {
-      background: var(--bg-3);
-      border-color: var(--border-hi);
-    }
-    .readiness-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 3px;
-      background: var(--rc-color, var(--border-hi));
-      border-radius: 10px 10px 0 0;
-    }
+    /* Preparedness status: only shown once the gear checklist has something ticked. */
+    .lib-shelf[hidden] { display: none; }
+    #readiness .lib-shelf-head p { margin-top: 4px; font-size: var(--fs-sm); color: var(--text-2); }
+    .readiness-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-md); }
+    @media (max-width: 640px) { .readiness-grid { grid-template-columns: 1fr; } }
+    .readiness-card { position: relative; display: block; overflow: hidden; padding: var(--sp-md) var(--sp-lg);
+      background: var(--bg-2); border: 1px solid var(--border); border-radius: 10px; text-decoration: none;
+      transition: border-color var(--ease), background var(--ease); }
+    .readiness-card:hover { background: var(--bg-3); border-color: var(--border-hi); }
+    .readiness-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--rc-color, var(--border-hi)); }
     .readiness-card.rc-green { --rc-color: #4b9e6a; }
     .readiness-card.rc-amber { --rc-color: #c9a94e; }
     .readiness-card.rc-red   { --rc-color: #c84848; }
     .readiness-card.rc-gray  { --rc-color: var(--border-hi); }
-    .rc-icon { margin-bottom: var(--sp-sm); display: flex; }
-    .rc-icon svg { width: 22px; height: 22px; display: block; color: var(--text-2); }
-    .rc-label {
-      font-size: var(--fs-xs);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-2);
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-    .rc-value {
-      font-size: 1.6rem;
-      font-weight: 800;
-      color: var(--text-0);
-      line-height: 1.1;
-      margin-bottom: 4px;
-    }
+    .rc-label { font-size: var(--fs-sm); font-weight: 600; color: var(--text-1); margin-bottom: 2px; }
+    .rc-value { font-size: 1.5rem; font-weight: 800; line-height: 1.15; color: var(--text-0); }
     .rc-value.rc-val-green { color: var(--green); }
     .rc-value.rc-val-amber { color: var(--amber); }
     .rc-value.rc-val-red   { color: var(--red); }
-    .rc-value.rc-val-gray  { color: var(--text-3); font-size: var(--fs-md); font-weight: 500; }
-    .rc-sub {
-      font-size: var(--fs-sm);
-      color: var(--text-2);
-    }
-
-    /* === QUICK REFERENCE CARDS === */
-    .quick-actions-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: var(--sp-md);
-    }
-    @media (max-width: 800px) {
-      .quick-actions-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 500px) {
-      .quick-actions-grid { grid-template-columns: 1fr; }
-    }
-    .qa-card {
-      background: var(--bg-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: var(--sp-lg);
-      display: flex;
-      flex-direction: column;
-      gap: var(--sp-sm);
-      transition: border-color var(--ease), background var(--ease);
-    }
-    .qa-card:hover {
-      background: var(--bg-3);
-      border-color: var(--border-hi);
-    }
-    .qa-card-link {
-      text-decoration: none;
-      color: inherit;
-    }
-    .qa-icon-title {
-      display: flex;
-      align-items: flex-start;
-      gap: var(--sp-sm);
-      margin-bottom: 2px;
-    }
-    .qa-icon { display: flex; align-items: flex-start; flex-shrink: 0; padding-top: 2px; }
-    .qa-icon svg { width: 18px; height: 18px; display: block; }
-    .qa-title {
-      font-weight: 700;
-      font-size: var(--fs-base);
-      color: var(--text-0);
-      line-height: 1.3;
-    }
-    .qa-subtitle {
-      font-size: var(--fs-xs);
-      color: var(--text-3);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin-bottom: 2px;
-    }
-    .qa-body {
-      font-size: var(--fs-sm);
-      color: var(--text-1);
-      line-height: 1.7;
-      flex: 1;
-    }
-    .qa-body span {
-      display: block;
-      padding: 2px 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .qa-body span:last-child { border-bottom: none; }
-    .qa-footer {
-      margin-top: var(--sp-sm);
-      padding-top: var(--sp-sm);
-      border-top: 1px solid var(--border);
-    }
-    .qa-link {
-      font-size: var(--fs-sm);
-      color: var(--amber);
-      text-decoration: none;
-      font-weight: 600;
-      transition: color var(--ease);
-    }
-    .qa-link:hover { color: var(--amber-light); }
-    .qa-btn {
-      display: inline-block;
-      font-size: var(--fs-sm);
-      color: var(--amber);
-      background: rgba(201,169,78,0.1);
-      border: 1px solid var(--amber-dim);
-      border-radius: 6px;
-      padding: 4px 12px;
-      cursor: pointer;
-      font-weight: 600;
-      transition: background var(--ease), color var(--ease);
-      font-family: inherit;
-    }
-    .qa-btn:hover {
-      background: rgba(201,169,78,0.2);
-      color: var(--amber-light);
-    }
-
-    /* === SECTION GRID === */
-    .sections-grid-layout {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: var(--sp-md);
-    }
-    @media (max-width: 780px) {
-      .sections-grid-layout { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 500px) {
-      .sections-grid-layout { grid-template-columns: 1fr; }
-    }
-    .sg-card {
-      background: var(--bg-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: var(--sp-md) var(--sp-lg);
-      text-decoration: none;
-      display: flex;
-      align-items: flex-start;
-      gap: var(--sp-sm);
-      transition: border-color var(--ease), background var(--ease);
-      position: relative;
-    }
-    .sg-card:hover {
-      background: var(--bg-3);
-      border-color: var(--border-hi);
-    }
-    .sg-card.start-here {
-      border-color: var(--amber-dim);
-    }
-    .sg-card.start-here:hover {
-      border-color: var(--amber);
-    }
-    .sg-card.start-here::after {
-      content: 'START HERE';
-      position: absolute;
-      top: 8px; right: 10px;
-      font-size: 0.58rem;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      color: var(--amber);
-      background: rgba(201,169,78,0.1);
-      border: 1px solid var(--amber-dim);
-      border-radius: 4px;
-      padding: 1px 5px;
-    }
-    .sg-icon { display: flex; align-items: center; flex-shrink: 0; }
-    .sg-icon svg { width: 20px; height: 20px; display: block; }
-    .sg-body { flex: 1; min-width: 0; }
-    .sg-title {
-      font-size: var(--fs-base);
-      font-weight: 700;
-      color: var(--text-0);
-      margin-bottom: 2px;
-    }
-    .sg-desc {
-      font-size: var(--fs-sm);
-      color: var(--text-2);
-      line-height: 1.5;
-    }
-    .sg-arrow {
-      color: var(--text-3);
-      font-size: var(--fs-base);
-      flex-shrink: 0;
-      align-self: center;
-      transition: color var(--ease);
-    }
-    .sg-card:hover .sg-arrow { color: var(--amber); }
-
-    /* === TOOLS ROW === */
-    .tools-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: var(--sp-sm);
-      margin-bottom: var(--sp-md);
-    }
-    @media (max-width: 450px) {
-      .tools-row { grid-template-columns: repeat(2, 1fr); }
-    }
-    .tool-chip {
-      background: var(--bg-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: var(--sp-sm) var(--sp-md);
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: border-color var(--ease), background var(--ease);
-    }
-    .tool-chip:hover {
-      background: var(--bg-3);
-      border-color: var(--border-hi);
-    }
-    .tool-chip-icon { display: flex; flex-shrink: 0; }
-    .tool-chip-icon svg { width: 15px; height: 15px; display: block; }
-    .tool-chip-name {
-      font-size: var(--fs-sm);
-      color: var(--text-1);
-      font-weight: 600;
-      line-height: 1.3;
-    }
-    .tools-open-all {
-      text-align: right;
-    }
-
-    /* === BOTTOM LINKS ROW === */
-    .bottom-links-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: var(--sp-md);
-    }
-    @media (max-width: 700px) {
-      .bottom-links-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 400px) {
-      .bottom-links-grid { grid-template-columns: 1fr; }
-    }
-    .bl-card {
-      background: var(--bg-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: var(--sp-lg);
-      text-decoration: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--sp-sm);
-      text-align: center;
-      transition: border-color var(--ease), background var(--ease);
-    }
-    .bl-card:hover {
-      background: var(--bg-3);
-      border-color: var(--border-hi);
-    }
-    .bl-icon { display: flex; justify-content: center; }
-    .bl-icon svg { width: 28px; height: 28px; display: block; }
-    .bl-title {
-      font-size: var(--fs-base);
-      font-weight: 700;
-      color: var(--text-0);
-      line-height: 1.3;
-    }
-
-    /* === SECTION DIVIDER === */
-    .dash-section {
-      margin: var(--sp-2xl) 0 var(--sp-lg);
-    }
-    .dash-section-header {
-      display: flex;
-      align-items: baseline;
-      gap: var(--sp-md);
-      margin-bottom: var(--sp-lg);
-    }
-    .dash-section-title {
-      font-size: var(--fs-xs);
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--text-3);
-      font-weight: 800;
-      white-space: nowrap;
-    }
-    .dash-section-rule {
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
+    .rc-value.rc-val-gray  { color: var(--text-2); font-size: var(--fs-md); font-weight: 500; }
+    .rc-sub { font-size: var(--fs-sm); color: var(--text-2); }
   </style>
 <!-- seo:start — generated by tools/seo.py; edit that, not this -->
 <link rel="canonical" href="https://bunkerbot.co.uk/">
@@ -527,971 +124,166 @@
 <main class="main-content" id="main-content">
   <div class="content-wrapper">
 
-    <!-- ── HERO ── -->
-    <section class="hero-dashboard">
-      <!-- Bunker scene (from the landing page): a storm, a meteorite and a horde each
-           knock the city's lights out, and each time the bunker's last light comes on. -->
-      <div class="hero-scene no-flip">
-      <svg class="scene" style="aspect-ratio:4/3" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A looping scene: a storm, a meteorite, and a shambling horde each knock the city's lights out — and each time, safe underground, the bunker's last light comes on: a wall of books, a lantern, a figure reading, and a radio broadcasting up an antenna.">
-        <defs>
-          <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1420"/><stop offset="1" stop-color="#0a0f0d"/></linearGradient>
-          <linearGradient id="earth2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#171009"/><stop offset="1" stop-color="#0a0806"/></linearGradient>
-          <radialGradient id="glow2" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e8c96e" stop-opacity=".55"/><stop offset="1" stop-color="#e8c96e" stop-opacity="0"/></radialGradient>
-          <radialGradient id="warm2" cx="50%" cy="60%" r="60%"><stop offset="0" stop-color="#c98a3a" stop-opacity=".5"/><stop offset="1" stop-color="#c98a3a" stop-opacity="0"/></radialGradient>
-          <radialGradient id="moonhalo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#b9c6d6" stop-opacity=".22"/><stop offset="1" stop-color="#b9c6d6" stop-opacity="0"/></radialGradient>
-          <linearGradient id="mtrail" x1="390" y1="-20" x2="438" y2="-68" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stop-color="#ffb45e" stop-opacity=".95"/><stop offset="1" stop-color="#ffb45e" stop-opacity="0"/>
-          </linearGradient>
-          <radialGradient id="mimp" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".95"/><stop offset=".5" stop-color="#ff9a3e" stop-opacity=".5"/><stop offset="1" stop-color="#ff9a3e" stop-opacity="0"/></radialGradient>
-        </defs>
-
-        <!-- surface: night sky, moon, city -->
-        <rect width="400" height="184" fill="url(#sky2)"/>
-        <g fill="#7f93ad" opacity=".5"><circle cx="40" cy="30" r="1"/><circle cx="360" cy="24" r="1"/><circle cx="120" cy="18" r=".8"/><circle cx="300" cy="46" r=".8"/><circle cx="205" cy="34" r=".7"/><circle cx="88" cy="52" r=".6"/></g>
-        <circle cx="338" cy="38" r="17" fill="url(#moonhalo)"/>
-        <circle cx="338" cy="38" r="9" fill="#b9c6d6" opacity=".9"/>
-        <circle cx="335" cy="36" r="2.2" fill="#93a2b4" opacity=".55"/><circle cx="341" cy="42" r="1.5" fill="#93a2b4" opacity=".5"/>
-        <!-- far skyline (depth) -->
-        <g fill="#0a1013">
-          <rect x="26" y="140" width="22" height="44"/><rect x="74" y="128" width="20" height="56"/>
-          <rect x="112" y="146" width="18" height="38"/><rect x="168" y="136" width="24" height="48"/>
-          <rect x="282" y="142" width="20" height="42"/><rect x="336" y="138" width="22" height="46"/>
-        </g>
-
-        <!-- ── PHASE 1 · STORM ── -->
-        <g class="dz z1">
-          <rect class="flash" width="400" height="184" fill="#dfeaff"/>
-          <path class="bolt-strike" d="M330,4 L316,52 L330,52 L312,106 L346,48 L328,48 L340,4 Z" fill="#eaf2ff"/>
-          <rect class="bldg-rim" x="300" y="108" width="42" height="76" fill="none" stroke="#dfeaff" stroke-width="1.5"/>
-          <g class="rain">
-            <line x1="40" y1="0" x2="34" y2="16"/><line x1="90" y1="0" x2="84" y2="16"/>
-            <line x1="150" y1="0" x2="144" y2="16"/><line x1="210" y1="0" x2="204" y2="16"/>
-            <line x1="260" y1="0" x2="254" y2="16"/><line x1="330" y1="0" x2="324" y2="16"/>
-            <line x1="370" y1="0" x2="364" y2="16"/><line x1="120" y1="0" x2="114" y2="16"/>
-          </g>
-        </g>
-
-        <!-- ── PHASE 2 · METEORITE ── -->
-        <g class="dz z2">
-          <line class="pre-star" x1="140" y1="26" x2="152" y2="18" stroke="#9fb3c8" stroke-width="1.3" stroke-linecap="round"/>
-          <line class="pre-star" x1="320" y1="48" x2="332" y2="40" stroke="#9fb3c8" stroke-width="1.1" stroke-linecap="round" style="animation-delay:.7s"/>
-          <rect class="mflash" width="400" height="184" fill="#ffb45e"/>
-          <g class="meteor">
-            <path d="M390,-20 L438,-68" stroke="url(#mtrail)" stroke-width="7" stroke-linecap="round"/>
-            <circle cx="390" cy="-20" r="9" fill="#ff9a3e" opacity=".35"/>
-            <circle cx="390" cy="-20" r="5" fill="#ffd9a0"/>
-          </g>
-          <ellipse class="mglow" cx="120" cy="180" rx="36" ry="10" fill="url(#mimp)"/>
-        </g>
-
-        <!-- near skyline -->
-        <g fill="#0e1417" stroke="#1a262a" stroke-width="1">
-          <rect x="6" y="120" width="40" height="64"/><rect x="52" y="92" width="32" height="92"/>
-          <rect x="90" y="130" width="28" height="54"/><rect x="124" y="104" width="38" height="80"/>
-          <rect x="300" y="108" width="42" height="76"/><rect x="348" y="128" width="30" height="56"/>
-        </g>
-        <!-- rooftop details -->
-        <g stroke="#1a262a" stroke-width="1.4" fill="none">
-          <line x1="68" y1="92" x2="68" y2="82"/><line x1="66" y1="84" x2="70" y2="84"/>
-          <line x1="143" y1="104" x2="143" y2="96"/>
-        </g>
-        <g fill="#101a1e" stroke="#1a262a" stroke-width="1"><rect x="310" y="98" width="10" height="10" rx="1"/><path d="M312,98 v-4 h6 v4"/></g>
-
-        <!-- ── PHASE 3 · THE HORDE (street level, in front of the skyline) ── -->
-        <g class="dz z3">
-          <g transform="translate(140,0)">
-          <g class="horde">
-            <g class="zmb">
-              <circle cx="14" cy="156" r="4.5" fill="#26332c" stroke="#4a5c50" stroke-width=".8"/>
-              <path d="M10,182 l1.5,-14 q-1,-9 6,-10 q6,.5 5,9 l1.5,15 h-3.5 l-1.5,-10 -2,10 z" fill="#26332c" stroke="#4a5c50" stroke-width=".8"/>
-              <path d="M13,164 l9,2 M13,168 l8,4" stroke="#26332c" stroke-width="2.4" stroke-linecap="round"/>
-              <circle cx="16.4" cy="155" r="1" fill="#e04a34"/>
-            </g>
-            <g transform="translate(30,1) scale(.92)"><g class="zmb" style="animation-delay:.35s">
-              <circle cx="14" cy="156" r="4.5" fill="#26332c" stroke="#4a5c50" stroke-width=".8"/>
-              <path d="M10,182 l1.5,-14 q-1,-9 6,-10 q6,.5 5,9 l1.5,15 h-3.5 l-1.5,-10 -2,10 z" fill="#26332c" stroke="#4a5c50" stroke-width=".8"/>
-              <path d="M13,164 l9,2 M13,168 l8,4" stroke="#26332c" stroke-width="2.4" stroke-linecap="round"/>
-              <circle cx="16.4" cy="155" r="1" fill="#e04a34"/>
-            </g></g>
-            <g transform="translate(58,-1) scale(1.06)"><g class="zmb" style="animation-delay:.7s">
-              <circle cx="14" cy="156" r="4.5" fill="#26332c" stroke="#4a5c50" stroke-width=".8"/>
-              <path d="M10,182 l1.5,-14 q-1,-9 6,-10 q6,.5 5,9 l1.5,15 h-3.5 l-1.5,-10 -2,10 z" fill="#26332c" stroke="#4a5c50" stroke-width=".8"/>
-              <path d="M13,164 l9,2 M13,168 l8,4" stroke="#26332c" stroke-width="2.4" stroke-linecap="round"/>
-              <circle cx="16.4" cy="155" r="1" fill="#e04a34"/>
-            </g></g>
-          </g>
-          </g>
-        </g>
-        <g>
-          <rect class="win" x="58" y="100" width="6" height="6" style="animation-delay:0s"/>
-          <rect class="win" x="70" y="100" width="6" height="6" style="animation-delay:.18s"/>
-          <rect class="win" x="58" y="116" width="6" height="6" style="animation-delay:.06s"/>
-          <rect class="win" x="130" y="112" width="6" height="6" style="animation-delay:.28s"/>
-          <rect class="win" x="142" y="112" width="6" height="6" style="animation-delay:.1s"/>
-          <rect class="win" x="130" y="128" width="6" height="6" style="animation-delay:.34s"/>
-          <rect class="win" x="308" y="118" width="6" height="6" style="animation-delay:.14s"/>
-          <rect class="win" x="320" y="118" width="6" height="6" style="animation-delay:.24s"/>
-          <rect class="win" x="308" y="134" width="6" height="6" style="animation-delay:.08s"/>
-        </g>
-
-        <!-- meteor damage: blown-off rooftop, cracks, rubble and smoke — persists until the loop resets -->
-        <g class="dmg">
-          <polygon points="121,94 165,94 165,116 157,109 150,121 143,108 135,119 128,110 121,117" fill="#0b1219"/>
-          <path d="M165,116 l-8,-7 -7,12 -7,-13 -8,11 -7,-9 -7,7" fill="none" stroke="#060a0c" stroke-width="1.2"/>
-          <path d="M138,124 l-4,10 4,9 M148,122 l3,13 M132,130 l-3,8" stroke="#0a0f11" stroke-width="1.2" fill="none"/>
-          <rect x="124" y="116" width="38" height="66" fill="#000" opacity=".22"/>
-          <rect class="dmg-fire" x="130" y="112" width="6" height="6" fill="#6a2c14"/>
-          <rect class="dmg-fire" x="142" y="112" width="6" height="6" fill="#6a2c14" style="animation-delay:.45s"/>
-          <path d="M116,182 q6,-8 13,-3 q5,-6 12,-1 q7,-6 12,2 q4,-3 8,2 z" fill="#0f1618" stroke="#1a262a" stroke-width="1"/>
-          <circle class="dmg-ember" cx="128" cy="179" r="1.2" fill="#ff9a3e"/>
-          <circle class="dmg-ember" cx="148" cy="180" r="1" fill="#e07b2e" style="animation-delay:.7s"/>
-          <g fill="#39434b">
-            <circle class="dmg-smoke" cx="138" cy="112" r="4" style="animation-delay:0s"/>
-            <circle class="dmg-smoke" cx="146" cy="114" r="3" style="animation-delay:1.2s"/>
-            <circle class="dmg-smoke" cx="132" cy="115" r="2.6" style="animation-delay:2.3s"/>
-          </g>
-        </g>
-
-        <!-- antenna: broadcasting from below -->
-        <line x1="250" y1="150" x2="250" y2="260" stroke="#3a4a40" stroke-width="2"/>
-        <path d="M250,150 l-6,-10 M250,150 l6,-10" stroke="#3a4a40" stroke-width="2" fill="none"/>
-        <g class="bunker-power"><circle class="bnk-sig a" cx="250" cy="150" r="3"/><circle class="bnk-sig b" cx="250" cy="150" r="3"/><circle class="bnk-sig c" cx="250" cy="150" r="3"/></g>
-
-        <!-- ground -->
-        <rect x="0" y="182" width="400" height="5" fill="#1a2420"/>
-        <rect x="0" y="187" width="400" height="113" fill="url(#earth2)"/>
-        <g stroke="#241a10" stroke-width="1.4" fill="none" opacity=".7">
-          <path d="M60,187 q6,14 -4,26 q-8,8 2,20"/><path d="M340,187 q-8,12 2,24"/><path d="M30,187 q4,10 12,16"/>
-        </g>
-
-        <!-- bunker interior (cutaway) -->
-        <rect x="104" y="196" width="192" height="92" rx="8" fill="#0f0b07" stroke="#2c3a30" stroke-width="2"/>
-        <!-- everything the light reveals — hidden until the bunker powers on -->
-        <g class="bunker-power">
-        <ellipse class="bnk-warm" cx="205" cy="262" rx="96" ry="40" fill="url(#warm2)"/>
-        <!-- bookshelf (the library) -->
-        <rect x="116" y="210" width="40" height="66" fill="#0b0805" stroke="#2a2018" stroke-width="1.5"/>
-        <line x1="116" y1="232" x2="156" y2="232" stroke="#2a2018" stroke-width="1.2"/>
-        <line x1="116" y1="254" x2="156" y2="254" stroke="#2a2018" stroke-width="1.2"/>
-        <g>
-          <rect x="120" y="214" width="5" height="16" fill="#7a5a2e"/><rect x="126" y="214" width="5" height="16" fill="#4b6a4b"/>
-          <rect x="132" y="214" width="5" height="16" class="bnk-glowbook" fill="#e8c96e"/><rect x="138" y="214" width="5" height="16" fill="#6a4b3a"/><rect x="144" y="214" width="6" height="16" fill="#3a5064"/>
-          <rect x="120" y="236" width="5" height="16" fill="#4b6a4b"/><rect x="126" y="236" width="6" height="16" fill="#7a5a2e"/><rect x="133" y="236" width="5" height="16" fill="#6a4b3a"/><rect x="139" y="236" width="5" height="16" fill="#3a5064"/><rect x="145" y="236" width="5" height="16" fill="#5a4a6a"/>
-          <rect x="120" y="258" width="6" height="16" fill="#6a4b3a"/><rect x="127" y="258" width="5" height="16" fill="#3a5064"/><rect x="133" y="258" width="5" height="16" fill="#7a5a2e"/><rect x="139" y="258" width="6" height="16" fill="#4b6a4b"/>
-        </g>
-        <!-- figure reading by the light -->
-        <g fill="#080a08"><circle cx="186" cy="250" r="7"/><path d="M176,276 q0,-22 10,-22 q10,0 10,22 Z"/></g>
-        <path class="fig-arm" d="M196,254 q-2,-8 -10,-10" stroke="#c98a3a" stroke-width="1.4" fill="none" opacity=".6"/>
-        <!-- radio, cabled up to the surface antenna -->
-        <g>
-          <line x1="250" y1="196" x2="250" y2="260" stroke="#3a4a40" stroke-width="1.4" stroke-dasharray="3 2.5"/>
-          <circle cx="250" cy="197" r="1.6" fill="#3a4a40"/>
-          <rect x="236" y="260" width="30" height="16" rx="2" fill="#141b17" stroke="#2c3a30"/>
-          <circle class="bnk-led" cx="242" cy="268" r="2"/>
-          <rect x="248" y="264" width="14" height="3" rx="1" fill="#2a3a30"/><rect x="248" y="270" width="10" height="2.5" rx="1" fill="#2a3a30"/>
-        </g>
-        <!-- the last light — a lantern -->
-        <circle class="halo" cx="218" cy="244" r="26" fill="url(#glow2)"/>
-        <g class="lastlight">
-          <rect x="213" y="240" width="10" height="14" rx="2" fill="#2a2016" stroke="#c9a94e" stroke-width="1"/>
-          <rect x="215" y="243" width="6" height="9" fill="#ffe6a0"/>
-          <line x1="218" y1="236" x2="218" y2="240" stroke="#c9a94e" stroke-width="1.4"/>
-        </g>
-        </g><!-- /bunker-power -->
-        <!-- hatch / ladder to the surface -->
-        <rect x="276" y="196" width="14" height="92" fill="#0a0806" stroke="#2c3a30" stroke-width="1.5"/>
-        <g stroke="#2c3a30" stroke-width="1.4">
-          <line x1="279" y1="206" x2="287" y2="206"/><line x1="279" y1="222" x2="287" y2="222"/>
-          <line x1="279" y1="238" x2="287" y2="238"/><line x1="279" y1="254" x2="287" y2="254"/><line x1="279" y1="270" x2="287" y2="270"/>
-        </g>
-        <!-- dust motes in the warm light -->
-        <g fill="#c98a3a" class="bunker-power">
-          <circle class="bnk-dust" cx="210" cy="238" r="1" style="animation-delay:0s"/>
-          <circle class="bnk-dust" cx="228" cy="244" r="1" style="animation-delay:2.5s"/>
-          <circle class="bnk-dust" cx="196" cy="240" r=".8" style="animation-delay:4.5s"/>
-        </g>
-        <text x="200" y="296" text-anchor="middle" font-size="8" fill="#6a5a3a" font-family="monospace" letter-spacing="1">BUNKER BOT</text>
-      </svg>
-      </div>
-      <h1>Bunker Bot</h1>
-      <p class="hero-subtitle">The complete offline emergency preparedness reference</p>
-      <div class="hero-stats">
-        <span class="hero-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline;width:12px;height:12px;vertical-align:middle;margin-right:3px"><path d="M4 19V5a2 2 0 012-2h12v14H6a2 2 0 000 4h12v-2"/></svg>59 sections</span>
-        <span class="hero-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline;width:12px;height:12px;vertical-align:middle;margin-right:3px"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>33 bundled PDFs</span>
-        <span class="hero-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline;width:12px;height:12px;vertical-align:middle;margin-right:3px"><rect x="3" y="10" width="18" height="11" rx="2"/><path d="M8 10V8a4 4 0 018 0v2"/><circle cx="9" cy="15" r="1.5"/><circle cx="15" cy="15" r="1.5"/></svg>AI-powered</span>
-        <span class="hero-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline;width:12px;height:12px;vertical-align:middle;margin-right:3px"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Works offline</span>
-      </div>
-      <span class="hero-version">v1.4.0 · November 2026</span>
-      <div class="hero-actions">
-        <a href="quick-reference.html" class="btn btn-danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Emergency Card</a>
-        <a href="sections/food.html" class="btn btn-primary">Start Reading →</a>
-        <a href="download.html" class="btn btn-outline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download Free Copy</a>
-        <a href="ai-setup.html" class="btn btn-outline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="10" width="18" height="11" rx="2"/><path d="M8 10V8a4 4 0 018 0v2"/><circle cx="9" cy="15" r="1.5"/><circle cx="15" cy="15" r="1.5"/><path d="M9 19h6"/><line x1="12" y1="3" x2="12" y2="5"/></svg> Setup Bunker Bot</a>
-      </div>
-      <p style="font-size:var(--fs-sm);color:var(--text-3);margin-top:var(--sp-md)">New here? Start with <strong>Start Reading</strong> — or <strong>Download</strong> it to keep forever, offline. The red <strong>Emergency Card</strong> is for right now — a crisis in progress.</p>
-    </section>
-
-    <!-- ── PREPAREDNESS STATUS ── -->
-    <div class="dash-section">
-      <div class="dash-section-header">
-        <span class="dash-section-title">Preparedness Status</span>
-        <div class="dash-section-rule"></div>
-      </div>
-      <p style="font-size:var(--fs-sm);color:var(--text-2);margin:0 0 var(--sp-md)">Tracks your own readiness once you use the checklists below — starts empty until you do.</p>
-
-      <div class="readiness-grid">
-        <a href="gear.html" class="readiness-card rc-gray" id="rc-gear">
-          <span class="rc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg></span>
-          <div class="rc-label">Gear Readiness</div>
-          <div class="rc-value rc-val-gray" id="rc-gear-value">Not assessed</div>
-          <div class="rc-sub" id="rc-gear-sub">Visit Gear Checklist to begin</div>
-        </a>
-        <a href="tools.html#tool-4" class="readiness-card rc-gray" id="rc-supply">
-          <span class="rc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>
-          <div class="rc-label">Supply Status</div>
-          <div class="rc-value rc-val-gray" id="rc-supply-value">Not assessed</div>
-          <div class="rc-sub" id="rc-supply-sub">Visit Supply Tracker to begin</div>
-        </a>
-        <a href="tools.html#tool-5" class="readiness-card rc-gray" id="rc-skill">
-          <span class="rc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A4 4 0 005 6c0 .9.3 1.8.7 2.5A4 4 0 003 12a4 4 0 003.3 3.9A3.5 3.5 0 0010 19h4a3.5 3.5 0 003.7-3.1A4 4 0 0021 12a4 4 0 00-2.7-3.5c.4-.7.7-1.6.7-2.5a4 4 0 00-4.5-4"/></svg></span>
-          <div class="rc-label">Skill Coverage</div>
-          <div class="rc-value rc-val-gray" id="rc-skill-value">Not assessed</div>
-          <div class="rc-sub" id="rc-skill-sub">Visit Skill Inventory to begin</div>
-        </a>
-      </div>
+    <div class="lib-top">
+      <h1>The library</h1>
+      <p class="lib-lede"><span data-fact="sections">59</span> guides, sorted onto shelves. Everything here works with the internet off.</p>
+      <form class="lib-search" role="search" action="#" onsubmit="return false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="search" id="lib-q" placeholder="Search: bleeding, water filter, power cut" aria-label="Search the guides" autocomplete="off" enterkeyhint="search">
+      </form>
+      <p class="lib-hint">Something happening now? Use <a href="#sos">Emergency</a> for big step-by-step cards.</p>
     </div>
 
-    <!-- ── QUICK REFERENCE ── -->
-    <div class="dash-section">
-      <div class="dash-section-header">
-        <span class="dash-section-title">Quick Reference — Immediate Access</span>
-        <div class="dash-section-rule"></div>
-      </div>
+    <div class="lib-shelves"><!-- site:shelves:start -->
+<section class="lib-shelf" id="shelf-water-food" aria-labelledby="shelf-water-food-h">
+  <div class="lib-shelf-head"><h2 id="shelf-water-food-h">Water &amp; food</h2><span class="lib-shelf-count"><span data-fact="shelf_water_food">5</span> guides</span></div>
+  <ul class="lib-shelf-list">
+    <li><a href="sections/field-water.html">Field Water</a></li>
+    <li><a href="sections/food.html">Food &amp; Water</a></li>
+    <li><a href="sections/prep-stockpile.html">Stockpile &amp; Rotation</a></li>
+    <li><a href="sections/build-water.html">Water Systems</a></li>
+    <li><a href="sections/food-preservation.html">Food Preservation</a></li>
+  </ul>
+</section>
+<section class="lib-shelf" id="shelf-first-aid" aria-labelledby="shelf-first-aid-h">
+  <div class="lib-shelf-head"><h2 id="shelf-first-aid-h">First aid</h2><span class="lib-shelf-count"><span data-fact="shelf_first_aid">5</span> guides</span></div>
+  <ul class="lib-shelf-list">
+    <li><a href="sections/field-first-aid.html">Field First Aid</a></li>
+    <li><a href="sections/medical.html">Medical &amp; First Aid</a></li>
+    <li><a href="sections/medicine-making.html">Medicine Making</a></li>
+    <li><a href="sections/maternal.html">Pregnancy &amp; Infant Care</a></li>
+    <li><a href="sections/psychology.html">Psychology &amp; Morale</a></li>
+  </ul>
+</section>
+<section class="lib-shelf" id="shelf-power-heat" aria-labelledby="shelf-power-heat-h">
+  <div class="lib-shelf-head"><h2 id="shelf-power-heat-h">Power &amp; heat</h2><span class="lib-shelf-count"><span data-fact="shelf_power_heat">5</span> guides</span></div>
+  <ul class="lib-shelf-list">
+    <li><a href="sections/fire-warmth.html">Fire &amp; Warmth</a></li>
+    <li><a href="sections/energy.html">Energy</a></li>
+    <li><a href="sections/solar-power.html">Solar &amp; Off-Grid Power</a></li>
+    <li><a href="sections/build-power.html">Power Generation</a></li>
+    <li><a href="sections/fuel.html">Making Fuel</a></li>
+  </ul>
+</section>
+<section class="lib-shelf" id="shelf-home-shelter" aria-labelledby="shelf-home-shelter-h">
+  <div class="lib-shelf-head"><h2 id="shelf-home-shelter-h">Home &amp; shelter</h2><span class="lib-shelf-count"><span data-fact="shelf_home_shelter">12</span> guides</span></div>
+  <ul class="lib-shelf-list">
+    <li><a href="sections/prepping.html">Prepping: Start Here</a></li>
+    <li><a href="sections/prep-home.html">The Prepped Home</a></li>
+    <li><a href="sections/prep-urban.html">Urban &amp; Flats</a></li>
+    <li><a href="sections/prep-rural.html">Rural &amp; Homestead</a></li>
+    <li><a href="sections/prep-van.html">Campervan &amp; Mobile</a></li>
+    <li><a href="sections/prep-buy.html">What to Buy</a></li>
+    <li><a href="sections/prep-bunkers.html">Bunkers &amp; Shelter Rooms</a></li>
+    <li><a href="sections/shelter.html">Shelter &amp; Construction</a></li>
+    <li><a href="sections/field-shelter.html">Field Shelters</a></li>
+    <li><a href="sections/build-structures.html">Building &amp; Structures</a></li>
+    <li><a href="sections/security.html">Security &amp; Defense</a></li>
+    <li><a href="sections/governance.html">Governance</a></li>
+  </ul>
+</section>
+<section class="lib-shelf" id="shelf-comms-navigation" aria-labelledby="shelf-comms-navigation-h">
+  <div class="lib-shelf-head"><h2 id="shelf-comms-navigation-h">Comms &amp; navigation</h2><span class="lib-shelf-count"><span data-fact="shelf_comms_navigation">4</span> guides</span></div>
+  <ul class="lib-shelf-list">
+    <li><a href="sections/signals-radio.html">Signals &amp; Radio</a></li>
+    <li><a href="sections/communications.html">Communications</a></li>
+    <li><a href="sections/navigation-no-gps.html">Map &amp; Compass (UK)</a></li>
+    <li><a href="sections/navigation.html">Navigation &amp; Maps</a></li>
+  </ul>
+</section>
+<section class="lib-shelf" id="shelf-growing-animals" aria-labelledby="shelf-growing-animals-h">
+  <div class="lib-shelf-head"><h2 id="shelf-growing-animals-h">Growing &amp; animals</h2><span class="lib-shelf-count"><span data-fact="shelf_growing_animals">7</span> guides</span></div>
+  <ul class="lib-shelf-list">
+    <li><a href="sections/agriculture.html">Agriculture</a></li>
+    <li><a href="sections/smallholding.html">Smallholding Livestock</a></li>
+    <li><a href="sections/animal.html">Animal Husbandry</a></li>
+    <li><a href="sections/veterinary.html">Veterinary Care</a></li>
+    <li><a href="sections/hunting-trapping.html">Hunting &amp; Trapping (UK)</a></li>
+    <li><a href="sections/fishing.html">Fishing (UK)</a></li>
+    <li><a href="sections/butchery.html">Butchery &amp; Game</a></li>
+  </ul>
+</section>
+<section class="lib-shelf" id="shelf-disasters" aria-labelledby="shelf-disasters-h">
+  <div class="lib-shelf-head"><h2 id="shelf-disasters-h">Disasters</h2><span class="lib-shelf-count"><span data-fact="shelf_disasters">6</span> guides</span></div>
+  <ul class="lib-shelf-list">
+    <li><a href="sections/prep-24h.html">First 24 Hours</a></li>
+    <li><a href="sections/disasters.html">Disaster Playbooks</a></li>
+    <li><a href="sections/bug-out-bag.html">Bags: EDC to INCH</a></li>
+    <li><a href="sections/family-prepping.html">Family &amp; Dependants</a></li>
+    <li><a href="sections/nbc.html">NBC / EMP Threats</a></li>
+    <li><a href="sections/climate.html">Climate &amp; Regional</a></li>
+  </ul>
+</section>
+<section class="lib-shelf" id="shelf-making-mending" aria-labelledby="shelf-making-mending-h">
+  <div class="lib-shelf-head"><h2 id="shelf-making-mending-h">Making &amp; mending</h2><span class="lib-shelf-count"><span data-fact="shelf_making_mending">9</span> guides</span></div>
+  <ul class="lib-shelf-list">
+    <li><a href="sections/knots.html">Knots &amp; Rope</a></li>
+    <li><a href="sections/projects.html">Practical Projects</a></li>
+    <li><a href="sections/salvage.html">Salvage &amp; Rebuild</a></li>
+    <li><a href="sections/vehicles.html">Vehicles &amp; Transport</a></li>
+    <li><a href="sections/textiles.html">Textiles &amp; Clothing</a></li>
+    <li><a href="sections/chemistry.html">Chemistry &amp; Materials</a></li>
+    <li><a href="sections/metallurgy.html">Metallurgy</a></li>
+    <li><a href="sections/science.html">First Principles</a></li>
+    <li><a href="sections/knowledge.html">Knowledge &amp; Literacy</a></li>
+  </ul>
+</section>
+<section class="lib-shelf" id="shelf-british-regions" aria-labelledby="shelf-british-regions-h">
+  <div class="lib-shelf-head"><h2 id="shelf-british-regions-h">British regions</h2><span class="lib-shelf-count"><span data-fact="shelf_british_regions">6</span> guides</span></div>
+  <ul class="lib-shelf-list">
+    <li><a href="sections/regions.html">British Regions</a></li>
+    <li><a href="sections/region-yorkshire.html">Yorkshire</a></li>
+    <li><a href="sections/region-cumbria.html">Cumbria &amp; the Lakes</a></li>
+    <li><a href="sections/region-peak-district.html">Peak District</a></li>
+    <li><a href="sections/region-wales.html">Wales</a></li>
+    <li><a href="sections/region-scottish-highlands.html">Scottish Highlands</a></li>
+  </ul>
+</section>
+<!-- site:shelves:end --></div>
 
-      <div class="quick-actions-grid">
-
-        <!-- Water Emergency -->
-        <div class="qa-card">
-          <a href="sections/food.html" class="qa-card-link">
-            <div class="qa-icon-title">
-              <span class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C9 7 5 11 5 15a7 7 0 0014 0c0-4-4-8-7-13z"/></svg></span>
-              <div>
-                <div class="qa-subtitle">Water Emergency</div>
-                <div class="qa-title">How to purify water right now</div>
-              </div>
-            </div>
-            <div class="qa-body">
-              <span>Boil 1 min (3 min at altitude)</span>
-              <span>8 drops bleach per gallon, wait 30 min</span>
-              <span>Filter turbid water first</span>
-            </div>
+    <div class="lib-shelves lib-shelves--more">
+      <section class="lib-shelf" id="readiness" aria-labelledby="readiness-h" hidden>
+        <div class="lib-shelf-head"><h2 id="readiness-h">Preparedness status</h2><p>From your own checklists, kept on this device.</p></div>
+        <div class="readiness-grid">
+          <a href="gear.html" class="readiness-card rc-amber" id="rc-gear">
+            <div class="rc-label">Gear checklist</div>
+            <div class="rc-value rc-val-amber" id="rc-gear-value"></div>
+            <div class="rc-sub">Items ticked off</div>
           </a>
-          <div class="qa-footer">
-            <a href="sections/food.html" class="qa-link">Full water guide →</a>
-          </div>
-        </div>
-
-        <!-- Medical Emergency -->
-        <div class="qa-card">
-          <a href="sections/medical.html" class="qa-card-link">
-            <div class="qa-icon-title">
-              <span class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v5h5v8h-5v5H8v-5H3V8h5z"/></svg></span>
-              <div>
-                <div class="qa-subtitle">Medical Emergency</div>
-                <div class="qa-title">If someone is injured right now</div>
-              </div>
-            </div>
-            <div class="qa-body">
-              <span>Direct pressure to stop bleeding</span>
-              <span>Head-tilt to open airway</span>
-              <span>Shock position — lay flat, legs elevated</span>
-            </div>
+          <a href="tools.html#tool-4" class="readiness-card rc-gray" id="rc-supply">
+            <div class="rc-label">Supplies</div>
+            <div class="rc-value rc-val-gray" id="rc-supply-value">Not started</div>
+            <div class="rc-sub" id="rc-supply-sub">Open the supply tracker</div>
           </a>
-          <div class="qa-footer">
-            <a href="sections/medical.html" class="qa-link">Full medical guide →</a>
-          </div>
-        </div>
-
-        <!-- Radio Frequencies -->
-        <div class="qa-card">
-          <a href="sections/communications.html" class="qa-card-link">
-            <div class="qa-icon-title">
-              <span class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="20" height="12" rx="2"/><path d="M2 15h20M7 12h.01M17 13h2M17 17h2M4 9L12 3l8 6"/></svg></span>
-              <div>
-                <div class="qa-subtitle">Radio Frequencies</div>
-                <div class="qa-title">Emergency frequencies right now</div>
-              </div>
-            </div>
-            <div class="qa-body">
-              <span>NOAA Weather: 162.400–162.550 MHz</span>
-              <span>CB Ch 9: 27.065 MHz</span>
-              <span>Marine Ch 16: 156.800 MHz</span>
-            </div>
+          <a href="tools.html#tool-5" class="readiness-card rc-gray" id="rc-skill">
+            <div class="rc-label">Skills</div>
+            <div class="rc-value rc-val-gray" id="rc-skill-value">Not started</div>
+            <div class="rc-sub" id="rc-skill-sub">Open the skill inventory</div>
           </a>
-          <div class="qa-footer">
-            <a href="sections/communications.html" class="qa-link">Full comms guide →</a>
-          </div>
         </div>
+      </section>
 
-        <!-- Stay or Go -->
-        <div class="qa-card">
-          <a href="tools.html#tool-7" class="qa-card-link">
-            <div class="qa-icon-title">
-              <span class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3a2 2 0 01-2-2V9a2 2 0 012-2h1l2-4h10l2 4h1a2 2 0 012 2v6a2 2 0 01-2 2h-2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/></svg></span>
-              <div>
-                <div class="qa-subtitle">Stay or Go?</div>
-                <div class="qa-title">Should you leave right now?</div>
-              </div>
-            </div>
-            <div class="qa-body">
-              <span>Immediate danger? → GO NOW</span>
-              <span>Safe for 48+ hrs? → STAY</span>
-              <span>No confirmed destination? → STAY</span>
-            </div>
-          </a>
-          <div class="qa-footer">
-            <a href="tools.html#tool-7" class="qa-link">Interactive decision tool →</a>
-          </div>
-        </div>
+      <section class="lib-shelf" id="tools-shelf" aria-labelledby="tools-h">
+        <div class="lib-shelf-head"><h2 id="tools-h">Tools and maps</h2></div>
+        <ul class="lib-shelf-list">
+          <li><a href="maps.html">Offline maps</a><small>Street maps that open with no signal</small></li>
+          <li><a href="tools.html">Calculators and tools</a><small>Water, calories, solar, stay or go</small></li>
+          <li><a href="gear.html">Gear checklist</a><small>Tick off what you have</small></li>
+          <li><a href="skills.html">Practical skills</a><small>Fire, knots, first aid and more, step by step</small></li>
+          <li><a href="literature.html">Reference library</a><small><span data-fact="books">33</span> reference books to read offline</small></li>
+        </ul>
+      </section>
 
-        <!-- Emergency Food -->
-        <div class="qa-card">
-          <a href="sections/food.html" class="qa-card-link">
-            <div class="qa-icon-title">
-              <span class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="2" x2="8" y2="12"/><path d="M5 2v10c0 2.2 1.3 4 3 4s3-1.8 3-4V2"/><path d="M16 2a5 5 0 015 5v15"/><path d="M16 9h5"/></svg></span>
-              <div>
-                <div class="qa-subtitle">Emergency Food</div>
-                <div class="qa-title">Immediate calorie sources</div>
-              </div>
-            </div>
-            <div class="qa-body">
-              <span>Rice 1,633 cal/lb</span>
-              <span>Oats 1,718 cal/lb</span>
-              <span>Beans 671 cal/lb — need 2,000–2,800/day</span>
-            </div>
-          </a>
-          <div class="qa-footer">
-            <a href="sections/food.html" class="qa-link">Full food guide →</a>
-          </div>
-        </div>
-
-        <!-- Ask Bunker Bot -->
-        <div class="qa-card">
-          <div class="qa-icon-title">
-            <span class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="10" width="18" height="11" rx="2"/><path d="M8 10V8a4 4 0 018 0v2"/><circle cx="9" cy="15" r="1.5"/><circle cx="15" cy="15" r="1.5"/><path d="M9 19h6"/><line x1="12" y1="3" x2="12" y2="5"/></svg></span>
-            <div>
-              <div class="qa-subtitle">Ask Bunker Bot</div>
-              <div class="qa-title">AI assistant — works offline</div>
-            </div>
-          </div>
-          <div class="qa-body">
-            <span>Offline AI runs on your device</span>
-            <span>Ask about medical symptoms, survival techniques, or anything in this guide.</span>
-          </div>
-          <div class="qa-footer">
-            <button class="qa-btn" onclick="document.getElementById('aria-toggle').click()">Open Bunker Bot →</button>
-          </div>
-        </div>
-
-      </div>
+      <section class="lib-shelf" id="print" aria-labelledby="print-h">
+        <div class="lib-shelf-head"><h2 id="print-h">Print</h2><span class="lib-shelf-count">Paper works when the power doesn&rsquo;t</span></div>
+        <ul class="lib-shelf-list">
+          <li><a href="quick-reference.html">Emergency card</a><small>The most urgent facts on one page</small></li>
+          <li><a href="cards.html">Wallet cards</a><small>CPR, bleeding, water, signals; cut out and laminate</small></li>
+          <li><a href="print-essentials.html">Print the essentials</a><small>Every emergency step card on a few sheets</small></li>
+          <li><a href="index-print.html">Printable index</a><small>Every guide, tool and book, so the library works on paper</small></li>
+        </ul>
+      </section>
     </div>
-
-    <!-- ── ALL SECTIONS GRID ── -->
-    <div class="dash-section">
-      <div class="dash-section-header">
-        <span class="dash-section-title">All Sections</span>
-        <div class="dash-section-rule"></div>
-      </div>
-
-      <div class="sections-grid-layout">
-
-        <a href="sections/food.html" class="sg-card start-here">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C9 7 5 11 5 15a7 7 0 0014 0c0-4-4-8-7-13z"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Food &amp; Water</div>
-            <div class="sg-desc">Safe water, caloric storage, hunting &amp; foraging</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/medical.html" class="sg-card start-here">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v5h5v8h-5v5H8v-5H3V8h5z"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Medical &amp; First Aid</div>
-            <div class="sg-desc">Trauma care, field surgery, herbal medicine</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/energy.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Energy</div>
-            <div class="sg-desc">Solar, wind, generators, and grid independence</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/shelter.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20M12 4L2 20M12 4l10 16M9 20l3-6 3 6"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Shelter &amp; Construction</div>
-            <div class="sg-desc">Debris huts to permanent structures</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/communications.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="9" x2="12" y2="18"/><path d="M9 12a4 4 0 006 0"/><path d="M6 9a8 8 0 0012 0"/><path d="M3 6a12 12 0 0018 0"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Communications</div>
-            <div class="sg-desc">HAM radio, Meshtastic, signal protocol</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/navigation.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24,7.76 13.12,13.12 7.76,16.24 10.88,10.88"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Navigation</div>
-            <div class="sg-desc">Maps, celestial navigation, orienteering</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/security.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L3 6v6c0 5.5 3.9 10.7 9 12 5.1-1.3 9-6.5 9-12V6z"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Security &amp; Defense</div>
-            <div class="sg-desc">Community security, threat assessment</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/prepping.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Prepping: Start Here</div>
-            <div class="sg-desc">72 hours and beyond, plan, drills</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/prep-24h.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M4 4l3 3M20 4l-3 3"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">First 24 Hours</div>
-            <div class="sg-desc">Power cut, flood, gas, snow: step by step</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/prep-home.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12L12 3l9 9"/><path d="M5 10v9h5v-5h4v5h5v-9"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">The Prepped Home</div>
-            <div class="sg-desc">Shut-offs, water, warmth, toilets</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/prep-urban.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="10" height="18"/><path d="M14 9h6v12h-6M7 7h1M10 7h1M7 11h1M10 11h1M7 15h1M10 15h1"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Urban &amp; Flats</div>
-            <div class="sg-desc">Small spaces, high-rises, walk home</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/prep-van.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17V8a2 2 0 012-2h11l5 5v6h-2"/><path d="M6 17h8"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="16.5" cy="17.5" r="2"/><path d="M15 6v5h5M6 9h5"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Campervan &amp; Mobile</div>
-            <div class="sg-desc">Van power, gas safety, bug-out</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/prep-rural.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6v11H3z"/><path d="M9 21v-7h6v7M9 14l6 7M15 14l-6 7"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Rural &amp; Homestead</div>
-            <div class="sg-desc">Private water, fuel law, heat</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/prep-bunkers.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h20"/><path d="M5 9v2M19 9v2"/><path d="M4 21v-6a8 5 0 0116 0v6z"/><path d="M10 21v-4h4v4M16 5v4M14 5h4"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Bunkers &amp; Shelter Rooms</div>
-            <div class="sg-desc">Refuge rooms to buried shelters</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/prep-stockpile.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v3H8z"/><path d="M7 6h10l1 3v10a2 2 0 01-2 2H8a2 2 0 01-2-2V9z"/><path d="M6 12h12"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Stockpile &amp; Rotation</div>
-            <div class="sg-desc">How much, shelf life, rotation</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/prep-buy.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18l-2 9H5z"/><path d="M8 6l2-3M16 6l-2-3"/><circle cx="8" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/><path d="M9 10v2M12 10v2M15 10v2"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">What to Buy</div>
-            <div class="sg-desc">Everyday kit, vital kit, your list</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/bug-out-bag.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/><rect x="4" y="6" width="16" height="15" rx="3"/><path d="M4 12h16M10 12v2h4v-2"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Bags: EDC to INCH</div>
-            <div class="sg-desc">Everyday carry to 72-hour bag, knife law</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/family-prepping.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="6" r="2.5"/><circle cx="16.5" cy="8" r="2"/><path d="M4 21v-6a4 4 0 018 0v6M13 21v-4a3.5 3.5 0 017 0v4"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Family &amp; Dependants</div>
-            <div class="sg-desc">Children, babies, older relatives</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/fire-warmth.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 4 5 6 5 11a5 5 0 01-10 0c0-3 2-4 2-7 2 1 3 3 3 5"/><path d="M4 21h16"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Fire &amp; Warmth</div>
-            <div class="sg-desc">Lighting fires, hypothermia, heatwaves</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/field-shelter.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20L12 5l10 15z"/><path d="M12 5v15M8 20l4-6 4 6"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Field Shelters</div>
-            <div class="sg-desc">Tarps, debris huts, where you can camp</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/field-water.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C9 7 5 11 5 15a7 7 0 0014 0c0-4-4-8-7-13z"/><path d="M9 15a3 3 0 003 3"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Field Water</div>
-            <div class="sg-desc">Find, filter and treat water</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/field-first-aid.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M9 6V4h6v2M12 10v6M9 13h6"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Field First Aid</div>
-            <div class="sg-desc">Bleeding, CPR, splints, kit</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/navigation-no-gps.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Map &amp; Compass (UK)</div>
-            <div class="sg-desc">OS maps, grid refs, bearings</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/signals-radio.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12v9M9 21h6"/><circle cx="12" cy="10" r="2"/><path d="M8 6a6 6 0 000 8M16 6a6 6 0 010 8M5 3a10 10 0 000 14M19 3a10 10 0 010 14"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Signals &amp; Radio</div>
-            <div class="sg-desc">Legal radios, Morse, rescue signals</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/knowledge.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 012-2h12v14H6a2 2 0 000 4h12v-2"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Knowledge &amp; Literacy</div>
-            <div class="sg-desc">Preserving and transmitting knowledge</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/agriculture.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V11"/><path d="M12 11C12 6 8 2 3 3c0 5 3 8 9 8z"/><path d="M12 11c0-5 4-8 9-8-1 5-4 8-9 8z"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Agriculture</div>
-            <div class="sg-desc">Soil, planting, crop rotation, seed saving</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/animal.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="6.5" r="2"/><circle cx="18.5" cy="6.5" r="2"/><circle cx="9.5" cy="4.5" r="2"/><circle cx="14.5" cy="4.5" r="2"/><path d="M12 19c-4 0-7-3-7-5 0-1.5 1.5-2.5 3-1l4 3.5 4-3.5c1.5-1.5 3-.5 3 1 0 2-3 5-7 5z"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Animal Husbandry</div>
-            <div class="sg-desc">Chickens, goats, cattle, rabbits</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/smallholding.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20v-8l8-6 8 6v8"/><path d="M9 20v-5h6v5"/><path d="M2 12l2 0M20 12h2"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Smallholding Livestock</div>
-            <div class="sg-desc">Hens to pigs, UK registration</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/hunting-trapping.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l16-16"/><path d="M14 4h6v6"/><path d="M4 14l6 6M3 17l4 4"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Hunting &amp; Trapping (UK)</div>
-            <div class="sg-desc">Law, seasons, legal traps, deer</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/fishing.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-4 8-5 12-3l4-3v12l-4-3c-4 2-9 1-12-3z"/><circle cx="8" cy="11" r=".8"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Fishing (UK)</div>
-            <div class="sg-desc">Rod licence, rigs, sea limits</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/butchery.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l9-9 4 4-9 9H3z"/><path d="M14 6l2-2 4 4-2 2"/><path d="M7 17h.01"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Butchery &amp; Game</div>
-            <div class="sg-desc">Rabbit to beef, hygiene</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/food-preservation.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v3H7z"/><path d="M6 6h12v13a2 2 0 01-2 2H8a2 2 0 01-2-2z"/><path d="M9 11h6M9 15h6"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Food Preservation</div>
-            <div class="sg-desc">Dry, cure, smoke, pickle, bottle</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/nbc.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5"/><path d="M12 9.5V4M14.2 10.7l4.6-2.7M14.2 13.3l4.6 2.7M12 14.5V20M9.8 13.3l-4.6 2.7M9.8 10.7L5.2 8"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">NBC / EMP Threats</div>
-            <div class="sg-desc">Nuclear, biological, chemical, EMP response</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/disasters.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M5 4h14M7 8h10M9 12h6M11 16h2M12 20v-4"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Disaster Playbooks</div>
-            <div class="sg-desc">Specific scenarios: earthquake, flood, pandemic</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/climate.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3c-2 3-3 6-3 9s1 6 3 9M12 3c2 3 3 6 3 9s-1 6-3 9"/><path d="M3 12h18"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Climate &amp; Regional</div>
-            <div class="sg-desc">Zone-by-zone survival + UK foraging calendar &amp; wild edibles</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/regions.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 4-1 4 3 3-2 5-5 4-4-3 2-4-2-4 3-3z"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">British Regions</div>
-            <div class="sg-desc">Interactive maps of Britain</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/region-yorkshire.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18l5-8 4 5 3-4 6 7z"/><path d="M3 18h18"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Yorkshire</div>
-            <div class="sg-desc">Dales, Moors, floods, rescue</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/region-cumbria.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18l5-9 3 4 4-7 6 12z"/><path d="M6 20h12"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Cumbria &amp; the Lakes</div>
-            <div class="sg-desc">Fells, floods, rescue</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/region-peak-district.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19l6-9 4 5 3-3 7 7z"/><path d="M8 10l2-2"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Peak District</div>
-            <div class="sg-desc">Moors, peat fires, quarries</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/region-wales.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20c0-6 3-8 3-12 2-2 6-3 9-1-1 3 2 5 2 8-3 3-8 5-14 5z"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Wales</div>
-            <div class="sg-desc">Eryri, coal tips, Welsh law</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/region-scottish-highlands.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19l5-10 3 5 4-9 8 14z"/><path d="M12 5l1-2"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Scottish Highlands</div>
-            <div class="sg-desc">Access rights, bothies, winter</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/metallurgy.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5L4 16l2 2L17 7z"/><path d="M15 5l3-3 4 4-3 3z"/><path d="M6 18l-3 3"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Metallurgy</div>
-            <div class="sg-desc">Forge, blacksmithing, casting metal</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/governance.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M2 20h20"/><path d="M4 20V9M8 20V9M12 20V9M16 20V9M20 20V9"/><path d="M2 9h20M2 6l10-4 10 4"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Governance</div>
-            <div class="sg-desc">Community organization, laws, trade</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/psychology.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A4 4 0 005 6c0 .9.3 1.8.7 2.5A4 4 0 003 12a4 4 0 003.3 3.9A3.5 3.5 0 0010 19h4a3.5 3.5 0 003.7-3.1A4 4 0 0021 12a4 4 0 00-2.7-3.5c.4-.7.7-1.6.7-2.5a4 4 0 00-4.5-4"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Psychology &amp; Morale</div>
-            <div class="sg-desc">Mental health, stress, group dynamics</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/chemistry.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M9 3v7L4 20h16L15 10V3"/><path d="M7 14h10"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Chemistry &amp; Materials</div>
-            <div class="sg-desc">Soap, alcohol, tanning, adhesives</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/textiles.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Textiles &amp; Clothing</div>
-            <div class="sg-desc">Spinning, weaving, sewing, leather</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/salvage.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 00-6.4 5.6L3 17.2V21h3.8l5.3-5.3a4.5 4.5 0 005.6-6.4l-3 3-2.4-.6-.6-2.4 3-3z"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Salvage &amp; Rebuild</div>
-            <div class="sg-desc">Parts, generators, batteries</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/fuel.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11l3 3v10H4z"/><path d="M7 7V4h5"/><path d="M8 13l5 4M13 13l-5 4"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Making Fuel</div>
-            <div class="sg-desc">Biodiesel, ethanol, wood gas</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/vehicles.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="3" x2="12" y2="9"/><line x1="12" y1="15" x2="12" y2="21"/><line x1="3" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="21" y2="12"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Vehicles &amp; Transport</div>
-            <div class="sg-desc">Bicycle, engines, wood gas, animals</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/build-power.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Power Generation</div>
-            <div class="sg-desc">Pedal generators, water wheels, wind, biogas, steam</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/solar-power.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="3"/><path d="M12 1v1M17 6h1M6 6h1M15.5 2.5l-.7.7M8.5 2.5l.7.7"/><path d="M3 21l2-9h14l2 9z"/><path d="M4 16.5h16M10 12l-1 9M14 12l1 9"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Solar &amp; Off-Grid Power</div>
-            <div class="sg-desc">Panels, batteries, generators, the rules</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/build-structures.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20M4 20V8l8-6 8 6v12"/><path d="M9 20v-5h6v5"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Building &amp; Structures</div>
-            <div class="sg-desc">Cob, earthbag, timber frame, defences, site selection</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/medicine-making.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16l-2 9H6l-2-9z"/><path d="M12 5v6"/><path d="M9 7h6"/><path d="M2 20h20"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Medicine Making</div>
-            <div class="sg-desc">Tinctures, ORS, antiseptics, medicinal plants</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-        <a href="sections/build-water.html" class="sg-card">
-          <span class="sg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8H3a1 1 0 000 2h1v3a3 3 0 006 0v-3h1V8z"/><path d="M14 10h2a3 3 0 013 3v5"/><path d="M21 18H17"/><path d="M7 3v5"/></svg></span>
-          <div class="sg-body">
-            <div class="sg-title">Water Systems</div>
-            <div class="sg-desc">Rainwater harvesting, wells, gravity distribution, irrigation</div>
-          </div>
-          <span class="sg-arrow">→</span>
-        </a>
-
-      </div>
-    </div>
-
-    <!-- ── TOOLS ── -->
-    <div class="dash-section">
-      <div class="dash-section-header">
-        <span class="dash-section-title">Interactive Tools</span>
-        <div class="dash-section-rule"></div>
-      </div>
-
-      <div class="tools-row">
-        <a href="tools.html#tool-1" class="tool-chip">
-          <span class="tool-chip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="2" x2="8" y2="12"/><path d="M5 2v10c0 2.2 1.3 4 3 4s3-1.8 3-4V2"/><path d="M16 2a5 5 0 015 5v15"/><path d="M16 9h5"/></svg></span>
-          <span class="tool-chip-name">Calorie Calc</span>
-        </a>
-        <a href="tools.html#tool-2" class="tool-chip">
-          <span class="tool-chip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C9 7 5 11 5 15a7 7 0 0014 0c0-4-4-8-7-13z"/></svg></span>
-          <span class="tool-chip-name">Water Budget</span>
-        </a>
-        <a href="tools.html#tool-3" class="tool-chip">
-          <span class="tool-chip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span>
-          <span class="tool-chip-name">Solar Sizing</span>
-        </a>
-        <a href="tools.html#tool-4" class="tool-chip">
-          <span class="tool-chip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>
-          <span class="tool-chip-name">Supply Tracker</span>
-        </a>
-        <a href="tools.html#tool-5" class="tool-chip">
-          <span class="tool-chip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>
-          <span class="tool-chip-name">Skill Inventory</span>
-        </a>
-        <a href="tools.html#tool-6" class="tool-chip">
-          <span class="tool-chip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
-          <span class="tool-chip-name">Planting Calendar</span>
-        </a>
-        <a href="tools.html#tool-7" class="tool-chip">
-          <span class="tool-chip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3a2 2 0 01-2-2V9a2 2 0 012-2h1l2-4h10l2 4h1a2 2 0 012 2v6a2 2 0 01-2 2h-2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/></svg></span>
-          <span class="tool-chip-name">Stay or Go?</span>
-        </a>
-        <a href="tools.html#tool-8" class="tool-chip">
-          <span class="tool-chip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="20" height="12" rx="2"/><path d="M2 15h20M7 12h.01M17 13h2M17 17h2M4 9L12 3l8 6"/></svg></span>
-          <span class="tool-chip-name">Radio Freqs</span>
-        </a>
-        <a href="tools.html#tool-9" class="tool-chip">
-          <span class="tool-chip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20.5L3.5 13.5a5 5 0 017-7l7 7a5 5 0 01-7 7z"/><line x1="8.5" y1="11.5" x2="14" y2="17"/></svg></span>
-          <span class="tool-chip-name">Medications</span>
-        </a>
-        <a href="tools.html#tool-10" class="tool-chip">
-          <span class="tool-chip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 3l4 4-9 9-4 1 1-4z"/><path d="M11 9l-7.5 7.5a2.1 2.1 0 003 3L14 12"/><line x1="5" y1="15" x2="9" y2="19"/></svg></span>
-          <span class="tool-chip-name">Antibiotic Dosing</span>
-        </a>
-        <a href="tools.html#tool-11" class="tool-chip">
-          <span class="tool-chip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg></span>
-          <span class="tool-chip-name">Survival Timer</span>
-        </a>
-        <a href="tools.html#tool-12" class="tool-chip">
-          <span class="tool-chip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24,7.76 13.12,13.12 7.76,16.24 10.88,10.88"/></svg></span>
-          <span class="tool-chip-name">Latitude Finder</span>
-        </a>
-        <a href="tools.html#tool-13" class="tool-chip">
-          <span class="tool-chip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C9 7 6 10 6 14a6 6 0 0012 0c0-4-3-7-6-12z"/><path d="M10 18a2 2 0 004 0c0-2-2-4-2-4s-2 2-2 4z"/></svg></span>
-          <span class="tool-chip-name">Firewood Estimator</span>
-        </a>
-        <a href="tools.html#tool-14" class="tool-chip">
-          <span class="tool-chip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V11"/><path d="M12 11C12 6 8 2 3 3c0 5 3 8 9 8z"/><path d="M12 11c0-5 4-8 9-8-1 5-4 8-9 8z"/></svg></span>
-          <span class="tool-chip-name">Crop Planner</span>
-        </a>
-      </div>
-
-      <div class="tools-open-all">
-        <a href="tools.html" class="btn btn-outline btn-sm">Open All Tools →</a>
-      </div>
-    </div>
-
-    <!-- ── BOTTOM LINKS ── -->
-    <div class="dash-section">
-      <div class="dash-section-header">
-        <span class="dash-section-title">Reference &amp; Quick Access</span>
-        <div class="dash-section-rule"></div>
-      </div>
-
-      <div class="bottom-links-grid">
-        <a href="literature.html" class="bl-card">
-          <span class="bl-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h4V4H4zM10 4v16h4V4h-4z"/><path d="M17 6l3.5 14M17 6l3 1"/></svg></span>
-          <span class="bl-title">Reference Library</span>
-        </a>
-        <a href="quick-reference.html" class="bl-card">
-          <span class="bl-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
-          <span class="bl-title">Emergency Card</span>
-        </a>
-        <a href="cards.html" class="bl-card">
-          <span class="bl-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h.01M2 10h20"/></svg></span>
-          <span class="bl-title">Wallet Cards</span>
-        </a>
-        <a href="gear.html" class="bl-card">
-          <span class="bl-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><path d="M9 5a2 2 0 002 2h2a2 2 0 002-2 2 2 0 00-2-2h-2a2 2 0 00-2 2z"/><polyline points="9 12 11 14 15 10"/></svg></span>
-          <span class="bl-title">Gear Checklist</span>
-        </a>
-      </div>
-    </div>
-
 
   </div><!-- /content-wrapper -->
 <!-- site:footer:start -->
@@ -1547,69 +339,44 @@
 <script src="assets/js/app.js"></script>
 
 <script>
+/* Preparedness status: hidden until the gear checklist (gear.html, stored as gear-<item>="1") has
+   something ticked, so a first visit has no empty dashboard. Every storage read is guarded: private
+   windows and file:// can refuse localStorage. */
 (function () {
-  // ── Gear Readiness ──
+  var ticked = 0;
   try {
-    var gearChecked = JSON.parse(localStorage.getItem('gear-checklist') || '[]');
-    if (Array.isArray(gearChecked) && gearChecked.length > 0) {
-      var gearCount = gearChecked.length;
-      var rcGear = document.getElementById('rc-gear');
-      var rcGearVal = document.getElementById('rc-gear-value');
-      var rcGearSub = document.getElementById('rc-gear-sub');
-      rcGearVal.textContent = gearCount + ' items';
-      rcGearVal.className = 'rc-value rc-val-amber';
-      rcGear.className = 'readiness-card rc-amber';
-      rcGearSub.textContent = 'Items checked off';
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf('gear-') === 0 && localStorage.getItem(k) === '1') ticked++;
+    }
+  } catch (e) { return; }
+  if (!ticked) return;
+  document.getElementById('rc-gear-value').textContent = ticked + (ticked === 1 ? ' item' : ' items');
+
+  function set(id, value, sub, tone) {
+    var card = document.getElementById('rc-' + id);
+    card.className = 'readiness-card rc-' + tone;
+    var v = document.getElementById('rc-' + id + '-value');
+    v.textContent = value; v.className = 'rc-value rc-val-' + tone;
+    document.getElementById('rc-' + id + '-sub').textContent = sub;
+  }
+  try {
+    var supplies = JSON.parse(localStorage.getItem('supply-tracker-items') || '[]');
+    var minDays = Infinity;
+    if (Array.isArray(supplies)) supplies.forEach(function (it) { var d = parseFloat(it.days); if (!isNaN(d) && d < minDays) minDays = d; });
+    if (isFinite(minDays)) {
+      var days = Math.round(minDays) + ' days';
+      if (minDays >= 90) set('supply', days, 'Shortest of all your supplies', 'green');
+      else if (minDays >= 30) set('supply', days, 'Shortest of all your supplies', 'amber');
+      else set('supply', days, 'Under 30 days for at least one supply', 'red');
     }
   } catch (e) {}
-
-  // ── Supply Status ──
-  try {
-    var supplyItems = JSON.parse(localStorage.getItem('supply-tracker-items') || '[]');
-    if (Array.isArray(supplyItems) && supplyItems.length > 0) {
-      var minDays = Infinity;
-      supplyItems.forEach(function (item) {
-        var days = parseFloat(item.days);
-        if (!isNaN(days) && days < minDays) minDays = days;
-      });
-      if (isFinite(minDays)) {
-        var rcSupply = document.getElementById('rc-supply');
-        var rcSupplyVal = document.getElementById('rc-supply-value');
-        var rcSupplySub = document.getElementById('rc-supply-sub');
-        rcSupplyVal.textContent = Math.round(minDays) + ' days';
-        if (minDays >= 90) {
-          rcSupplyVal.className = 'rc-value rc-val-green';
-          rcSupply.className = 'readiness-card rc-green';
-          rcSupplySub.textContent = 'Minimum across all categories';
-        } else if (minDays >= 30) {
-          rcSupplyVal.className = 'rc-value rc-val-amber';
-          rcSupply.className = 'readiness-card rc-amber';
-          rcSupplySub.textContent = 'Minimum across all categories';
-        } else {
-          rcSupplyVal.className = 'rc-value rc-val-red';
-          rcSupply.className = 'readiness-card rc-red';
-          rcSupplySub.textContent = 'Critical — less than 30 days';
-        }
-      }
-    }
-  } catch (e) {}
-
-  // ── Skill Coverage ──
   try {
     var skills = JSON.parse(localStorage.getItem('skill-inventory') || 'null');
-    if (skills && typeof skills === 'object') {
-      var members = Object.keys(skills);
-      if (members.length > 0) {
-        var rcSkill = document.getElementById('rc-skill');
-        var rcSkillVal = document.getElementById('rc-skill-value');
-        var rcSkillSub = document.getElementById('rc-skill-sub');
-        rcSkillVal.textContent = members.length + ' member' + (members.length === 1 ? '' : 's');
-        rcSkillVal.className = 'rc-value rc-val-amber';
-        rcSkill.className = 'readiness-card rc-amber';
-        rcSkillSub.textContent = 'Tracked in Skill Inventory';
-      }
-    }
+    var n = skills && typeof skills === 'object' ? Object.keys(skills).length : 0;
+    if (n) set('skill', n + (n === 1 ? ' person' : ' people'), 'Tracked in the skill inventory', 'amber');
   } catch (e) {}
+  document.getElementById('readiness').hidden = false;
 })();
 </script>
 

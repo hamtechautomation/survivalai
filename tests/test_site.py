@@ -249,5 +249,46 @@ class AnswersBlockTests(unittest.TestCase):
         self.assertIn(first, site.answers_html('home.html', {}))
 
 
+SHELVES = ['Water & food', 'First aid', 'Power & heat', 'Home & shelter', 'Comms & navigation',
+           'Growing & animals', 'Disasters', 'Making & mending', 'British regions']
+
+
+class ShelfTests(unittest.TestCase):
+    """The Library's shelves and their counts come from one list: NAV_PAGES in assets/js/app.js."""
+
+    def test_shelf_key(self):
+        self.assertEqual(site.shelf_key('Water & food'), 'shelf_water_food')
+        self.assertEqual(site.shelf_key('Comms & navigation'), 'shelf_comms_navigation')
+
+    def test_nav_shelves_reads_app_js(self):
+        shelves = site.nav_shelves()
+        self.assertEqual([name for name, _ in shelves], SHELVES)
+        hrefs = [h for _, items in shelves for h, _ in items]
+        sections = sorted('sections/' + f for f in os.listdir(os.path.join(ROOT, 'sections')) if f.endswith('.html'))
+        self.assertEqual(sorted(hrefs), sections)          # every guide on exactly one shelf, nothing else on a shelf
+
+    def test_shelf_facts_count_each_shelf(self):
+        f = site.shelf_facts()
+        self.assertEqual(set(f), {site.shelf_key(n) for n in SHELVES})
+        self.assertEqual(sum(f.values()), site.load_facts(ROOT)['sections'])
+
+    def test_shelves_html_one_row_per_shelf(self):
+        sample = [('Water & food', [('sections/field-water.html', 'Field Water'), ('sections/food.html', 'Food & Water')]),
+                  ('First aid', [('sections/medical.html', 'Medical & First Aid')])]
+        h = site.shelves_html('index.html', {}, sample)
+        self.assertEqual(h.count('<section class="lib-shelf"'), 2)
+        self.assertIn('<h2 id="shelf-water-food-h">Water &amp; food</h2>', h)
+        self.assertIn('<span data-fact="shelf_water_food">2</span> guides', h)
+        self.assertIn('<li><a href="sections/food.html">Food &amp; Water</a></li>', h)
+        self.assertLess(h.index('field-water'), h.index('sections/food.html'))   # NAV_PAGES order kept
+
+    def test_shelves_and_counts_on_pages_are_current(self):
+        facts = dict(site.load_facts(ROOT), **site.shelf_facts())
+        for page in ('index.html', 'home.html'):
+            with open(os.path.join(ROOT, page), encoding='utf-8') as fh:
+                src = fh.read()
+            self.assertEqual(site.process_html(src, page, facts), src, '%s is stale: run python3 tools/site.py' % page)
+
+
 if __name__ == '__main__':
     unittest.main()

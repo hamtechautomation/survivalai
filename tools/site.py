@@ -223,6 +223,57 @@ def answers_html(page, facts, answers=None):
                       '<div class="ask-panel">'] + panels + ['</div>', ''])
 
 
+# ── The Library's shelves, read from NAV_PAGES in assets/js/app.js (the one list of pages and shelves) ──
+
+def nav_shelves(root=ROOT):
+    """[(shelf name, [(href, label), ...]), ...] in NAV_PAGES order. Entries before the first `section:` (Home and
+    the tools) are not on a shelf and are left out."""
+    with open(os.path.join(root, 'assets', 'js', 'app.js'), encoding='utf-8') as f:
+        src = f.read()
+    start = src.index('const NAV_PAGES = [')
+    body = src[start:src.index('];', start)]
+    shelves = []
+    for line in body.split('\n'):
+        href = re.search(r"href: '([^']+)'", line)
+        if not href:
+            continue
+        section = re.search(r"section: '([^']+)'", line)
+        if section:
+            shelves.append((section.group(1), []))
+        if shelves:
+            shelves[-1][1].append((href.group(1), re.search(r"label: '([^']+)'", line).group(1)))
+    return shelves
+
+
+def shelf_key(name):
+    """'Water & food' -> 'shelf_water_food', the facts key for that shelf's guide count."""
+    return 'shelf_' + re.sub(r'[^a-z]+', '_', name.lower()).strip('_')
+
+
+def shelf_facts(root=ROOT):
+    """{'shelf_water_food': 5, ...}: how many guides each shelf holds, so pages can show it with data-fact spans."""
+    return {shelf_key(name): len(items) for name, items in nav_shelves(root)}
+
+
+def shelves_html(page, facts, shelves=None):
+    """index.html's shelves: one row per shelf (name, count, its guides as links), in NAV_PAGES order."""
+    if shelves is None:
+        shelves = nav_shelves()
+    p = prefix(page)
+    out = ['']
+    for name, items in shelves:
+        sid = shelf_key(name).replace('_', '-')
+        out += [
+            '<section class="lib-shelf" id="%s" aria-labelledby="%s-h">' % (sid, sid),
+            '  <div class="lib-shelf-head"><h2 id="%s-h">%s</h2><span class="lib-shelf-count"><span data-fact="%s">%d</span> guides'
+            '</span></div>' % (sid, _esc(name), shelf_key(name), len(items)),
+            '  <ul class="lib-shelf-list">',
+        ]
+        out += ['    <li><a href="%s%s">%s</a></li>' % (p, href, _esc(label)) for href, label in items]
+        out += ['  </ul>', '</section>']
+    return '\n'.join(out) + '\n'
+
+
 # name -> function(page, facts) -> html body for that block.
 BLOCKS = {
     'header': lambda page, facts: header_html(page),
@@ -230,6 +281,7 @@ BLOCKS = {
     'buy': buy_html,
     'snapshot': snapshot_html,
     'answers': answers_html,
+    'shelves': shelves_html,
 }
 
 
@@ -355,7 +407,7 @@ if __name__ == '__main__':
         made = make_book_images(ROOT, KIT, load_facts(ROOT))
         print('book: %d images written to book/' % len(made))
         sys.exit(0)
-    facts = load_facts(ROOT)
+    facts = dict(load_facts(ROOT), **shelf_facts(ROOT))     # shelf counts come from NAV_PAGES, not the facts file
     ps = pages(ROOT)
     changed = [p for p in ps if process(ROOT, p, facts)]
     print('%d of %d pages updated' % (len(changed), len(ps)))

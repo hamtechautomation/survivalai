@@ -100,6 +100,7 @@
     .shelves li { border-top: 2px solid var(--amber-dim); padding-top: .8rem; }
     .shelves h3 { font-size: 1.45rem; color: var(--amber-light); }
     .shelves a { font-size: .95rem; line-height: 1.45; }
+    .shelves .shelf-n { display: block; margin: .15rem 0 .35rem; font-size: .85rem; color: var(--text-2); }
     .books-cap { margin: 0 0 .4rem; }
     .hm .shelf-row { flex-wrap: nowrap; overflow-x: auto; background-attachment: local; scrollbar-color: var(--amber-dim) transparent; }
 
@@ -293,14 +294,14 @@
     <h2>What&rsquo;s inside</h2>
     <p class="intro">The guides sit on eight shelves. Each one starts with what to do if it is happening now.</p>
     <ul class="shelves">
-      <li><h3>Water &amp; food</h3><a href="sections/field-water.html">Finding, treating and storing water</a></li>
-      <li><h3>First aid</h3><a href="sections/field-first-aid.html">First aid when help is a long way off</a></li>
-      <li><h3>Power &amp; heat</h3><a href="sections/solar-power.html">Solar panels, batteries and off-grid power</a></li>
-      <li><h3>Home &amp; shelter</h3><a href="sections/prep-home.html">Getting your home ready</a></li>
-      <li><h3>Comms &amp; navigation</h3><a href="sections/navigation-no-gps.html">Finding your way without GPS</a></li>
-      <li><h3>Growing &amp; animals</h3><a href="sections/smallholding.html">Keeping hens, goats and other livestock</a></li>
-      <li><h3>Disasters</h3><a href="sections/prep-24h.html">The first 24 hours</a></li>
-      <li><h3>Making &amp; mending</h3><a href="sections/knots.html">Knots and rope, step by step</a></li>
+      <li><h3>Water &amp; food</h3><span class="shelf-n"><span data-fact="shelf_water_food">5</span> guides</span><a href="sections/field-water.html">Finding, treating and storing water</a></li>
+      <li><h3>First aid</h3><span class="shelf-n"><span data-fact="shelf_first_aid">5</span> guides</span><a href="sections/field-first-aid.html">First aid when help is a long way off</a></li>
+      <li><h3>Power &amp; heat</h3><span class="shelf-n"><span data-fact="shelf_power_heat">5</span> guides</span><a href="sections/solar-power.html">Solar panels, batteries and off-grid power</a></li>
+      <li><h3>Home &amp; shelter</h3><span class="shelf-n"><span data-fact="shelf_home_shelter">12</span> guides</span><a href="sections/prep-home.html">Getting your home ready</a></li>
+      <li><h3>Comms &amp; navigation</h3><span class="shelf-n"><span data-fact="shelf_comms_navigation">4</span> guides</span><a href="sections/navigation-no-gps.html">Finding your way without GPS</a></li>
+      <li><h3>Growing &amp; animals</h3><span class="shelf-n"><span data-fact="shelf_growing_animals">7</span> guides</span><a href="sections/smallholding.html">Keeping hens, goats and other livestock</a></li>
+      <li><h3>Disasters</h3><span class="shelf-n"><span data-fact="shelf_disasters">6</span> guides</span><a href="sections/prep-24h.html">The first 24 hours</a></li>
+      <li><h3>Making &amp; mending</h3><span class="shelf-n"><span data-fact="shelf_making_mending">9</span> guides</span><a href="sections/knots.html">Knots and rope, step by step</a></li>
     </ul>
     <p class="books-cap">And <span data-fact="books">33</span> reference books, free to read offline. Tap a spine to read about it, or <a href="literature.html">see them all</a>.</p>
     <div id="home-shelf"></div>

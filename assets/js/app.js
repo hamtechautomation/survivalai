@@ -125,90 +125,89 @@
   const SITE_BASE = /\/(sections|pdfs)\//.test(window.location.pathname) ? '../' : '';
 
   /* =================== CONSTANTS =================== */
-  /* Grouped by real category (was: one flat list plus a single stray
-     "Tools & Maps" label that only ever applied to one item). Related
-     pairs that used to sit 20+ items apart — Shelter/Building &
-     Structures, Energy/Power Generation, Food & Water/Water Systems,
-     Medical/Medicine Making — are now adjacent within Core Survival. */
+  /* The Library's shelves. The top group (no `section`) holds Home and the
+     tools; each `section:` starts a shelf: the eight shelves named on the
+     home page, then the British regions. Every page in sections/ sits on
+     exactly one shelf (tests/site-check.js checks it), and tools/site.py
+     reads this list to write the shelves on index.html and the counts on
+     home.html, so edit it here and re-run that script. Beginner pages
+     come first on each shelf. */
   const NAV_PAGES = [
-    { id: 'home',             href: 'index.html',                      icon: ICONS.home,     label: 'Home' },
+    { id: 'home',                  href: 'index.html',                              icon: ICONS.home, label: 'Home' },
+    { id: 'maps',                  href: 'maps.html',                               icon: ICONS.globe, label: 'Offline Maps' },
+    { id: 'tools',                 href: 'tools.html',                              icon: ICONS.wrench, label: 'Calculators & Tools' },
+    { id: 'gear',                  href: 'gear.html',                               icon: ICONS.clipboard, label: 'Gear Checklist' },
+    { id: 'skills',                href: 'skills.html',                             icon: ICONS.target, label: 'Practical Skills' },
+    { id: 'literature',            href: 'literature.html',                         icon: ICONS.books, label: 'Reference Library' },
+    { id: 'print',                 href: 'index.html#print',                        icon: ICONS.print, label: 'Print' },
 
-    { id: 'food',             href: 'sections/food.html',              icon: ICONS.water,    label: 'Food & Water', section: 'Core Survival' },
-    { id: 'build-water',      href: 'sections/build-water.html',       icon: ICONS.tap,      label: 'Water Systems' },
-    { id: 'medical',          href: 'sections/medical.html',           icon: ICONS.medical,  label: 'Medical & First Aid' },
-    { id: 'medicine-making',  href: 'sections/medicine-making.html',   icon: ICONS.mortar,   label: 'Medicine Making' },
-    { id: 'energy',           href: 'sections/energy.html',            icon: ICONS.energy,   label: 'Energy' },
-    { id: 'build-power',      href: 'sections/build-power.html',       icon: ICONS.gear,     label: 'Power Generation' },
-    { id: 'solar-power',       href: 'sections/solar-power.html',             icon: ICONS.sun, label: 'Solar & Off-Grid Power' },
-    { id: 'shelter',          href: 'sections/shelter.html',           icon: ICONS.shelter,  label: 'Shelter & Construction' },
-    { id: 'build-structures', href: 'sections/build-structures.html',  icon: ICONS.building, label: 'Building & Structures' },
-    { id: 'communications',   href: 'sections/communications.html',    icon: ICONS.comms,    label: 'Communications' },
-    { id: 'navigation',       href: 'sections/navigation.html',        icon: ICONS.compass,  label: 'Navigation & Maps' },
-    { id: 'security',         href: 'sections/security.html',          icon: ICONS.shield,   label: 'Security & Defense' },
+    { id: 'field-water',           href: 'sections/field-water.html',               icon: ICONS.drop2, label: 'Field Water', section: 'Water & food' },
+    { id: 'food',                  href: 'sections/food.html',                      icon: ICONS.water, label: 'Food & Water' },
+    { id: 'prep-stockpile',        href: 'sections/prep-stockpile.html',            icon: ICONS.jar,  label: 'Stockpile & Rotation' },
+    { id: 'build-water',           href: 'sections/build-water.html',               icon: ICONS.tap,  label: 'Water Systems' },
+    { id: 'food-preservation',     href: 'sections/food-preservation.html',         icon: ICONS.preserve, label: 'Food Preservation' },
 
-    { id: 'prepping',        href: 'sections/prepping.html',         icon: ICONS.prep,    label: 'Prepping: Start Here', section: 'Prepping' },
-    { id: 'prep-24h',        href: 'sections/prep-24h.html',         icon: ICONS.clock,   label: 'First 24 Hours' },
-    { id: 'prep-home',       href: 'sections/prep-home.html',        icon: ICONS.home,    label: 'The Prepped Home' },
-    { id: 'prep-urban',      href: 'sections/prep-urban.html',       icon: ICONS.flats,   label: 'Urban & Flats' },
-    { id: 'prep-van',        href: 'sections/prep-van.html',         icon: ICONS.van,     label: 'Campervan & Mobile' },
-    { id: 'prep-rural',      href: 'sections/prep-rural.html',       icon: ICONS.barn,    label: 'Rural & Homestead' },
-    { id: 'prep-bunkers',    href: 'sections/prep-bunkers.html',     icon: ICONS.bunker,  label: 'Bunkers & Shelter Rooms' },
-    { id: 'prep-stockpile',  href: 'sections/prep-stockpile.html',   icon: ICONS.jar,     label: 'Stockpile & Rotation' },
-    { id: 'prep-buy',        href: 'sections/prep-buy.html',         icon: ICONS.basket,  label: 'What to Buy' },
-    { id: 'bug-out-bag',       href: 'sections/bug-out-bag.html',             icon: ICONS.pack, label: 'Bags: EDC to INCH' },
-    { id: 'family-prepping',   href: 'sections/family-prepping.html',         icon: ICONS.family, label: 'Family & Dependants' },
+    { id: 'field-first-aid',       href: 'sections/field-first-aid.html',           icon: ICONS.aidkit, label: 'Field First Aid', section: 'First aid' },
+    { id: 'medical',               href: 'sections/medical.html',                   icon: ICONS.medical, label: 'Medical & First Aid' },
+    { id: 'medicine-making',       href: 'sections/medicine-making.html',           icon: ICONS.mortar, label: 'Medicine Making' },
+    { id: 'maternal',              href: 'sections/maternal.html',                  icon: ICONS.baby, label: 'Pregnancy & Infant Care' },
+    { id: 'psychology',            href: 'sections/psychology.html',                icon: ICONS.brain, label: 'Psychology & Morale' },
 
-    { id: 'fire-warmth',       href: 'sections/fire-warmth.html',             icon: ICONS.flame, label: 'Fire & Warmth', section: 'Field Skills' },
-    { id: 'field-shelter',     href: 'sections/field-shelter.html',           icon: ICONS.tarp, label: 'Field Shelters' },
-    { id: 'field-water',       href: 'sections/field-water.html',             icon: ICONS.drop2, label: 'Field Water' },
-    { id: 'field-first-aid',   href: 'sections/field-first-aid.html',         icon: ICONS.aidkit, label: 'Field First Aid' },
-    { id: 'navigation-no-gps', href: 'sections/navigation-no-gps.html',       icon: ICONS.osmap, label: 'Map & Compass (UK)' },
-    { id: 'signals-radio',     href: 'sections/signals-radio.html',           icon: ICONS.antenna, label: 'Signals & Radio' },
+    { id: 'fire-warmth',           href: 'sections/fire-warmth.html',               icon: ICONS.flame, label: 'Fire & Warmth', section: 'Power & heat' },
+    { id: 'energy',                href: 'sections/energy.html',                    icon: ICONS.energy, label: 'Energy' },
+    { id: 'solar-power',           href: 'sections/solar-power.html',               icon: ICONS.sun,  label: 'Solar & Off-Grid Power' },
+    { id: 'build-power',           href: 'sections/build-power.html',               icon: ICONS.gear, label: 'Power Generation' },
+    { id: 'fuel',                  href: 'sections/fuel.html',                      icon: ICONS.fuel, label: 'Making Fuel' },
 
-    { id: 'knowledge',        href: 'sections/knowledge.html',         icon: ICONS.book,     label: 'Knowledge & Literacy', section: 'Knowledge & Skills' },
-    { id: 'science',          href: 'sections/science.html',           icon: ICONS.atom,     label: 'First Principles' },
-    { id: 'knots',            href: 'sections/knots.html',             icon: ICONS.knot,     label: 'Knots & Rope' },
+    { id: 'prepping',              href: 'sections/prepping.html',                  icon: ICONS.prep, label: 'Prepping: Start Here', section: 'Home & shelter' },
+    { id: 'prep-home',             href: 'sections/prep-home.html',                 icon: ICONS.home, label: 'The Prepped Home' },
+    { id: 'prep-urban',            href: 'sections/prep-urban.html',                icon: ICONS.flats, label: 'Urban & Flats' },
+    { id: 'prep-rural',            href: 'sections/prep-rural.html',                icon: ICONS.barn, label: 'Rural & Homestead' },
+    { id: 'prep-van',              href: 'sections/prep-van.html',                  icon: ICONS.van,  label: 'Campervan & Mobile' },
+    { id: 'prep-buy',              href: 'sections/prep-buy.html',                  icon: ICONS.basket, label: 'What to Buy' },
+    { id: 'prep-bunkers',          href: 'sections/prep-bunkers.html',              icon: ICONS.bunker, label: 'Bunkers & Shelter Rooms' },
+    { id: 'shelter',               href: 'sections/shelter.html',                   icon: ICONS.shelter, label: 'Shelter & Construction' },
+    { id: 'field-shelter',         href: 'sections/field-shelter.html',             icon: ICONS.tarp, label: 'Field Shelters' },
+    { id: 'build-structures',      href: 'sections/build-structures.html',          icon: ICONS.building, label: 'Building & Structures' },
+    { id: 'security',              href: 'sections/security.html',                  icon: ICONS.shield, label: 'Security & Defense' },
+    { id: 'governance',            href: 'sections/governance.html',                icon: ICONS.columns, label: 'Governance' },
 
-    { id: 'agriculture',      href: 'sections/agriculture.html',       icon: ICONS.leaf,     label: 'Agriculture', section: 'Homesteading & Animals' },
-    { id: 'animal',           href: 'sections/animal.html',            icon: ICONS.paw,      label: 'Animal Husbandry' },
-    { id: 'veterinary',       href: 'sections/veterinary.html',        icon: ICONS.vet,      label: 'Veterinary Care' },
-    { id: 'smallholding',      href: 'sections/smallholding.html',            icon: ICONS.farm, label: 'Smallholding Livestock' },
-    { id: 'hunting-trapping',  href: 'sections/hunting-trapping.html',        icon: ICONS.arrow, label: 'Hunting & Trapping (UK)' },
-    { id: 'fishing',           href: 'sections/fishing.html',                 icon: ICONS.fish, label: 'Fishing (UK)' },
-    { id: 'butchery',          href: 'sections/butchery.html',                icon: ICONS.cleaver, label: 'Butchery & Game' },
-    { id: 'food-preservation', href: 'sections/food-preservation.html',       icon: ICONS.preserve, label: 'Food Preservation' },
-    { id: 'maternal',         href: 'sections/maternal.html',          icon: ICONS.baby,     label: 'Pregnancy & Infant Care' },
+    { id: 'signals-radio',         href: 'sections/signals-radio.html',             icon: ICONS.antenna, label: 'Signals & Radio', section: 'Comms & navigation' },
+    { id: 'communications',        href: 'sections/communications.html',            icon: ICONS.comms, label: 'Communications' },
+    { id: 'navigation-no-gps',     href: 'sections/navigation-no-gps.html',         icon: ICONS.osmap, label: 'Map & Compass (UK)' },
+    { id: 'navigation',            href: 'sections/navigation.html',                icon: ICONS.compass, label: 'Navigation & Maps' },
 
-    { id: 'nbc',              href: 'sections/nbc.html',               icon: ICONS.nbc,      label: 'NBC / EMP Threats', section: 'Threats & Disasters' },
-    { id: 'disasters',        href: 'sections/disasters.html',         icon: ICONS.tornado,  label: 'Disaster Playbooks' },
-    { id: 'climate',          href: 'sections/climate.html',           icon: ICONS.globe,    label: 'Climate & Regional' },
+    { id: 'agriculture',           href: 'sections/agriculture.html',               icon: ICONS.leaf, label: 'Agriculture', section: 'Growing & animals' },
+    { id: 'smallholding',          href: 'sections/smallholding.html',              icon: ICONS.farm, label: 'Smallholding Livestock' },
+    { id: 'animal',                href: 'sections/animal.html',                    icon: ICONS.paw,  label: 'Animal Husbandry' },
+    { id: 'veterinary',            href: 'sections/veterinary.html',                icon: ICONS.vet,  label: 'Veterinary Care' },
+    { id: 'hunting-trapping',      href: 'sections/hunting-trapping.html',          icon: ICONS.arrow, label: 'Hunting & Trapping (UK)' },
+    { id: 'fishing',               href: 'sections/fishing.html',                   icon: ICONS.fish, label: 'Fishing (UK)' },
+    { id: 'butchery',              href: 'sections/butchery.html',                  icon: ICONS.cleaver, label: 'Butchery & Game' },
 
-    { id: 'regions',           href: 'sections/regions.html',                 icon: ICONS.uk, label: 'British Regions', section: 'British Regions' },
-    { id: 'region-yorkshire',  href: 'sections/region-yorkshire.html',        icon: ICONS.hills, label: 'Yorkshire' },
-    { id: 'region-cumbria',    href: 'sections/region-cumbria.html',          icon: ICONS.fells, label: 'Cumbria & the Lakes' },
-    { id: 'region-peak-district', href: 'sections/region-peak-district.html',    icon: ICONS.peak, label: 'Peak District' },
-    { id: 'region-wales',      href: 'sections/region-wales.html',            icon: ICONS.wales, label: 'Wales' },
+    { id: 'prep-24h',              href: 'sections/prep-24h.html',                  icon: ICONS.clock, label: 'First 24 Hours', section: 'Disasters' },
+    { id: 'disasters',             href: 'sections/disasters.html',                 icon: ICONS.tornado, label: 'Disaster Playbooks' },
+    { id: 'bug-out-bag',           href: 'sections/bug-out-bag.html',               icon: ICONS.pack, label: 'Bags: EDC to INCH' },
+    { id: 'family-prepping',       href: 'sections/family-prepping.html',           icon: ICONS.family, label: 'Family & Dependants' },
+    { id: 'nbc',                   href: 'sections/nbc.html',                       icon: ICONS.nbc,  label: 'NBC / EMP Threats' },
+    { id: 'climate',               href: 'sections/climate.html',                   icon: ICONS.globe, label: 'Climate & Regional' },
+
+    { id: 'knots',                 href: 'sections/knots.html',                     icon: ICONS.knot, label: 'Knots & Rope', section: 'Making & mending' },
+    { id: 'projects',              href: 'sections/projects.html',                  icon: ICONS.projects, label: 'Practical Projects' },
+    { id: 'salvage',               href: 'sections/salvage.html',                   icon: ICONS.wrench, label: 'Salvage & Rebuild' },
+    { id: 'vehicles',              href: 'sections/vehicles.html',                  icon: ICONS.wheel, label: 'Vehicles & Transport' },
+    { id: 'textiles',              href: 'sections/textiles.html',                  icon: ICONS.scissors, label: 'Textiles & Clothing' },
+    { id: 'chemistry',             href: 'sections/chemistry.html',                 icon: ICONS.flask, label: 'Chemistry & Materials' },
+    { id: 'metallurgy',            href: 'sections/metallurgy.html',                icon: ICONS.hammer, label: 'Metallurgy' },
+    { id: 'science',               href: 'sections/science.html',                   icon: ICONS.atom, label: 'First Principles' },
+    { id: 'knowledge',             href: 'sections/knowledge.html',                 icon: ICONS.book, label: 'Knowledge & Literacy' },
+
+    { id: 'regions',               href: 'sections/regions.html',                   icon: ICONS.uk,   label: 'British Regions', section: 'British regions' },
+    { id: 'region-yorkshire',      href: 'sections/region-yorkshire.html',          icon: ICONS.hills, label: 'Yorkshire' },
+    { id: 'region-cumbria',        href: 'sections/region-cumbria.html',            icon: ICONS.fells, label: 'Cumbria & the Lakes' },
+    { id: 'region-peak-district',  href: 'sections/region-peak-district.html',      icon: ICONS.peak, label: 'Peak District' },
+    { id: 'region-wales',          href: 'sections/region-wales.html',              icon: ICONS.wales, label: 'Wales' },
     { id: 'region-scottish-highlands', href: 'sections/region-scottish-highlands.html', icon: ICONS.munro, label: 'Scottish Highlands' },
-
-    { id: 'metallurgy',       href: 'sections/metallurgy.html',        icon: ICONS.hammer,   label: 'Metallurgy', section: 'Trades & Materials' },
-    { id: 'chemistry',        href: 'sections/chemistry.html',         icon: ICONS.flask,    label: 'Chemistry & Materials' },
-    { id: 'textiles',         href: 'sections/textiles.html',          icon: ICONS.scissors, label: 'Textiles & Clothing' },
-    { id: 'vehicles',         href: 'sections/vehicles.html',          icon: ICONS.wheel,    label: 'Vehicles & Transport' },
-    { id: 'salvage',          href: 'sections/salvage.html',           icon: ICONS.wrench,   label: 'Salvage & Rebuild' },
-    { id: 'fuel',             href: 'sections/fuel.html',              icon: ICONS.fuel,     label: 'Making Fuel' },
-    { id: 'projects',         href: 'sections/projects.html',          icon: ICONS.projects, label: 'Practical Projects' },
-
-    { id: 'governance',       href: 'sections/governance.html',        icon: ICONS.columns,  label: 'Governance', section: 'Community & Mind' },
-    { id: 'psychology',       href: 'sections/psychology.html',        icon: ICONS.brain,    label: 'Psychology & Morale' },
-
-    { id: 'maps',             href: 'maps.html',                       icon: ICONS.globe,    label: 'Offline Maps', section: 'Tools & Library' },
-    { id: 'skills',           href: 'skills.html',                     icon: ICONS.target,   label: 'Practical Skills' },
-    { id: 'tools',            href: 'tools.html',                      icon: ICONS.wrench,   label: 'Calculators & Tools' },
-    { id: 'gear',             href: 'gear.html',                       icon: ICONS.clipboard, label: 'Gear Checklist' },
-    { id: 'print-essentials', href: 'print-essentials.html',           icon: ICONS.print,    label: 'Print the Essentials' },
-    { id: 'literature',       href: 'literature.html',                 icon: ICONS.books,    label: 'Reference Library' },
-    { id: 'expansion',        href: 'expansion.html',                  icon: ICONS.cloud,    label: 'Expansion Library' },
-    { id: 'download',         href: 'download.html',                   icon: ICONS.download, label: 'Download / Support' },
   ];
 
   /* =================== INIT =================== */
@@ -336,7 +335,7 @@
   }
 
   /* =================== BREADCRUMB =================== */
-  /* "Core Survival › Medical & First Aid" on pages that still have a
+  /* "First aid › Medical & First Aid" on pages that still have a
      .crumb-parent breadcrumb. Tapping the group opens it in the sidebar. */
   function setupBreadcrumb() {
     const cur = currentNavPage();
@@ -523,7 +522,6 @@
     let idx = 0, lastFocus = null;
 
     const EXTRA = [
-      { href: 'quick-reference.html', label: 'Emergency Card', group: 'Quick access' },
       { href: 'ai-setup.html', label: 'Bunker Bot setup', group: 'Help' },
       { href: 'about.html', label: 'About', group: 'Help' },
     ];
@@ -544,9 +542,9 @@
         }
         html += '<div class="palette-group">Quick access</div>' +
           `<a class="palette-item palette-sos" role="option" href="#sos" data-sos=""><span class="palette-ico">${ICONS.alert}</span><span class="palette-text"><span class="palette-t">Emergency steps</span><span class="palette-s">Bleeding, not breathing, choking, burns…</span></span></a>` +
-          [['quick-reference.html', 'Emergency Card', 'Printable one-page reference', ICONS.clipboard],
-           ['sections/medical.html', 'Medical & First Aid', 'Core Survival', ICONS.medical],
-           ['sections/food.html', 'Food & Water', 'Core Survival', ICONS.water]]
+          [['sections/medical.html', 'Medical & First Aid', 'First aid', ICONS.medical],
+           ['sections/field-water.html', 'Field Water', 'Water & food', ICONS.water],
+           ['index.html#print', 'Print', 'Emergency card, wallet cards, checklists', ICONS.print]]
           .map(x => row(x[0], esc(x[1]), x[2], x[3])).join('');
       } else {
         const ql = q.toLowerCase();
@@ -570,13 +568,13 @@
       const cur = items()[idx];
       if (cur) { input.setAttribute('aria-activedescendant', cur.id); cur.scrollIntoView({ block: 'nearest' }); }
     }
-    function open() {
+    function open(q) {
       lastFocus = document.activeElement;
       pal.hidden = false;
       document.documentElement.classList.add('palette-open');
       const sb = document.getElementById('sidebar');
       if (sb && sb.classList.contains('open')) { const ov = document.getElementById('overlay'); if (ov) ov.click(); }
-      input.value = '';
+      input.value = typeof q === 'string' ? q : '';
       render();
       if (!window.guideSearch) loadScript('search.js').then(() => { if (!pal.hidden) render(); }).catch(() => {});
       input.focus();                       // focus now so fast typing isn't lost
@@ -612,6 +610,15 @@
     pal.querySelector('.palette-close').addEventListener('click', close);
     window.LastLight = window.LastLight || {};
     window.LastLight.openSearch = open;
+
+    // The Library's own search box (index.html) hands what you type to this palette,
+    // so there is one search with one set of results.
+    const lib = document.getElementById('lib-q');
+    if (lib) {
+      lib.addEventListener('input', () => { const q = lib.value; lib.value = ''; open(q); });
+      lib.addEventListener('click', () => { if (pal.hidden) open(lib.value); });
+      lib.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); open(lib.value); } });
+    }
   }
 
   /* =================== EMERGENCY MODE =================== */
@@ -928,8 +935,8 @@
      page's own menu icon and its group's colour: drifting contour lines
      (a map), a glowing badge, rising embers. Pure SVG + CSS, no images. */
   const GROUP_TONE = {
-    'Core Survival': 'amber', 'Knowledge & Skills': 'blue', 'Homesteading & Animals': 'green',
-    'Prepping': 'khaki', 'Field Skills': 'moss', 'British Regions': 'slate', 'Threats & Disasters': 'red', 'Trades & Materials': 'orange', 'Community & Mind': 'violet', 'Tools & Library': 'teal'
+    'Water & food': 'blue', 'First aid': 'red', 'Power & heat': 'amber', 'Home & shelter': 'khaki',
+    'Comms & navigation': 'teal', 'Growing & animals': 'green', 'Disasters': 'orange', 'Making & mending': 'violet', 'British regions': 'slate'
   };
   function seeded(str) {
     let h = 2166136261;
@@ -1723,7 +1730,7 @@
         <div id="search-results" class="search-results" role="listbox"></div>
       </div>
       <nav class="sidebar-quick" aria-label="Quick access">
-        <a href="${base}quick-reference.html" class="quick-tile quick-emergency" data-page="quick-reference">${ICONS.alert}<span>Emergency</span></a>
+        <a href="${base}index.html#sos" class="quick-tile quick-emergency" data-page="sos">${ICONS.alert}<span>Emergency</span></a>
         <a href="${base}sections/medical.html" class="quick-tile" data-page="medical">${ICONS.medical}<span>Medical</span></a>
         <a href="${base}sections/food.html" class="quick-tile" data-page="food">${ICONS.water}<span>Food &amp; Water</span></a>
         <a href="${base}ai-setup.html" class="quick-tile quick-bot" data-page="ai-setup">${ICONS.robot}<span>Bunker Bot</span></a>
@@ -1752,12 +1759,8 @@
     });
     navHTML += '</ul>';
 
-    /* Footer: the two "grab it now" actions, then small secondary links.
-       (Offline Maps and Download used to be repeated here as well as in the
-       Tools & Library list above.) */
-    /* Footer: one compact block. The Emergency Card lives in the quick row
-       above and the Gear Checklist in Tools & Library, so the list gets the
-       height back on phones. */
+    /* Footer: one compact block. Emergency mode lives in the quick row above
+       and the tools (maps, gear, print) at the top of the list. */
     /* "Install on your phone" sits at the foot of the nav so it's always one
        tap away. Uses the browser's own install prompt when it offers one;
        otherwise (iPhone, Firefox…) it opens the step-by-step for this device.
