@@ -42,7 +42,7 @@ rsync -a --delete \
   --exclude '.git' --exclude '.claude' --exclude 'node_modules' \
   --exclude '.DS_Store' --exclude '.env*' --exclude 'downloads' \
   --exclude 'dist' --exclude 'pmtiles' --exclude '*.zip' \
-  --exclude 'marketing' --exclude 'home.html' --exclude 'docs' --exclude 'BunkerBot_Local_Kit' \
+  --exclude 'marketing' --exclude 'home.html' --exclude 'docs' --exclude 'BunkerBot_Local_Kit' --exclude 'book' \
   --exclude 'TESTING.md' --exclude 'MANIFEST.sha256' \
   ./ "$DEST"/
 if [ -n "$LITE" ]; then

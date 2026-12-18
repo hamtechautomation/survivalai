@@ -1,0 +1,19 @@
+{
+  "sections": 59,
+  "books": 33,
+  "lite_mb": 2,
+  "standard_mb": 575,
+  "model_gb": "1–5",
+  "version": "1.4",
+  "release_date": "2026-11-23",
+  "plates": 174,
+  "book_url": "",
+  "snapshot": [
+    "Plate11_Car_Power_Station",
+    "Plate29_Water_In_The_House",
+    "Plate40_Crystal_Radio",
+    "Plate61_Rocket_Stove",
+    "Plate132_Bicycle_Repair",
+    "Plate134_Trailers"
+  ]
+}

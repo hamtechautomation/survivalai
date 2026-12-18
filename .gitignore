@@ -39,3 +39,6 @@ node_modules/
 
 # Bunker Bot's Logbook kit: its own private repo (hamtechautomation/bunkerbot-logbook)
 BunkerBot_Local_Kit/
+
+# Book build output (the printed book; its source lives in the private kit)
+book/
