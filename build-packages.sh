@@ -25,7 +25,7 @@ rsync -a \
   --exclude '.git' --exclude '.claude' --exclude 'node_modules' \
   --exclude '.DS_Store' --exclude '.env*' --exclude 'downloads' \
   --exclude 'dist' --exclude 'pmtiles' --exclude '*.zip' \
-  --exclude 'marketing' --exclude 'home.html' --exclude 'docs' \
+  --exclude 'marketing' --exclude 'home.html' --exclude 'docs' --exclude 'BunkerBot_Local_Kit' \
   --exclude 'TESTING.md' --exclude '.github' --exclude '.gitignore' \
   --exclude '/tests' --exclude '/tools' --exclude '__pycache__' \
   ./ "$STAGE"/
