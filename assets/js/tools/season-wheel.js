@@ -56,7 +56,7 @@
       svg += '<circle cx="' + cx + '" cy="' + cy + '" r="40" fill="#121816" stroke="rgba(255,255,255,.12)"/><text x="' + cx + '" y="' + (cy - 4) + '" fill="#ece8dc" font-size="18" font-weight="700" text-anchor="middle">' + MON[sel - 1] + '</text><text x="' + cx + '" y="' + (cy + 14) + '" fill="#a9b0a8" font-size="10" text-anchor="middle">' + (sel === now ? 'this month' : 'selected') + '</text></svg>';
       root.querySelector('.bb-wh-svg').innerHTML = svg;
       root.querySelectorAll('.bb-wh-svg [data-m]').forEach(function (p) { p.addEventListener('click', function () { sel = +p.getAttribute('data-m'); draw(); }); });
-      var list = '<div class="bb-card"><div class="bb-row" style="margin:0 0 6px;justify-content:space-between"><b style="font-size:17px">' + MON[sel - 1] + '</b><span><button class="w-prev" aria-label="Previous month">◀</button> <button class="w-next" aria-label="Next month">▶</button></span></div>';
+      var list = '<div class="bb-card"><div class="bb-row" style="margin:0 0 6px;justify-content:space-between"><b style="font-size:17px">' + MON[sel - 1] + '</b><span><button class="w-prev" aria-label="Previous month">←</button> <button class="w-next" aria-label="Next month">→</button></span></div>';
       cats.forEach(function (c) { var its = D.filter(function (d) { return d[0] === c[0] && inMonth(d, sel); }); if (!its.length) return;
         list += '<div style="margin:8px 0 2px;color:' + c[2] + ';font-weight:600;font-size:13px">' + c[1] + '</div><ul style="margin:0;padding-left:18px">' + its.map(function (i) { return '<li><b>' + i[1] + '</b><br><small style="color:var(--bb-mute)">' + i[4] + '</small></li>'; }).join('') + '</ul>'; });
       list += '</div>';

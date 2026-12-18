@@ -299,6 +299,16 @@ async function browserChecks() {
     if (!res || res.status() >= 400) { fail('browser', `${p}: HTTP ${res && res.status()}`); continue; }
     await page.waitForTimeout(250);
     const w = await page.evaluate(() => document.documentElement.scrollWidth);
+    { // No emoji used as icons, no scroll-reveal or count-up markup (text after JS has run counts).
+      const bad = await page.evaluate(() => {
+        const re = /(?![\u2713\u2717\u00A9\u00AE\u2122])\p{Extended_Pictographic}/gu;
+        const found = [...new Set((document.body.innerText.match(re) || []))];
+        return { found, reveal: document.querySelectorAll('.reveal').length, count: document.querySelectorAll('[data-count]').length };
+      });
+      if (bad.found.length) fail('deslop', `${p}: emoji in page text ${bad.found.join(' ')}`);
+      if (bad.reveal) fail('deslop', `${p}: ${bad.reveal} element(s) with class reveal`);
+      if (bad.count) fail('deslop', `${p}: ${bad.count} element(s) with data-count`);
+    }
     if (w > 392) fail('phone-width', `${p}: ${w}px wide on a 390px phone (content sticks out sideways)`);
     if (p.includes('sections/')) {
       // "If this is happening now" / "Start here" strip: present, and every card leads somewhere.

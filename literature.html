@@ -148,19 +148,15 @@
   <div class="content-wrapper">
 
     <header class="section-header">
-      <div class="section-badges">
-        <span class="badge"><span data-count="bundled">33</span> Bundled Books</span>
-        <span class="badge">60 Curated Books</span>
-        <span class="badge">Offline Reference</span>
-      </div>
+      <p style="color:var(--text-2)"><span data-fact="books">33</span> bundled books, 60 curated, all readable offline.</p>
       <h1>Reference Library</h1>
       <p class="section-subtitle">33 PDFs bundled and searchable by Bunker Bot. 60 curated books with acquisition tracking. Add your own resources to the personal library.</p>
     </header>
 
     <!-- ── BUNDLED PDF LIBRARY ─────────────────────────────── -->
     <div class="pdf-section-header">
-      📥 Bundled PDFs — Available Offline
-      <button onclick="downloadAllPdfs()" class="btn btn-sm" style="margin-left:auto;font-size:0.75rem;padding:0.25rem 0.75rem;" title="Download every bundled book to your device">⬇ Download All</button>
+      Bundled PDFs — Available Offline
+      <button onclick="downloadAllPdfs()" class="btn btn-sm" style="margin-left:auto;font-size:0.75rem;padding:0.25rem 0.75rem;" title="Download every bundled book to your device">Download All</button>
     </div>
     <p style="color:var(--text-2);font-size:0.84em;margin:-0.25rem 0 0.85rem;">These files are included with the app and open directly in your browser — no internet required.</p>
 
@@ -169,7 +165,7 @@
 
     <!-- ── PERSONAL LIBRARY ──────────────────────────────── -->
     <div class="pdf-section-header" style="margin-top:2rem;">
-      📚 My Library
+      <svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 012-2h12v14H6a2 2 0 000 4h12v-2"/></svg> My Library
       <div style="margin-left:auto;display:flex;gap:0.5rem;">
         <button class="btn btn-sm" onclick="openAddModal()" style="font-size:0.75rem;padding:0.25rem 0.75rem;">+ Add Resource</button>
         <button class="btn btn-sm" onclick="Librarian.exportLibrary()" style="font-size:0.75rem;padding:0.25rem 0.75rem;" title="Export as JSON">Export</button>
@@ -186,7 +182,7 @@
 
     <!-- ── BUNKER BOT KNOWLEDGE BASE ───────────────────────────── -->
     <div class="pdf-section-header" style="margin-top:1.5rem;">
-      🤖 Bunker Bot Knowledge Base
+      <svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h14a2 2 0 012 2v7a2 2 0 01-2 2H5a2 2 0 01-2-2v-7a2 2 0 012-2zM8 10V8a4 4 0 018 0v2M12 3v2M9 15h.01M15 15h.01M9 18h6"/></svg> Bunker Bot Knowledge Base
     </div>
     <p style="color:var(--text-2);font-size:0.84em;margin:-0.25rem 0 0.85rem;">
       Index the bundled PDFs so Bunker Bot can quote them when answering your questions. This uses keyword search — no internet needed.
@@ -244,17 +240,17 @@
     </div>
 
     <div class="lib-stats">
-      <div class="stat-pill">Books obtained: <span id="stat-obtained">0</span> / <span data-count="curated">60</span></div>
-      <div class="stat-pill">Bundled books: <span style="color:var(--green)" data-count="bundled">33</span></div>
-      <div class="stat-pill">Critical tier: <span style="color:var(--red)" data-count="tier-CRITICAL">21</span></div>
+      <div class="stat-pill">Books obtained: <span id="stat-obtained">0</span> / <span data-lit="curated">60</span></div>
+      <div class="stat-pill">Bundled books: <span style="color:var(--green)" data-lit="bundled">33</span></div>
+      <div class="stat-pill">Critical tier: <span style="color:var(--red)" data-lit="tier-CRITICAL">21</span></div>
     </div>
 
     <div class="lib-controls">
       <label>Filter:</label>
-      <button class="filter-btn active" data-filter="all">All (<span data-count="curated">60</span>)</button>
-      <button class="filter-btn tier-critical" data-filter="tier-CRITICAL">Critical (<span data-count="tier-CRITICAL">21</span>)</button>
-      <button class="filter-btn tier-important" data-filter="tier-IMPORTANT">Important (<span data-count="tier-IMPORTANT">26</span>)</button>
-      <button class="filter-btn tier-nice" data-filter="tier-NICE">Nice to Have (<span data-count="tier-NICE">13</span>)</button>
+      <button class="filter-btn active" data-filter="all">All (<span data-lit="curated">60</span>)</button>
+      <button class="filter-btn tier-critical" data-filter="tier-CRITICAL">Critical (<span data-lit="tier-CRITICAL">21</span>)</button>
+      <button class="filter-btn tier-important" data-filter="tier-IMPORTANT">Important (<span data-lit="tier-IMPORTANT">26</span>)</button>
+      <button class="filter-btn tier-nice" data-filter="tier-NICE">Nice to Have (<span data-lit="tier-NICE">13</span>)</button>
       <button class="filter-btn" data-filter="cat-medicine">Medicine</button>
       <button class="filter-btn" data-filter="cat-agriculture">Agriculture</button>
       <button class="filter-btn" data-filter="cat-engineering">Engineering</button>
@@ -1382,12 +1378,12 @@
   <!-- ── Individual download confirmation modal ───── -->
   <div id="dl-confirm" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9200;align-items:center;justify-content:center;" onclick="if(event.target===this)cancelDownload()">
     <div style="background:var(--bg-2);border:1px solid var(--border-hi);border-top:2px solid var(--amber);border-radius:8px;padding:1.4rem 1.6rem;width:min(400px,92vw);">
-      <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-3);margin-bottom:0.5rem;">Download PDF</div>
+      <div style="font-size:0.8rem;color:var(--text-3);margin-bottom:0.5rem;">Download PDF</div>
       <div id="confirm-title" style="font-weight:700;color:var(--amber-light);font-size:0.97rem;line-height:1.4;margin-bottom:0.35rem;"></div>
       <div style="font-size:0.78rem;color:var(--text-3);margin-bottom:1.1rem;"><span id="confirm-size"></span><span id="confirm-file" style="font-family:monospace;"></span></div>
       <div style="display:flex;gap:0.6rem;justify-content:flex-end;">
         <button onclick="cancelDownload()" style="background:var(--bg-4);border:1px solid var(--border-hi);color:var(--text-1);padding:0.4rem 1rem;border-radius:4px;font-size:0.85em;cursor:pointer;font-weight:600;">Cancel</button>
-        <button onclick="confirmDownload()" style="background:var(--amber-dim);border:1px solid var(--amber);color:var(--amber-light);padding:0.4rem 1rem;border-radius:4px;font-size:0.85em;cursor:pointer;font-weight:700;">⬇ Download</button>
+        <button onclick="confirmDownload()" style="background:var(--amber-dim);border:1px solid var(--amber);color:var(--amber-light);padding:0.4rem 1rem;border-radius:4px;font-size:0.85em;cursor:pointer;font-weight:700;">Download</button>
       </div>
     </div>
   </div>
@@ -1395,18 +1391,18 @@
   <!-- ── Download All explanation modal ───────────── -->
   <div id="dl-all-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:9100;align-items:center;justify-content:center;">
     <div style="background:var(--bg-2);border:1px solid var(--border-hi);border-top:2px solid var(--amber);border-radius:8px;padding:1.5rem 1.75rem;width:min(480px,92vw);max-height:90vh;overflow-y:auto;">
-      <h3 style="margin:0 0 0.75rem;color:var(--amber);font-size:1rem;">⬇ How to Download All PDFs</h3>
+      <h3 style="margin:0 0 0.75rem;color:var(--amber);font-size:1rem;">How to Download All PDFs</h3>
       <p style="font-size:0.85em;color:var(--text-1);line-height:1.6;margin:0 0 1rem;">
-        Browsers block automatic multi-file downloads as a security measure — clicking a single button can't reliably trigger <span data-count="bundled">33</span> downloads at once.
+        Browsers block automatic multi-file downloads as a security measure — clicking a single button can't reliably trigger <span data-lit="bundled">33</span> downloads at once.
       </p>
       <div style="background:var(--bg-3);border:1px solid var(--border);border-left:3px solid var(--green);border-radius:4px;padding:0.85rem 1rem;margin-bottom:1rem;">
         <div style="font-size:0.8em;color:var(--green);font-weight:700;margin-bottom:0.4rem;">BEST WAY — PDF Library page</div>
-        <p style="font-size:0.83em;color:var(--text-1);margin:0 0 0.5rem;">Go to the PDF Library and click ⬇ on each card individually. Your browser treats these as real clicks and won't block them.</p>
+        <p style="font-size:0.83em;color:var(--text-1);margin:0 0 0.5rem;">Go to the PDF Library and click on each card individually. Your browser treats these as real clicks and won't block them.</p>
         <a href="pdfs/" style="display:inline-block;background:var(--amber-dim);border:1px solid var(--amber);color:var(--amber-light);padding:0.35rem 0.85rem;border-radius:4px;font-size:0.82em;font-weight:600;text-decoration:none;" onclick="closeDlModal()">Open PDF Library →</a>
       </div>
       <div style="background:var(--bg-3);border:1px solid var(--border);border-left:3px solid var(--blue);border-radius:4px;padding:0.85rem 1rem;margin-bottom:1rem;">
         <div style="font-size:0.8em;color:var(--blue);font-weight:700;margin-bottom:0.4rem;">ALREADY DOWNLOADED?</div>
-        <p style="font-size:0.83em;color:var(--text-1);margin:0;">If you've already saved a PDF, clicking ⬇ again just saves another copy with <code>(1)</code> added to the name — the original is untouched. No need to re-download unless you want a fresh copy.</p>
+        <p style="font-size:0.83em;color:var(--text-1);margin:0;">If you've already saved a PDF, clicking again just saves another copy with <code>(1)</code> added to the name — the original is untouched. No need to re-download unless you want a fresh copy.</p>
       </div>
       <div style="background:var(--bg-3);border:1px solid var(--border);border-left:3px solid var(--amber-dim);border-radius:4px;padding:0.85rem 1rem;margin-bottom:1.25rem;">
         <div style="font-size:0.8em;color:var(--amber);font-weight:700;margin-bottom:0.4rem;">OFFLINE COPY (USB / Air-Gap)</div>
@@ -1421,7 +1417,7 @@
   <aside id="aria-panel" class="aria-panel" aria-label="Bunker Bot">
     <div class="aria-header">
       <div class="aria-title">
-        <div class="aria-avatar">🤖</div>
+        <div class="aria-avatar"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h14a2 2 0 012 2v7a2 2 0 01-2 2H5a2 2 0 01-2-2v-7a2 2 0 012-2zM8 10V8a4 4 0 018 0v2M12 3v2M9 15h.01M15 15h.01M9 18h6"/></svg></div>
         <div class="aria-title-text">
           <strong>Bunker Bot</strong>
           <small>Offline Survival AI</small>
@@ -1439,7 +1435,7 @@
       <div class="aria-message aria-welcome">
         <div class="aria-message-content">
           <p>Hello, I'm <strong>Bunker Bot</strong>. Load the PDF index above and I'll cite passages from the bundled library when answering your questions.</p>
-          <p class="aria-note">⚠️ Requires Ollama running locally. <a href="ai-setup.html">Setup guide →</a></p>
+          <p class="aria-note"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg> Requires Ollama running locally. <a href="ai-setup.html">Setup guide →</a></p>
         </div>
       </div>
     </div>
@@ -1469,13 +1465,13 @@
         '<div class="pdf-card-actions"><a href="pdfs/' + esc(b.file) + '" target="_blank" class="pdf-open-btn">Open PDF</a>' +
         '<a href="pdfs/' + esc(b.file) + '" download class="pdf-open-btn" style="flex:0;padding:0.3rem 0.5rem;" title="Download">⬇</a></div></div>';
     }).join('');
-    document.querySelectorAll('[data-count="bundled"]').forEach(function (el) { el.textContent = L.length; });
+    document.querySelectorAll('[data-lit="bundled"]').forEach(function (el) { el.textContent = L.length; });
     // Curated-list counts come from the cards themselves.
     var cards = document.querySelectorAll('.book-card');
     var counts = { curated: cards.length };
     [].forEach.call(cards, function (c) { var k = 'tier-' + c.dataset.tier; counts[k] = (counts[k] || 0) + 1; });
     Object.keys(counts).forEach(function (k) {
-      document.querySelectorAll('[data-count="' + k + '"]').forEach(function (el) { el.textContent = counts[k]; });
+      document.querySelectorAll('[data-lit="' + k + '"]').forEach(function (el) { el.textContent = counts[k]; });
     });
   })();
   </script>

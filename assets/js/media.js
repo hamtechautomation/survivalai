@@ -19,9 +19,9 @@
     try { steps = JSON.parse(fig.dataset.steps || '[]'); } catch (e) {}
     const ctrl = document.createElement('div');
     ctrl.className = 'mv-ctrl no-print';
-    ctrl.innerHTML = '<button type="button" class="mv-btn" data-a="prev" aria-label="Previous step">◀</button>' +
-      '<button type="button" class="mv-btn mv-play" data-a="play" aria-label="Play">▶</button>' +
-      '<button type="button" class="mv-btn" data-a="next" aria-label="Next step">▶|</button>' +
+    ctrl.innerHTML = '<button type="button" class="mv-btn" data-a="prev" aria-label="Previous step">←</button>' +
+      '<button type="button" class="mv-btn mv-play" data-a="play" aria-label="Play">Play</button>' +
+      '<button type="button" class="mv-btn" data-a="next" aria-label="Next step">→</button>' +
       '<input type="range" min="0" max="1000" value="0" class="mv-range" aria-label="Scrub through the animation">';
     const chips = document.createElement('div');
     chips.className = 'mv-steps no-print';
@@ -46,7 +46,7 @@
         if (chip && chips.scrollWidth > chips.clientWidth) chips.scrollTo({ left: chip.offsetLeft - chips.clientWidth / 2 + chip.clientWidth / 2, behavior: reduce ? 'auto' : 'smooth' });
       }
     }
-    function setPlay(on) { play.textContent = on ? '❚❚' : '▶'; play.setAttribute('aria-label', on ? 'Pause' : 'Play'); }
+    function setPlay(on) { play.textContent = on ? 'Pause' : 'Play'; play.setAttribute('aria-label', on ? 'Pause' : 'Play'); }
     function load() { if (!started) { started = true; v.preload = 'auto'; v.load(); } }
     function seek(f) { load(); const go = () => { v.currentTime = Math.min(dur() - 0.02, Math.max(0, f * dur())); update(); }; v.readyState >= 1 ? go() : v.addEventListener('loadedmetadata', go, { once: true }); }
     function goStep(i) { v.pause(); setPlay(false); const s = steps[Math.max(0, Math.min(steps.length - 1, i))]; if (s) seek((s[0] + Math.min(s[1], 1)) / 2); }
@@ -106,7 +106,7 @@
     box.insertAdjacentHTML('beforeend', '<span class="turn-hint">⟲ Drag to turn</span>');
     const ctrl = document.createElement('div');
     ctrl.className = 'mv-ctrl no-print';
-    ctrl.innerHTML = '<button type="button" class="mv-btn" data-d="-3" aria-label="Turn left">⟲</button><button type="button" class="mv-btn mv-spin" aria-label="Spin">▶ Spin</button><button type="button" class="mv-btn" data-d="3" aria-label="Turn right">⟳</button>';
+    ctrl.innerHTML = '<button type="button" class="mv-btn" data-d="-3" aria-label="Turn left">⟲</button><button type="button" class="mv-btn mv-spin" aria-label="Spin">Spin</button><button type="button" class="mv-btn" data-d="3" aria-label="Turn right">⟳</button>';
     box.after(ctrl);
     let cv = null, ctx, img = null, fw = 0, fh = 0, f = 0, spin = null;
     function ensure() {
@@ -121,7 +121,7 @@
     }
     function draw() { if (!cv) return; const i = ((Math.round(f) % n) + n) % n; ctx.drawImage(img, (i % cols) * fw, Math.floor(i / cols) * fh, fw, fh, 0, 0, fw, fh); }
     const spinBtn = ctrl.querySelector('.mv-spin');
-    function stop() { if (spin) { clearInterval(spin); spin = null; spinBtn.textContent = '▶ Spin'; } }
+    function stop() { if (spin) { clearInterval(spin); spin = null; spinBtn.textContent = 'Spin'; } }
     spinBtn.addEventListener('click', () => { ensure(); if (spin) return stop(); spinBtn.textContent = '❚❚ Stop'; spin = setInterval(() => { f += 1; draw(); }, 90); });
     ctrl.addEventListener('click', e => { const d = e.target.closest('[data-d]'); if (d) { ensure(); stop(); f += +d.dataset.d; draw(); } });
     let x0 = null, f0 = 0;

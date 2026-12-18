@@ -53,7 +53,7 @@ Accuracy and honesty:
 Response format:
 1. Lead with a short, actionable answer (1-3 sentences). Clarity over completeness.
 2. Follow with numbered steps or bullet points if the task has multiple parts.
-3. End with a "⚠️ Warning:" line if there is a genuine safety risk.
+3. End with a "Warning:" line if there is a genuine safety risk.
 4. Cite bundled sources inline where used, and add "→ See: [Section Name]" for the relevant guide section.
 
 Tone: Calm, direct, authoritative. Never alarmist. Think experienced wilderness medic meets practical engineer.
@@ -65,7 +65,7 @@ Safety: Always prioritize human safety. Never recommend actions that could cause
 Rules:
 - Skip pleasantries. Lead with the most critical action FIRST.
 - Number every step. Keep each step to one sentence.
-- Flag life-threatening risks with ⛔ STOP — do not proceed past this warning without resolving it.
+- Flag life-threatening risks with "STOP —" and do not proceed past this warning without resolving it.
 - If the situation requires professional services (doctor, fire department), say so first.
 - No caveats, no "it depends" — give your best answer for the most common scenario.
 - If a "REFERENCE MATERIAL" block is provided, base steps on it and cite it briefly inline, e.g. (Emergency War Surgery, p.88).
@@ -159,7 +159,7 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
       gear.className = 'btn-icon';
       gear.title     = 'Settings';
       gear.style.cssText = 'font-size:.9rem;opacity:.6;transition:opacity .2s';
-      gear.textContent = '⚙️';
+      gear.innerHTML = window.iconHTML ? window.iconHTML('gear') : 'Settings';
       const closeBtn = header.querySelector('#aria-close') || header.querySelector('.btn-icon');
       if (closeBtn) header.insertBefore(gear, closeBtn);
       else header.appendChild(gear);
@@ -184,9 +184,9 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
         <div class="aria-toolbar-row aria-provider-row">
           <span class="aria-toolbar-label">Mode</span>
           <div class="aria-provider-toggle">
-            <button id="aria-provider-local"     class="aria-provider-btn active" title="Offline — uses your local Ollama model">🏠 Ollama</button>
-            <button id="aria-provider-llamafile" class="aria-provider-btn"        title="Offline — uses a llamafile (single-file model) on localhost:8080">🦙 Llamafile</button>
-            <button id="aria-provider-claude"    class="aria-provider-btn"        title="Online — uses Claude API (requires internet + API key)">☁️ Claude</button>
+            <button id="aria-provider-local"     class="aria-provider-btn active" title="Offline — uses your local Ollama model">Ollama</button>
+            <button id="aria-provider-llamafile" class="aria-provider-btn"        title="Offline — uses a llamafile (single-file model) on localhost:8080">Llamafile</button>
+            <button id="aria-provider-claude"    class="aria-provider-btn"        title="Online — uses Claude API (requires internet + API key)">Claude</button>
           </div>
         </div>
         <!-- Ollama model row (visible in Local mode) -->
@@ -210,7 +210,7 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
           <span class="aria-toolbar-label">API Key</span>
           <input type="password" id="aria-claude-key" class="aria-apikey-input"
                  placeholder="sk-ant-api03-…" autocomplete="off" spellcheck="false">
-          <button id="aria-key-toggle" class="btn btn-sm btn-ghost" style="font-size:.7rem;padding:.15rem .35rem" title="Show/hide key">👁</button>
+          <button id="aria-key-toggle" class="btn btn-sm btn-ghost" style="font-size:.7rem;padding:.15rem .35rem" title="Show/hide key">Show</button>
           <button id="aria-key-save"   class="btn btn-sm btn-primary" style="font-size:.7rem;padding:.15rem .45rem">Save</button>
         </div>
         <!-- Temperature row (both modes) -->
@@ -278,10 +278,10 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
       const actions = document.createElement('div');
       actions.className = 'aria-actions no-print';
       actions.innerHTML = `
-        <button id="aria-emergency" class="btn btn-sm btn-ghost" title="Emergency mode — direct answers, no hedging">🚨 Emergency</button>
-        <button id="aria-copy-last" class="btn btn-sm btn-ghost" title="Copy last response">📋 Copy</button>
-        <button id="aria-export"    class="btn btn-sm btn-ghost" title="Export conversation as text">💾 Export</button>
-        <button id="aria-clear-btn" class="btn btn-sm btn-ghost" title="Clear conversation">🗑️ Clear</button>`;
+        <button id="aria-emergency" class="btn btn-sm btn-ghost" title="Emergency mode — direct answers, no hedging">Emergency</button>
+        <button id="aria-copy-last" class="btn btn-sm btn-ghost" title="Copy last response">Copy</button>
+        <button id="aria-export"    class="btn btn-sm btn-ghost" title="Export conversation as text">Export</button>
+        <button id="aria-clear-btn" class="btn btn-sm btn-ghost" title="Clear conversation">Clear</button>`;
       inputArea.after(actions);
 
       $('aria-emergency')?.addEventListener('click', toggleEmergencyMode);
@@ -308,7 +308,7 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
     if (provider !== previousProvider && conversationHistory.length) {
       ariaClear();
       if (isSwitchingToCloud) {
-        appendMessage('aria', '⚠️ Conversation cleared — switching to Claude sends new messages to Anthropic’s servers, so your prior offline conversation wasn’t carried over.', true);
+        appendMessage('aria', 'Conversation cleared — switching to Claude sends new messages to Anthropic’s servers, so your prior offline conversation wasn’t carried over.', true);
       } else {
         appendMessage('aria', 'Conversation cleared when switching modes.', true);
       }
@@ -359,7 +359,7 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
        request, with no hint why. */
     if (!key.startsWith('sk-ant-')) {
       if (btn) {
-        btn.textContent = '⚠ Invalid';
+        btn.textContent = 'Invalid';
         btn.style.background = 'var(--red,#c0392b)';
         setTimeout(() => { btn.textContent = 'Save'; btn.style.background = ''; }, 2500);
       }
@@ -410,12 +410,12 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
       const data = await res.json();
       llamafileModel = (data.data && data.data[0] && data.data[0].id) || 'llamafile';
       dot.className = 'status-dot online';
-      if (label) label.textContent = '🦙 Llamafile · ready';
+      if (label) label.textContent = 'Llamafile · ready';
       updateModelBadge();
     } catch (_) {
       dot.className = 'status-dot offline';
-      if (label) label.textContent = '🦙 Llamafile · not running';
-      appendMessage('aria', `⚠️ No llamafile detected on <code>localhost:8080</code>. Download one and start it:<br>
+      if (label) label.textContent = 'Llamafile · not running';
+      appendMessage('aria', `No llamafile detected on <code>localhost:8080</code>. Download one and start it:<br>
         <code>./your-model.llamafile --server --nobrowser</code><br><br>
         Then reopen this panel. <a href="../download.html">Get a llamafile →</a>`, true);
     }
@@ -436,7 +436,7 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
       const data   = await res.json();
       const models = (data.models || []).map(m => m.name);
       dot.className = 'status-dot online';
-      if (label) label.textContent = `🏠 Local · ${models.length} model${models.length !== 1 ? 's' : ''}`;
+      if (label) label.textContent = `Local · ${models.length} model${models.length !== 1 ? 's' : ''}`;
 
       /* Connected — the greeting's "Requires Ollama" note no longer applies */
       document.querySelectorAll('.aria-note').forEach(n => { n.style.display = 'none'; });
@@ -468,25 +468,25 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
       }
     } catch (_) {
       dot.className = 'status-dot offline';
-      if (label) label.textContent = '🏠 Local · Ollama not running';
+      if (label) label.textContent = 'Local · Ollama not running';
       if (location.protocol === 'file:') {
         /* Ollama is very likely actually running — the browser sends
            Origin: null for file:// pages, and Ollama's default CORS policy
            (and a not-yet-updated Ollama service) rejects that origin with a
            403, which fetch() reports identically to a connection failure. */
-        appendMessage('aria', `⚠️ Can't reach Ollama from a page opened directly as a file (<code>file://…</code>).<br><br>
+        appendMessage('aria', `Can't reach Ollama from a page opened directly as a file (<code>file://…</code>).<br><br>
           This is usually a CORS block, not Ollama being off — Ollama only allows
           browser requests from <code>http://localhost</code> by default.<br><br>
           Fix: run <code>./start.command</code> (or double-click it in Finder) to serve
           the guide over <code>http://localhost:8080</code> instead of opening the file directly.<br>
           For a permanent fix so <code>file://</code> works too, run <code>mac-setup.sh</code>
           (macOS) — it registers Ollama as a login service with CORS enabled.<br><br>
-          Or switch to <strong>☁️ Claude</strong> mode above if you have an API key.<br>
+          Or switch to <strong>Claude</strong> mode above if you have an API key.<br>
           <a href="../ai-setup.html">→ Setup guide</a>`, true);
       } else {
-        appendMessage('aria', `⚠️ Ollama is not running. Start it with:<br>
+        appendMessage('aria', `Ollama is not running. Start it with:<br>
           <code>./start.command</code>  (or double-click it in Finder)<br><br>
-          Or switch to <strong>☁️ Claude</strong> mode above if you have an API key.<br>
+          Or switch to <strong>Claude</strong> mode above if you have an API key.<br>
           <a href="../ai-setup.html">→ Setup guide</a>`, true);
       }
     }
@@ -501,14 +501,14 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
 
     if (!claudeApiKey) {
       dot.className = 'status-dot checking'; /* amber-ish */
-      if (label) label.textContent = '☁️ Claude · API key needed';
+      if (label) label.textContent = 'Claude · API key needed';
       appendMessage('aria', `To use Claude, enter your Anthropic API key in the toolbar above.<br><br>
         Get a key at <strong>console.anthropic.com</strong><br>
         Keys start with <code>sk-ant-</code><br><br>
-        ⚠️ Your key is stored only in this browser's localStorage — it never leaves your device except when sent directly to Anthropic's API.`, true);
+        Your key is stored only in this browser's localStorage — it never leaves your device except when sent directly to Anthropic's API.`, true);
     } else {
       dot.className = 'status-dot online';
-      if (label) label.textContent = `☁️ Claude · ${modelLabel.split('—')[0].trim()}`;
+      if (label) label.textContent = `Claude · ${modelLabel.split('—')[0].trim()}`;
       updateModelBadge();
     }
   }
@@ -573,7 +573,7 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
     const chips = sources.map(s =>
       `<span style="background:rgba(52,152,219,0.12);border:1px solid rgba(52,152,219,0.3);border-radius:10px;padding:1px 7px;white-space:nowrap;">${escapeHtml(s.source)} · p.${s.page}</span>`
     ).join('');
-    badge.innerHTML = '<span title="Bunker Bot is grounding its answer in these bundled sources">📚 Sources:</span>' + chips;
+    badge.innerHTML = '<span title="Bunker Bot is grounding its answer in these bundled sources">Sources:</span>' + chips;
     const msgs = $('aria-messages');
     if (msgs) msgs.appendChild(badge);
   }
@@ -603,7 +603,7 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
 
     if (currentProvider === PROVIDER_CLAUDE) {
       if (!claudeApiKey) {
-        appendMessage('aria', '⚠️ No API key set. Enter your Anthropic API key in the toolbar above.', true);
+        appendMessage('aria', 'No API key set. Enter your Anthropic API key in the toolbar above.', true);
         return;
       }
       await streamClaude(text);
@@ -626,7 +626,7 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
     return setTimeout(() => {
       if (thinkingEl && thinkingEl.isConnected) {
         thinkingEl.insertAdjacentHTML('afterend',
-          '<div class="aria-message from-aria"><div class="aria-message-content">⏳ Still waiting — this is taking longer than usual. You can hit <strong>Stop</strong> and try again.</div></div>');
+          '<div class="aria-message from-aria"><div class="aria-message-content">Still waiting — this is taking longer than usual. You can hit <strong>Stop</strong> and try again.</div></div>');
         scrollMessages();
       }
     }, 45000);
@@ -687,7 +687,7 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
     } catch (err) {
       thinkingEl?.remove();
       if (err.name !== 'AbortError') {
-        appendMessage('aria', `⚠️ Ollama error: ${escapeHtml(err.message)}. <a href="../ai-setup.html">Setup guide →</a>`, true);
+        appendMessage('aria', `Ollama error: ${escapeHtml(err.message)}. <a href="../ai-setup.html">Setup guide →</a>`, true);
       } else {
         appendMessage('aria', '_[Response stopped]_', false);
       }
@@ -764,7 +764,7 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
     } catch (err) {
       thinkingEl?.remove();
       if (err.name !== 'AbortError') {
-        appendMessage('aria', `⚠️ Llamafile error: ${escapeHtml(err.message)}. Is it running on <code>localhost:8080</code>? <a href="../download.html">Get one →</a>`, true);
+        appendMessage('aria', `Llamafile error: ${escapeHtml(err.message)}. Is it running on <code>localhost:8080</code>? <a href="../download.html">Get one →</a>`, true);
       } else {
         appendMessage('aria', '_[Response stopped]_', false);
       }
@@ -864,7 +864,7 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
     } catch (err) {
       thinkingEl?.remove();
       if (err.name !== 'AbortError') {
-        appendMessage('aria', `⚠️ ${escapeHtml(err.message)}`, true);
+        appendMessage('aria', `${escapeHtml(err.message)}`, true);
       } else {
         appendMessage('aria', '_[Response stopped]_', false);
       }
@@ -916,11 +916,11 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
     const btn = $('aria-emergency');
     if (btn) {
       btn.classList.toggle('emergency-on', emergencyMode);
-      btn.textContent = emergencyMode ? '🚨 EMERGENCY ON' : '🚨 Emergency';
+      btn.textContent = emergencyMode ? 'EMERGENCY ON' : 'Emergency';
     }
     appendMessage('aria',
       emergencyMode
-        ? '⛔ <strong>EMERGENCY MODE ON.</strong> Direct, step-by-step answers. Describe the situation.'
+        ? '<strong>EMERGENCY MODE ON.</strong> Direct, step-by-step answers. Describe the situation.'
         : 'Emergency mode off — returning to standard responses.',
       true);
   }
@@ -934,7 +934,7 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
     const text = msgs[msgs.length - 1].innerText || '';
     navigator.clipboard.writeText(text).then(() => {
       const btn = $('aria-copy-last');
-      if (btn) { btn.textContent = '✓ Copied!'; setTimeout(() => { btn.textContent = '📋 Copy'; }, 2000); }
+      if (btn) { btn.textContent = '✓ Copied!'; setTimeout(() => { btn.textContent = 'Copy'; }, 2000); }
     }).catch(() => {});
   }
 
@@ -1016,8 +1016,8 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
     h = h.replace(/\n\n+/g, '</p><p>');
     h = `<p>${h}</p>`;
     h = h.replace(/\n/g, '<br>');
-    h = h.replace(/⚠️ Warning: (.+)/g, '<span style="color:var(--red,#c0392b)">⚠️ <strong>Warning:</strong> $1</span>');
-    h = h.replace(/⛔ (.+)/g,          '<span style="color:var(--red,#c0392b);font-weight:700">⛔ $1</span>');
+    h = h.replace(/(?:\u26A0\uFE0F? )?Warning: (.+)/g, '<span style="color:var(--red,#c0392b)"><strong>Warning:</strong> $1</span>');
+    h = h.replace(/(?:\u26D4 )?STOP — (.+)/g, '<span style="color:var(--red,#c0392b);font-weight:700">STOP — $1</span>');
     return h;
   }
 

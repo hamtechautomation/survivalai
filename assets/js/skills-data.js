@@ -43,23 +43,13 @@ const SVG = {
   masonry: `<svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" fill="none"><rect x="10" y="100" width="100" height="20" rx="2" stroke-width="2" fill="rgba(201,169,78,0.1)"/><rect x="115" y="100" width="100" height="20" rx="2" stroke-width="2" fill="rgba(201,169,78,0.1)"/><rect x="60" y="78" width="100" height="20" rx="2" stroke-width="2" fill="rgba(201,169,78,0.12)"/><rect x="10" y="78" width="48" height="20" rx="2" stroke-width="2" fill="rgba(201,169,78,0.12)"/><rect x="162" y="78" width="48" height="20" rx="2" stroke-width="2" fill="rgba(201,169,78,0.12)"/><rect x="10" y="56" width="100" height="20" rx="2" stroke-width="2" fill="rgba(201,169,78,0.1)"/><rect x="115" y="56" width="100" height="20" rx="2" stroke-width="2" fill="rgba(201,169,78,0.1)"/><line x1="220" y1="56" x2="220" y2="120" stroke-width="1.5" stroke-dasharray="3,2"/><line x1="226" y1="56" x2="226" y2="120" stroke-width="1.5" stroke-dasharray="3,2"/></g><text x="120" y="135" text-anchor="middle" font-size="9" fill="currentColor" font-family="monospace">RUNNING BOND — stagger joints · check plumb</text></svg>`,
 };
 
-// Generic SVG fallback by category
-const CAT_SVG = {
-  fire:         `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg"><text y="80" font-size="80" text-anchor="middle" x="50">🔥</text></svg>`,
-  knots:        `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg"><text y="80" font-size="80" text-anchor="middle" x="50">🪢</text></svg>`,
-  navigation:   `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg"><text y="80" font-size="80" text-anchor="middle" x="50">🧭</text></svg>`,
-  'first-aid':  `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg"><text y="80" font-size="80" text-anchor="middle" x="50">🩺</text></svg>`,
-  hunting:      `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg"><text y="80" font-size="80" text-anchor="middle" x="50">🎣</text></svg>`,
-  plants:       `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg"><text y="80" font-size="80" text-anchor="middle" x="50">🌿</text></svg>`,
-  construction: `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg"><text y="80" font-size="80" text-anchor="middle" x="50">🪓</text></svg>`,
-};
 
 const SKILLS = [
 
   // ── FIRE ────────────────────────────────────────────────────────────────────
 
   {
-    id: '1.1', category: 'fire', icon: '🔥',
+    id: '1.1', category: 'fire', icon: 'fire',
     title: 'Fire Lay Types',
     difficulty: 'beginner',
     learnTime: '1 hr practice',
@@ -108,7 +98,7 @@ const SKILLS = [
   },
 
   {
-    id: '1.2', category: 'fire', icon: '🔥',
+    id: '1.2', category: 'fire', icon: 'fire',
     title: 'Bow Drill Fire Starting',
     difficulty: 'intermediate',
     learnTime: '10–20 hrs practice',
@@ -174,7 +164,7 @@ const SKILLS = [
   },
 
   {
-    id: '1.3', category: 'fire', icon: '🔥',
+    id: '1.3', category: 'fire', icon: 'fire',
     title: 'Reading Fire',
     difficulty: 'beginner',
     learnTime: '30 min study',
@@ -200,7 +190,7 @@ const SKILLS = [
   // ── KNOTS ────────────────────────────────────────────────────────────────────
 
   {
-    id: '2.1', category: 'knots', icon: '🪢',
+    id: '2.1', category: 'knots', icon: 'knot',
     title: 'Bowline',
     difficulty: 'beginner',
     learnTime: '15 min',
@@ -223,7 +213,7 @@ const SKILLS = [
   },
 
   {
-    id: '2.2', category: 'knots', icon: '🪢',
+    id: '2.2', category: 'knots', icon: 'knot',
     title: 'Clove Hitch',
     difficulty: 'beginner',
     learnTime: '10 min',
@@ -245,7 +235,7 @@ const SKILLS = [
   },
 
   {
-    id: '2.3', category: 'knots', icon: '🪢',
+    id: '2.3', category: 'knots', icon: 'knot',
     title: "Trucker's Hitch",
     difficulty: 'intermediate',
     learnTime: '30 min',
@@ -268,7 +258,7 @@ const SKILLS = [
   },
 
   {
-    id: '2.4', category: 'knots', icon: '🪢',
+    id: '2.4', category: 'knots', icon: 'knot',
     title: 'Sheet Bend',
     difficulty: 'beginner',
     learnTime: '10 min',
@@ -290,7 +280,7 @@ const SKILLS = [
   },
 
   {
-    id: '2.5', category: 'knots', icon: '🪢',
+    id: '2.5', category: 'knots', icon: 'knot',
     title: 'Figure of Eight',
     difficulty: 'beginner',
     learnTime: '10 min',
@@ -312,7 +302,7 @@ const SKILLS = [
   },
 
   {
-    id: '2.6', category: 'knots', icon: '🪢',
+    id: '2.6', category: 'knots', icon: 'knot',
     title: 'Prusik Hitch',
     difficulty: 'intermediate',
     learnTime: '20 min',
@@ -335,7 +325,7 @@ const SKILLS = [
   },
 
   {
-    id: '2.7', category: 'knots', icon: '🪢',
+    id: '2.7', category: 'knots', icon: 'knot',
     title: 'Constrictor Knot',
     difficulty: 'intermediate',
     learnTime: '20 min',
@@ -358,7 +348,7 @@ const SKILLS = [
   },
 
   {
-    id: '2.8', category: 'knots', icon: '🪢',
+    id: '2.8', category: 'knots', icon: 'knot',
     title: 'Round Turn and Two Half Hitches',
     difficulty: 'beginner',
     learnTime: '10 min',
@@ -380,7 +370,7 @@ const SKILLS = [
   },
 
   {
-    id: '2.9', category: 'knots', icon: '🪢',
+    id: '2.9', category: 'knots', icon: 'knot',
     title: 'Square Lashing',
     difficulty: 'intermediate',
     learnTime: '30 min',
@@ -402,7 +392,7 @@ const SKILLS = [
   },
 
   {
-    id: '2.10', category: 'knots', icon: '🪢',
+    id: '2.10', category: 'knots', icon: 'knot',
     title: 'Shear Lashing',
     difficulty: 'intermediate',
     learnTime: '30 min',
@@ -424,7 +414,7 @@ const SKILLS = [
   },
 
   {
-    id: '2.11', category: 'knots', icon: '🪢',
+    id: '2.11', category: 'knots', icon: 'knot',
     title: 'Improvised Rope Making',
     difficulty: 'intermediate',
     learnTime: '2 hrs to produce usable rope',
@@ -450,7 +440,7 @@ const SKILLS = [
   // ── NAVIGATION ────────────────────────────────────────────────────────────────
 
   {
-    id: '3.1', category: 'navigation', icon: '🧭',
+    id: '3.1', category: 'navigation', icon: 'compass',
     title: 'Using a Compass',
     difficulty: 'beginner',
     learnTime: '2 hrs',
@@ -479,7 +469,7 @@ const SKILLS = [
   },
 
   {
-    id: '3.2', category: 'navigation', icon: '🧭',
+    id: '3.2', category: 'navigation', icon: 'compass',
     title: 'Reading a Topographic Map',
     difficulty: 'intermediate',
     learnTime: '4 hrs',
@@ -504,7 +494,7 @@ const SKILLS = [
   },
 
   {
-    id: '3.3', category: 'navigation', icon: '🧭',
+    id: '3.3', category: 'navigation', icon: 'compass',
     title: 'Shadow Stick Navigation',
     difficulty: 'beginner',
     learnTime: '30 min (clear day required)',
@@ -528,7 +518,7 @@ const SKILLS = [
   },
 
   {
-    id: '3.4', category: 'navigation', icon: '🧭',
+    id: '3.4', category: 'navigation', icon: 'compass',
     title: 'Star Navigation',
     difficulty: 'intermediate',
     learnTime: '2 hrs (clear night required)',
@@ -552,7 +542,7 @@ const SKILLS = [
   },
 
   {
-    id: '3.5', category: 'navigation', icon: '🧭',
+    id: '3.5', category: 'navigation', icon: 'compass',
     title: 'Natural Navigation Signs',
     difficulty: 'intermediate',
     learnTime: '2 hrs field observation',
@@ -578,7 +568,7 @@ const SKILLS = [
   // ── FIRST AID ────────────────────────────────────────────────────────────────
 
   {
-    id: '4.1', category: 'first-aid', icon: '🩺',
+    id: '4.1', category: 'first-aid', icon: 'firstaid',
     title: 'Stopping Severe Bleeding',
     difficulty: 'beginner',
     learnTime: '1 hr (practice on training pad)',
@@ -602,7 +592,7 @@ const SKILLS = [
   },
 
   {
-    id: '4.2', category: 'first-aid', icon: '🩺',
+    id: '4.2', category: 'first-aid', icon: 'firstaid',
     title: 'CPR',
     difficulty: 'beginner',
     learnTime: '2 hrs with practice manikin',
@@ -628,7 +618,7 @@ const SKILLS = [
   },
 
   {
-    id: '4.3', category: 'first-aid', icon: '🩺',
+    id: '4.3', category: 'first-aid', icon: 'firstaid',
     title: 'Choking Response',
     difficulty: 'beginner',
     learnTime: '1 hr',
@@ -653,7 +643,7 @@ const SKILLS = [
   },
 
   {
-    id: '4.4', category: 'first-aid', icon: '🩺',
+    id: '4.4', category: 'first-aid', icon: 'firstaid',
     title: 'Recovery Position',
     difficulty: 'beginner',
     learnTime: '30 min',
@@ -677,7 +667,7 @@ const SKILLS = [
   },
 
   {
-    id: '4.5', category: 'first-aid', icon: '🩺',
+    id: '4.5', category: 'first-aid', icon: 'firstaid',
     title: 'Fracture Splinting',
     difficulty: 'intermediate',
     learnTime: '2 hrs',
@@ -702,7 +692,7 @@ const SKILLS = [
   },
 
   {
-    id: '4.6', category: 'first-aid', icon: '🩺',
+    id: '4.6', category: 'first-aid', icon: 'firstaid',
     title: 'Wound Closure',
     difficulty: 'intermediate',
     learnTime: '3 hrs',
@@ -728,7 +718,7 @@ const SKILLS = [
   // ── HUNTING & FISHING ────────────────────────────────────────────────────────
 
   {
-    id: '5.1', category: 'hunting', icon: '🎣',
+    id: '5.1', category: 'hunting', icon: 'hunting',
     title: 'Snare Setting',
     difficulty: 'intermediate',
     learnTime: '4 hrs field practice',
@@ -752,7 +742,7 @@ const SKILLS = [
   },
 
   {
-    id: '5.2', category: 'hunting', icon: '🎣',
+    id: '5.2', category: 'hunting', icon: 'hunting',
     title: 'Figure-4 Deadfall Trap',
     difficulty: 'advanced',
     learnTime: '8 hrs carving and setting practice',
@@ -776,7 +766,7 @@ const SKILLS = [
   },
 
   {
-    id: '5.3', category: 'hunting', icon: '🎣',
+    id: '5.3', category: 'hunting', icon: 'hunting',
     title: 'Field Dressing a Rabbit',
     difficulty: 'advanced',
     learnTime: 'supervised first attempt + practice',
@@ -800,7 +790,7 @@ const SKILLS = [
   },
 
   {
-    id: '5.4', category: 'hunting', icon: '🎣',
+    id: '5.4', category: 'hunting', icon: 'hunting',
     title: 'Improvised Fishing',
     difficulty: 'intermediate',
     learnTime: '4 hrs field practice',
@@ -826,7 +816,7 @@ const SKILLS = [
   // ── PLANT ID ──────────────────────────────────────────────────────────────────
 
   {
-    id: '6.1', category: 'plants', icon: '🌿',
+    id: '6.1', category: 'plants', icon: 'leaf',
     title: 'Universal Edibility Test',
     difficulty: 'beginner',
     learnTime: '24+ hours per plant (the process takes time)',
@@ -851,7 +841,7 @@ const SKILLS = [
   },
 
   {
-    id: '6.2', category: 'plants', icon: '🌿',
+    id: '6.2', category: 'plants', icon: 'leaf',
     title: 'Ten Essential Plants',
     difficulty: 'beginner',
     learnTime: '2 hrs field study per plant group',
@@ -881,7 +871,7 @@ const SKILLS = [
   // ── CONSTRUCTION ─────────────────────────────────────────────────────────────
 
   {
-    id: '7.1', category: 'construction', icon: '🪓',
+    id: '7.1', category: 'construction', icon: 'axe',
     title: 'Basic Hand Tools',
     difficulty: 'beginner',
     learnTime: '2 hrs supervised use',
@@ -904,7 +894,7 @@ const SKILLS = [
   },
 
   {
-    id: '7.2', category: 'construction', icon: '🪓',
+    id: '7.2', category: 'construction', icon: 'axe',
     title: 'Splitting and Preparing Timber',
     difficulty: 'beginner',
     learnTime: '2 hrs practical',
@@ -927,7 +917,7 @@ const SKILLS = [
   },
 
   {
-    id: '7.3', category: 'construction', icon: '🪓',
+    id: '7.3', category: 'construction', icon: 'axe',
     title: 'Basic Masonry',
     difficulty: 'intermediate',
     learnTime: '4 hrs practical',
@@ -951,7 +941,7 @@ const SKILLS = [
   },
 
   {
-    id: '7.4', category: 'construction', icon: '🪓',
+    id: '7.4', category: 'construction', icon: 'axe',
     title: 'Thatching Basics',
     difficulty: 'advanced',
     learnTime: '2 days minimum for a small area',
@@ -975,7 +965,7 @@ const SKILLS = [
   },
 
   {
-    id: '7.5', category: 'construction', icon: '🪓',
+    id: '7.5', category: 'construction', icon: 'axe',
     title: 'Sharpening a Blade',
     difficulty: 'beginner',
     learnTime: '30 min to grasp; a lifetime to master',

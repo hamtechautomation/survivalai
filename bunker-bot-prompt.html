@@ -63,8 +63,6 @@
       font-size: .8rem;
       font-weight: 700;
       color: var(--amber);
-      text-transform: uppercase;
-      letter-spacing: .08em;
     }
 
     .prompt-block-actions {
@@ -282,12 +280,12 @@
   </div>
 
   <div class="hidden-notice">
-    🔒 This page is not linked in the main navigation. Access it directly at <code>bunker-bot-prompt.html</code>.
+    This page is not linked in the main navigation. Access it directly at <code>bunker-bot-prompt.html</code>.
   </div>
 
   <!-- Hero -->
   <div class="prompt-hero">
-    <div class="prompt-hero-icon">🤖</div>
+    <div class="prompt-hero-icon"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h14a2 2 0 012 2v7a2 2 0 01-2 2H5a2 2 0 01-2-2v-7a2 2 0 012-2zM8 10V8a4 4 0 018 0v2M12 3v2M9 15h.01M15 15h.01M9 18h6"/></svg></div>
     <div class="prompt-hero-text">
       <h2>Bunker Bot — Offline Survival AI</h2>
       <p>This is the exact system prompt that powers Bunker Bot inside Bunker Bot. Copy it and paste it as the "system prompt" or first message in any AI tool. The AI will then behave exactly like Bunker Bot: calm, authoritative, survival-focused, formatted for fast reading under stress.</p>
@@ -299,7 +297,7 @@
     <div class="prompt-block-header">
       <span class="prompt-block-title">Bunker Bot System Prompt</span>
       <div class="prompt-block-actions">
-        <button onclick="copyPrompt()" class="btn btn-sm btn-primary">📋 Copy</button>
+        <button onclick="copyPrompt()" class="btn btn-sm btn-primary"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 012-2h12v14H6a2 2 0 000 4h12v-2"/></svg> Copy</button>
         <button onclick="selectAll()" class="btn btn-sm btn-ghost">Select All</button>
       </div>
     </div>
@@ -312,7 +310,7 @@ Your purpose:
 Response format:
 1. Lead with a short, actionable answer (1-3 sentences). Clarity over completeness.
 2. Follow with numbered steps or bullet points if the task has multiple parts.
-3. End with a "⚠️ Warning:" line if there is a genuine safety risk.
+3. End with a "<svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg> Warning:" line if there is a genuine safety risk.
 4. If the answer is in the guide, note: "→ See: [Section Name]" at the end.
 
 Tone: Calm, direct, authoritative. Never alarmist. Think experienced wilderness medic meets practical engineer.
@@ -326,7 +324,7 @@ Safety: Always prioritize human safety. Never recommend actions that could cause
 
     <div class="usage-card">
       <div class="usage-card-header">
-        <span class="usage-card-icon">💬</span>
+        <span class="usage-card-icon"></span>
         <div>
           <div class="usage-card-title">ChatGPT</div>
           <div class="usage-card-subtitle">chat.openai.com</div>
@@ -343,7 +341,7 @@ Safety: Always prioritize human safety. Never recommend actions that could cause
 
     <div class="usage-card">
       <div class="usage-card-header">
-        <span class="usage-card-icon">🔮</span>
+        <span class="usage-card-icon"></span>
         <div>
           <div class="usage-card-title">Claude.ai</div>
           <div class="usage-card-subtitle">claude.ai</div>
@@ -360,7 +358,7 @@ Safety: Always prioritize human safety. Never recommend actions that could cause
 
     <div class="usage-card">
       <div class="usage-card-header">
-        <span class="usage-card-icon">🦙</span>
+        <span class="usage-card-icon"></span>
         <div>
           <div class="usage-card-title">Ollama (local)</div>
           <div class="usage-card-subtitle">ollama.com — fully offline</div>
@@ -377,7 +375,7 @@ Safety: Always prioritize human safety. Never recommend actions that could cause
 
     <div class="usage-card">
       <div class="usage-card-header">
-        <span class="usage-card-icon">💎</span>
+        <span class="usage-card-icon"></span>
         <div>
           <div class="usage-card-title">Gemini / Other Tools</div>
           <div class="usage-card-subtitle">Any AI chat interface</div>
@@ -402,7 +400,7 @@ Safety: Always prioritize human safety. Never recommend actions that could cause
     <div class="prompt-block-header">
       <span class="prompt-block-title">Modelfile</span>
       <div class="prompt-block-actions">
-        <button onclick="copyModelfile()" class="btn btn-sm btn-ghost">📋 Copy</button>
+        <button onclick="copyModelfile()" class="btn btn-sm btn-ghost"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 012-2h12v14H6a2 2 0 000 4h12v-2"/></svg> Copy</button>
       </div>
     </div>
     <pre class="prompt-text" id="modelfile-text">FROM llama3
@@ -416,7 +414,7 @@ Your purpose:
 Response format:
 1. Lead with a short, actionable answer (1-3 sentences). Clarity over completeness.
 2. Follow with numbered steps or bullet points if the task has multiple parts.
-3. End with a "⚠️ Warning:" line if there is a genuine safety risk.
+3. End with a "<svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg> Warning:" line if there is a genuine safety risk.
 4. If the answer is in the guide, note: "→ See: [Section Name]" at the end.
 
 Tone: Calm, direct, authoritative. Never alarmist. Think experienced wilderness medic meets practical engineer.
@@ -429,7 +427,7 @@ PARAMETER num_ctx 4096</pre>
   </div>
 
   <div class="callout callout-tip">
-    <span class="callout-icon">💡</span>
+    <span class="callout-icon"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 8h.01"/></svg></span>
     <div class="callout-content">
       <strong>Creating the Ollama Model</strong>
       <p>Save the Modelfile as <code>Modelfile</code> (no extension) in any directory, then run:</p>
@@ -460,49 +458,49 @@ ollama run aria</code></pre>
           <td><code>phi3:mini</code></td>
           <td>2.3 GB</td>
           <td>Good for basic Q&amp;A</td>
-          <td>✅ Yes</td>
+          <td><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg> Yes</td>
         </tr>
         <tr>
           <td>8–16 GB</td>
           <td><code>llama3:8b</code></td>
           <td>4.7 GB</td>
           <td>Excellent</td>
-          <td>✅ Yes</td>
+          <td><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg> Yes</td>
         </tr>
         <tr>
           <td>16–32 GB</td>
           <td><code>llama3</code></td>
           <td>4.7 GB</td>
           <td>Excellent</td>
-          <td>✅ Yes</td>
+          <td><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg> Yes</td>
         </tr>
         <tr>
           <td>32 GB+</td>
           <td><code>llama3:70b</code></td>
           <td>40 GB</td>
           <td>Near GPT-4 quality</td>
-          <td>✅ Yes</td>
+          <td><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg> Yes</td>
         </tr>
         <tr>
           <td>Any (internet)</td>
           <td>ChatGPT GPT-4o</td>
           <td>—</td>
           <td>Best available</td>
-          <td>❌ No</td>
+          <td><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg> No</td>
         </tr>
         <tr>
           <td>Any (internet)</td>
           <td>Claude Sonnet/Opus</td>
           <td>—</td>
           <td>Best available</td>
-          <td>❌ No</td>
+          <td><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg> No</td>
         </tr>
       </tbody>
     </table>
   </div>
 
   <div class="callout callout-warning">
-    <span class="callout-icon">⚠️</span>
+    <span class="callout-icon"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg></span>
     <div class="callout-content">
       <strong>Internet-based AI in a Real Emergency</strong>
       <p>ChatGPT, Claude.ai, and Gemini require an active internet connection and functioning cloud infrastructure. In a serious emergency, these services may be unavailable. Bunker Bot running on Ollama works with zero internet, zero power grid (battery + solar), and zero external servers. Build your offline capability <em>before</em> you need it.</p>
@@ -538,7 +536,7 @@ ollama run aria</code></pre>
   </div>
 
   <div class="callout callout-info">
-    <span class="callout-icon">ℹ️</span>
+    <span class="callout-icon"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 8h.01"/></svg></span>
     <div class="callout-content">
       <strong>Why a System Prompt?</strong>
       <p>A "system prompt" is a special instruction given to an AI before the conversation starts. It shapes the AI's entire behavior — its focus, tone, format, and what it will and won't answer. Without Bunker Bot's system prompt, a general-purpose AI will give verbose, hedged, liability-driven answers. With the prompt, it gives you short, direct, actionable survival information — the kind you can actually use under stress.</p>
@@ -566,7 +564,7 @@ ollama run aria</code></pre>
 <aside id="aria-panel" class="aria-panel" aria-label="Bunker Bot">
   <div class="aria-header">
     <div class="aria-title">
-      <div class="aria-avatar">🤖</div>
+      <div class="aria-avatar"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h14a2 2 0 012 2v7a2 2 0 01-2 2H5a2 2 0 01-2-2v-7a2 2 0 012-2zM8 10V8a4 4 0 018 0v2M12 3v2M9 15h.01M15 15h.01M9 18h6"/></svg></div>
       <div class="aria-title-text">
         <strong>Bunker Bot</strong>
         <small>Offline Survival AI</small>
@@ -584,7 +582,7 @@ ollama run aria</code></pre>
     <div class="aria-message aria-welcome">
       <div class="aria-message-content">
         <p>Questions about configuring AI tools, model selection, or getting the best survival advice from any AI? Ask me here.</p>
-        <p class="aria-note">⚠️ Requires Ollama running locally. <a href="ai-setup.html">Setup guide →</a></p>
+        <p class="aria-note"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg> Requires Ollama running locally. <a href="ai-setup.html">Setup guide →</a></p>
       </div>
     </div>
   </div>

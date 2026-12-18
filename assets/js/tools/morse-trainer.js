@@ -79,7 +79,7 @@
       translate: function () {
         body.innerHTML = '<div class="bb-row"><div class="bb-field" style="flex:3 1 260px"><label for="mo-in">Text to send</label><input id="mo-in" type="text" value="SOS" maxlength="120" autocomplete="off"></div>' +
           '<div class="bb-lamp" aria-hidden="true"></div></div>' +
-          '<div class="bb-card bb-mo-out" aria-live="polite"></div><div class="bb-actions"><button class="bb-primary b-play">▶ Play</button><button class="b-stop">■ Stop</button><button class="b-loop">🔁 Repeat until stopped</button></div>';
+          '<div class="bb-card bb-mo-out" aria-live="polite"></div><div class="bb-actions"><button class="bb-primary b-play">Play</button><button class="b-stop">■ Stop</button><button class="b-loop">Repeat until stopped</button></div>';
         var inp = body.querySelector('input'), out = body.querySelector('.bb-mo-out'), lamp = body.querySelector('.bb-lamp');
         function render() { var w = inp.value.toUpperCase().split(/\s+/).filter(Boolean); out.innerHTML = w.map(function (word) { return word === 'SOS' ? '<span class="bb-mo-w"><b>SOS</b> <code aria-label="' + spoken('...---...') + '">' + pretty('...---...') + '</code></span>' : '<span class="bb-mo-w">' + word.split('').map(function (c) { return CODE[c] ? '<span class="bb-mo-c"><b>' + c + '</b><code aria-label="' + spoken(CODE[c]) + '">' + pretty(CODE[c]) + '</code></span>' : ''; }).join('') + '</span>'; }).join('<span class="bb-mo-sep">/</span>') || '<span class="bb-lbl">Type something…</span>'; }
         inp.addEventListener('input', render); render();
@@ -112,13 +112,13 @@
           '<div class="bb-grid"><div class="bb-stat"><b class="l-lv"></b><span>Letters unlocked</span></div><div class="bb-stat"><b class="l-acc">–</b><span>Accuracy (last 20)</span></div><div class="bb-stat"><b class="l-set" style="font-size:16px;word-break:break-all"></b><span>Your letters</span></div></div>' +
           '<div class="bb-card" style="margin-top:10px;text-align:center"><div class="bb-lbl">Press Play, then type the character you heard</div><div class="l-fb bb-mo-big" aria-live="polite">&nbsp;</div>' +
           '<input type="text" class="l-in" maxlength="1" autocomplete="off" autocapitalize="characters" aria-label="Your answer" style="max-width:90px;text-align:center;font-size:24px;margin:6px auto;display:block"></div>' +
-          '<div class="bb-actions"><button class="bb-primary l-play">▶ Play next</button><button class="l-rep">↺ Repeat</button><button class="l-reset">Reset progress</button></div>';
+          '<div class="bb-actions"><button class="bb-primary l-play">Play next</button><button class="l-rep">↺ Repeat</button><button class="l-reset">Reset progress</button></div>';
         var hist = store('hist') || [], cur = null, lv = Math.max(2, state.level);
         var fb = body.querySelector('.l-fb'), inp = body.querySelector('.l-in');
         function set() { return KOCH.slice(0, lv); }
         function stats() { var h = hist.slice(-20); var acc = h.length ? Math.round(100 * h.filter(Boolean).length / h.length) : null;
           body.querySelector('.l-lv').textContent = lv + ' / ' + KOCH.length; body.querySelector('.l-acc').textContent = acc == null ? '–' : acc + '%'; body.querySelector('.l-set').textContent = set().join(' ');
-          if (h.length >= 20 && acc >= 90 && lv < KOCH.length) { lv++; state.level = lv; store('level', lv); hist = []; store('hist', hist); fb.innerHTML = '🎉 New letter unlocked: <b>' + KOCH[lv - 1] + '</b> <code>' + pretty(CODE[KOCH[lv - 1]]) + '</code>'; setTimeout(function () { play(KOCH[lv - 1]); }, 600); stats(); } }
+          if (h.length >= 20 && acc >= 90 && lv < KOCH.length) { lv++; state.level = lv; store('level', lv); hist = []; store('hist', hist); fb.innerHTML = 'New letter unlocked: <b>' + KOCH[lv - 1] + '</b> <code>' + pretty(CODE[KOCH[lv - 1]]) + '</code>'; setTimeout(function () { play(KOCH[lv - 1]); }, 600); stats(); } }
         function next() { var s = set(); var pool = s.concat([s[s.length - 1], s[s.length - 1]]); cur = pool[Math.floor(Math.random() * pool.length)]; fb.innerHTML = '…'; inp.value = ''; inp.focus(); play(cur); }
         inp.addEventListener('input', function () { if (!cur || !inp.value) return; var a = inp.value.toUpperCase(), ok = a === cur; hist.push(ok); store('hist', hist.slice(-40));
           fb.innerHTML = (ok ? '✓ ' : '✗ ') + '<b>' + cur + '</b> <code>' + pretty(CODE[cur]) + '</code>' + (ok ? '' : ' (you typed ' + a.replace(/</g, '') + ')'); cur = null; stats(); setTimeout(next, ok ? 700 : 1600); });

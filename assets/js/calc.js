@@ -180,7 +180,7 @@
         (view === 'house' ? field(u + 'o', 'Overhang: <b data-o="ov"></b> of window height', '<input id="' + u + 'o" type="range" min="0" max="1.5" step="0.05" value="0.55">') : '') +
       '</div>' +
       '<label class="calc-slide" for="' + u + 't"><span class="calc-l">Sun time: <b data-o="time"></b> <span class="calc-hint" style="display:inline">(noon = sun highest; your clock may differ by an hour or more)</span></span><input id="' + u + 't" type="range" min="0" max="24" step="0.05" value="10"></label>' +
-      '<div class="calc-btns"><button type="button" class="dg-ctl-btn" data-a="play">▶ Play the day</button><button type="button" class="dg-ctl-btn" data-a="sum">Midsummer</button><button type="button" class="dg-ctl-btn" data-a="win">Midwinter</button><button type="button" class="dg-ctl-btn" data-a="now">Today</button></div>' +
+      '<div class="calc-btns"><button type="button" class="dg-ctl-btn" data-a="play">Play the day</button><button type="button" class="dg-ctl-btn" data-a="sum">Midsummer</button><button type="button" class="dg-ctl-btn" data-a="win">Midwinter</button><button type="button" class="dg-ctl-btn" data-a="now">Today</button></div>' +
       '<svg class="calc-chart calc-sun" viewBox="0 0 444 214" role="img" aria-label="Sun path and ' + (view === 'house' ? 'window shading' : 'shadow stick') + '"></svg>' +
       '<div class="calc-outs">' + out('alt', 'Sun height', 'calc-big') + out('dir', 'Sun direction') + out('rise', 'Sunrise · sunset (sun time)') +
         (view === 'house' ? out('win', 'Window in sun at noon') : out('sh', 'Shadow of a 1 m stick')) + '</div>';
@@ -257,7 +257,7 @@
       const sh = $(box, '[data-o=sh]'); if (sh) sh.textContent = up && P.alt > 1 ? (1 / Math.tan(P.alt * R)).toFixed(1) + ' m, pointing ' + compass(P.az + 180) : '—';
     }
     let raf = null; const playB = $(box, '[data-a=play]');
-    const stop = () => { if (raf) cancelAnimationFrame(raf); raf = null; playB.textContent = '▶ Play the day'; };
+    const stop = () => { if (raf) cancelAnimationFrame(raf); raf = null; playB.textContent = 'Play the day'; };
     $(box, '.calc-btns').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       const S = +lat.value < 0;
@@ -267,7 +267,7 @@
       else if (raf) { stop(); return; }
       else {
         const dl = dayLen(+lat.value, +dt.value), a = dl >= 24 ? 0 : 12 - dl / 2, z = dl >= 24 ? 24 : 12 + dl / 2, t0 = performance.now();
-        playB.textContent = '❚❚ Pause';
+        playB.textContent = 'Pause';
         const step = now => { const f = Math.min(1, (now - t0) / 8000); tm.value = a + (z - a) * f; draw(); if (f < 1) raf = requestAnimationFrame(step); else stop(); };
         raf = requestAnimationFrame(step); return;
       }
@@ -292,12 +292,12 @@
       '<div class="mo-top"><div class="mo-lamp" aria-hidden="true"><i></i></div><div class="mo-main">' +
         field(u + 'x', 'Message', '<input id="' + u + 'x" type="text" maxlength="60" value="SOS" autocomplete="off" autocapitalize="characters" spellcheck="false">') +
         '<div class="mo-code" aria-live="off"></div>' +
-        '<div class="calc-btns"><button type="button" class="dg-ctl-btn" data-a="play">▶ Play</button><button type="button" class="dg-ctl-btn" data-a="sos">SOS</button>' +
+        '<div class="calc-btns"><button type="button" class="dg-ctl-btn" data-a="play">Play</button><button type="button" class="dg-ctl-btn" data-a="sos">SOS</button>' +
         '<button type="button" class="dg-ctl-btn" data-a="loop" aria-pressed="false">↻ Repeat</button><button type="button" class="dg-ctl-btn" data-a="torch">Full-screen lamp</button></div>' +
         field(u + 'w', 'Speed: <b data-o="wpm"></b> words a minute', '<input id="' + u + 'w" type="range" min="5" max="25" step="1" value="12">') +
         '<label class="mo-snd"><input type="checkbox" checked data-a="sound"> sound</label>' +
       '</div></div>' +
-      '<div class="mo-game"><p class="calc-l">Listen and decode</p><div class="calc-btns"><button type="button" class="dg-ctl-btn" data-g="new">▶ New letter</button><button type="button" class="dg-ctl-btn" data-g="again">↻ Again</button>' +
+      '<div class="mo-game"><p class="calc-l">Listen and decode</p><div class="calc-btns"><button type="button" class="dg-ctl-btn" data-g="new">New letter</button><button type="button" class="dg-ctl-btn" data-g="again">↻ Again</button>' +
         select(u + 'lv', [['ETIANMSO', 'Easy: E T I A N M S O'], ['ETIANMSOURDKWGHVFLPJBXCYZQ', 'All letters'], ['0123456789', 'Numbers']], 'ETIANMSO') + '</div>' +
         '<div class="mo-keys"></div><p class="mo-res" aria-live="polite">Press <b>New letter</b>, listen, then tap what you heard.</p></div>';
     const tx = $(box, '#' + u + 'x'), wpm = $(box, '#' + u + 'w'), code = $(box, '.mo-code'), lamp = $(box, '.mo-lamp'), snd = $(box, '[data-a=sound]'), lv = $(box, '#' + u + 'lv');
@@ -307,7 +307,7 @@
       $(box, '[data-o=wpm]').textContent = wpm.value;
       code.innerHTML = tx.value.toUpperCase().split('').map((c, i) => c === ' ' ? '<span class="mo-sp"></span>' : MORSE[c] ? '<span class="mo-ch" data-i="' + i + '"><b>' + c + '</b>' + MORSE[c].split('').map(x => '<i class="' + (x === '.' ? 'mo-dot' : 'mo-dash') + '"></i>').join('') + '</span>' : '').join('');
     }
-    function clear() { timers.forEach(clearTimeout); timers = []; playing = false; setLight(false); code.querySelectorAll('.on').forEach(e => e.classList.remove('on')); $(box, '[data-a=play]').textContent = '▶ Play'; }
+    function clear() { timers.forEach(clearTimeout); timers = []; playing = false; setLight(false); code.querySelectorAll('.on').forEach(e => e.classList.remove('on')); $(box, '[data-a=play]').textContent = 'Play'; }
     function setLight(on) { lamp.classList.toggle('lit', on); if (torch) torch.classList.toggle('lit', on); }
     function beep(t, dur) {
       if (!snd.checked) return;
@@ -339,7 +339,7 @@
     }
     function play() {
       clear(); playing = true; $(box, '[data-a=play]').textContent = '■ Stop';
-      schedule(tx.value, () => { playing = false; $(box, '[data-a=play]').textContent = '▶ Play'; if (looping) play(); });
+      schedule(tx.value, () => { playing = false; $(box, '[data-a=play]').textContent = 'Play'; if (looping) play(); });
     }
     function openTorch() {
       torch = document.createElement('div'); torch.className = 'mo-torch'; torch.setAttribute('role', 'dialog'); torch.setAttribute('aria-label', 'Full-screen Morse lamp');
@@ -381,7 +381,7 @@
       if (ok) { game.right++; game.streak++; } else game.streak = 0;
       btn.classList.add(ok ? 'ok' : 'bad');
       const right = keys.querySelector('[data-k="' + game.cur + '"]'); if (right) right.classList.add('ok');
-      $(box, '.mo-res').innerHTML = (ok ? '<b class="mo-yes">Yes!</b> ' : '<b class="mo-no">No</b> — it was <b>' + game.cur + '</b> ') + '<span class="mo-pat">' + MORSE[game.cur].replace(/\./g, '·').replace(/-/g, '–') + '</span> · score ' + game.right + '/' + game.tries + (game.streak > 2 ? ' · streak ' + game.streak + ' 🔥' : '');
+      $(box, '.mo-res').innerHTML = (ok ? '<b class="mo-yes">Yes!</b> ' : '<b class="mo-no">No</b> — it was <b>' + game.cur + '</b> ') + '<span class="mo-pat">' + MORSE[game.cur].replace(/\./g, '·').replace(/-/g, '–') + '</span> · score ' + game.right + '/' + game.tries + (game.streak > 2 ? ' · streak ' + game.streak + '' : '');
       game.cur = null;
     }
     lv.addEventListener('input', drawKeys);
@@ -475,7 +475,7 @@
       if (run && visible) raf = requestAnimationFrame(tick); else last = null;
     }
     box.mcGo = x => { f = x; shown = -1; paint(); };            // lets a machine restart itself (e.g. after picking another fire lay)
-    const setBtn = () => { play.textContent = run ? '❚❚ Pause' : '▶ Run'; };
+    const setBtn = () => { play.textContent = run ? 'Pause' : 'Run'; };
     play.addEventListener('click', () => { run = !run; setBtn(); if (run && !raf) raf = requestAnimationFrame(tick); });
     $(box, '.mc-step').addEventListener('click', () => { run = false; setBtn(); const k = (stageOf(f) + 1) % stages.length; f = stages[k] + 0.001; paint(); });
     if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && run && !raf) { last = null; raf = requestAnimationFrame(tick); } }).observe(svg);
@@ -515,7 +515,7 @@
         g += '<circle class="dg-panel" cx="' + cx + '" cy="' + cy + '" r="48"/><circle class="dg-line" cx="' + cx + '" cy="' + cy + '" r="48" fill="none"/>';
         g += '<path class="dg-wood" d="M' + P(cx - 5, cy) + ' L' + P(kx - 5, ky) + ' L' + P(kx + 5, ky) + ' L' + P(cx + 5, cy) + ' Z" opacity=".9"/>';
         g += '<path class="dg-line" style="stroke-width:7" d="M' + P(kx, ky) + ' L' + P(cx, pinY) + '"/><circle class="dg-keyf" cx="' + cx + '" cy="' + pinY.toFixed(1) + '" r="4"/><circle class="dg-keyf" cx="' + kx.toFixed(1) + '" cy="' + ky.toFixed(1) + '" r="4.5"/><circle class="dg-line" cx="' + cx + '" cy="' + cy + '" r="5"/>';
-        g += TX(330, 120, 'piston', 'dg-tb') + TX(330, 200, 'connecting rod', 'dg-ts') + TX(330, 264, 'crankshaft', 'dg-ts') + TX(36, 120, 'cylinder', 'dg-ts') + TX(36, 60, 'spark plug ↘', 'dg-ts');
+        g += TX(330, 120, 'piston', 'dg-tb') + TX(330, 200, 'connecting rod', 'dg-ts') + TX(330, 264, 'crankshaft', 'dg-ts') + TX(36, 120, 'cylinder', 'dg-ts') + TX(36, 60, 'spark plug →', 'dg-ts');
         g += TX(222, 316, 'crank ' + Math.round(th % 720) + '° of 720°', 'dg-ts', 'mid');
         return g;
       } });
@@ -825,7 +825,7 @@
     box.innerHTML =
       '<p class="calc-title">The year at a glance</p><p class="calc-sub">Turn the dial: what to forage, sow, store and get ready for each month, from this guide’s calendars (UK timings).</p>' +
       '<div class="sw-wrap"><svg class="sw-dial" viewBox="0 0 320 320" role="slider" tabindex="0" aria-label="Month" aria-valuemin="1" aria-valuemax="12"></svg>' +
-      '<div class="sw-cards"><div class="sw-head"><button type="button" class="dg-ctl-btn" data-a="prev" aria-label="Previous month">◀</button><b class="sw-month"></b><button type="button" class="dg-ctl-btn" data-a="next" aria-label="Next month">▶</button><button type="button" class="dg-ctl-btn" data-a="now">This month</button></div>' +
+      '<div class="sw-cards"><div class="sw-head"><button type="button" class="dg-ctl-btn" data-a="prev" aria-label="Previous month">←</button><b class="sw-month"></b><button type="button" class="dg-ctl-btn" data-a="next" aria-label="Next month">→</button><button type="button" class="dg-ctl-btn" data-a="now">This month</button></div>' +
       '<div class="sw-card sw-forage"><p class="sw-t">Forage</p><p class="sw-x" data-o="f"></p><p class="sw-chips" data-o="fp"></p></div>' +
       '<div class="sw-card sw-grow"><p class="sw-t">Grow <label class="sw-zone"><input type="checkbox" data-a="mild"> milder area</label></p><ul class="sw-x" data-o="g"></ul></div>' +
       '<div class="sw-card sw-store"><p class="sw-t">Store</p><p class="sw-x" data-o="s"></p></div>' +
@@ -913,7 +913,7 @@
       L = [{ n: 'Spindle and hub', t: 'A car or trailer wheel hub on its stub axle: its bearings carry everything that spins. The spindle bolts to the yaw head on top of the tower.', d: () => cyl(0, 0, 0, 3, 9, 'ex-metal') + cyl(0, 0, 9, 5.5, 1.6, 'ex-metal'), z: 6 },
            { n: 'Rear magnet rotor', t: 'A steel disc (6–10 mm) with neodymium block magnets glued in a ring, poles alternating north–south, and cast in resin. The steel carries the magnetism behind the magnets. Usual pattern: 12 magnets with 9 coils.', d: () => cyl(0, 0, 11, 15, 1.2, 'ex-metal') + ring(12, 11.4, ([x, y, i]) => ibox(x - 1.7, y - 1.7, 12.2, 3.4, 3.4, 1, i % 2 ? 'ex-magS' : 'ex-magN')), z: 12.5 },
            { n: 'Stator: coils in resin', t: 'Coils of enamelled copper wire, cast in resin with glass cloth. It never turns: it is bolted to the frame between the two rotors. The coils are joined in three phases, giving three wires to a 3-phase bridge rectifier and then the battery. This is where the power is made.', d: () => cyl(0, 0, 15, 15.6, 2.2, 'ex-resin', .3) + ring(9, 11.2, ([x, y]) => coil(x, y, 17.2)), z: 16 },
-           { n: 'Front magnet rotor', t: 'A second magnet disc, its magnets facing down at the stator, each opposite a magnet of the other pole so the field passes straight through the coils. A few millimetres of air gap each side. ⚠ Magnets this strong slam together and crush fingers: lower the rotor on long jacking screws, never by hand.', d: () => cyl(0, 0, 19.5, 15, 1.2, 'ex-metal', .3) + ring(4, 7.5, ([x, y]) => ibox(x - .5, y - .5, 20.7, 1, 1, 2.2, 'ex-metal')), z: 20.3 },
+           { n: 'Front magnet rotor', t: 'A second magnet disc, its magnets facing down at the stator, each opposite a magnet of the other pole so the field passes straight through the coils. A few millimetres of air gap each side. Magnets this strong slam together and crush fingers: lower the rotor on long jacking screws, never by hand.', d: () => cyl(0, 0, 19.5, 15, 1.2, 'ex-metal', .3) + ring(4, 7.5, ([x, y]) => ibox(x - .5, y - .5, 20.7, 1, 1, 2.2, 'ex-metal')), z: 20.3 },
            { n: 'Blades', t: 'Three carved wooden blades bolted to the front rotor. The rotor’s diameter sets the power: about 0.15 × D² × v³ watts, so a 2.4 m rotor in a 5 m/s wind gives about 110 W, and in 10 m/s about 860 W.', d: () => [0, 2.094, 4.189].map(a => blade(a + .4, 23)).join('') + cyl(0, 0, 23, 4.5, 1.4, 'ex-metal'), z: 24 }];
     } else {
       title = 'Biosand filter, taken apart'; sub = 'Layers from the page, to scale in height. Tap “Take it apart”, then tap a part.'; oy = 356; gap = 42;
@@ -983,7 +983,7 @@
     let lat = 51.5, lon = Math.round(tzLon), A = 0, h = 25, off = 0, live = false, fov = 100, lastV = null;
     box.innerHTML =
       '<p class="calc-title">Constellation finder</p><p class="calc-sub">Hold your phone up to the night sky and the chart turns to match it. On a computer, drag the sky or use the buttons. Works offline.</p>' +
-      '<div class="calc-btns"><button type="button" class="dg-ctl-btn sk-live" aria-pressed="false">📱 Use phone compass</button>' +
+      '<div class="calc-btns"><button type="button" class="dg-ctl-btn sk-live" aria-pressed="false">Use phone compass</button>' +
         ['N', 'E', 'S', 'W'].map((d, i) => '<button type="button" class="dg-ctl-btn sk-dir" data-a="' + i * 90 + '">' + d + '</button>').join('') +
         '<button type="button" class="dg-ctl-btn sk-up">Overhead</button></div>' +
       '<svg class="calc-chart sk-svg no-flip" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="The sky in the direction you are looking" tabindex="0"></svg>' +
@@ -1042,7 +1042,7 @@
     }
     let pend = false; const redraw = () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; draw(); }); } };
     const setView = (a, al) => { A = ((a % 360) + 360) % 360; h = Math.max(-20, Math.min(90, al)); redraw(); };
-    const stopLive = () => { if (!live) return; live = false; lb.setAttribute('aria-pressed', 'false'); lb.textContent = '📱 Use phone compass'; window.removeEventListener('deviceorientationabsolute', onOri); window.removeEventListener('deviceorientation', onOri); };
+    const stopLive = () => { if (!live) return; live = false; lb.setAttribute('aria-pressed', 'false'); lb.textContent = 'Use phone compass'; window.removeEventListener('deviceorientationabsolute', onOri); window.removeEventListener('deviceorientation', onOri); };
     box.querySelectorAll('.sk-dir').forEach(b => b.addEventListener('click', () => { stopLive(); setView(+b.dataset.a, 25); }));
     $(box, '.sk-up').addEventListener('click', () => { stopLive(); setView(A, 90); });
     let drag = null;
@@ -1069,7 +1069,7 @@
           if (await DeviceOrientationEvent.requestPermission() !== 'granted') throw new Error('denied');
         }
         if (typeof DeviceOrientationEvent === 'undefined') throw new Error('none');
-        live = true; lastV = null; lb.setAttribute('aria-pressed', 'true'); lb.textContent = '📱 Following phone — tap to stop';
+        live = true; lastV = null; lb.setAttribute('aria-pressed', 'true'); lb.textContent = 'Following phone — tap to stop';
         if ('ondeviceorientationabsolute' in window) window.addEventListener('deviceorientationabsolute', onOri); else window.addEventListener('deviceorientation', onOri);
         setTimeout(() => { if (live && !lastV) { stopLive(); $(box, '.sk-read').textContent = 'No compass found on this device: drag the sky instead.'; } }, 2500);
       } catch (err) { $(box, '.sk-read').textContent = 'The compass was not allowed or is not there: drag the sky instead.'; }

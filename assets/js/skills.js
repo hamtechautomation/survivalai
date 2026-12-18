@@ -171,7 +171,7 @@
           '</div>',
           '<div class="skill-card-desc">' + esc(s.desc) + '</div>',
           '<div class="skill-card-actions">',
-            '<button class="skill-card-btn" onclick="skillsOpen(\'' + s.id + '\')">▶ Start Guide</button>',
+            '<button class="skill-card-btn" onclick="skillsOpen(\'' + s.id + '\')">Start Guide</button>',
           '</div>',
           (notes.mistake || notes.fastTrack ? [
             '<div class="skill-card-notes">',
@@ -286,17 +286,19 @@
       ? '<ul style="margin:var(--sp-sm) 0 0;padding-left:1.5rem">' + s.materials.map(function(m){ return '<li style="color:var(--text-1);font-size:.9rem">' + esc(m) + '</li>'; }).join('') + '</ul>'
       : '';
     return [
-      '<div class="sm-step-title">' + s.icon + ' ' + esc(s.title) + '</div>',
+      '<div class="sm-step-title">' + icon(s) + ' ' + esc(s.title) + '</div>',
       '<div class="skill-card-badges" style="margin-bottom:var(--sp-md)">' + diffBadge(s.difficulty) + '</div>',
       '<div class="sm-instruction">' + esc(s.desc) + '</div>',
-      '<div style="font-size:.8rem;color:var(--text-2);margin-bottom:var(--sp-xs)">⏱ Learn: ' + esc(s.learnTime) + '</div>',
-      (s.teachTime ? '<div style="font-size:.8rem;color:var(--text-2);margin-bottom:var(--sp-md)">👥 Teach: ' + esc(s.teachTime) + '</div>' : ''),
-      (s.materials.length ? '<div style="font-size:.82rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-top:var(--sp-md)">Materials needed</div>' + mats : ''),
+      '<div style="font-size:.8rem;color:var(--text-2);margin-bottom:var(--sp-xs)">Learn: ' + esc(s.learnTime) + '</div>',
+      (s.teachTime ? '<div style="font-size:.8rem;color:var(--text-2);margin-bottom:var(--sp-md)">Teach: ' + esc(s.teachTime) + '</div>' : ''),
+      (s.materials.length ? '<div style="font-size:.82rem;font-weight:700;color:var(--text-3);margin-top:var(--sp-md)">Materials needed</div>' + mats : ''),
       '<div style="margin-top:var(--sp-lg);padding:var(--sp-md);background:var(--bg-2);border:1px solid var(--border-hi);border-radius:8px;font-size:.85rem;color:var(--text-2)">',
         '<strong style="color:var(--amber)">This guide has ' + s.steps.length + ' steps.</strong> Tap Next to begin step-by-step. Or use ← → arrow keys.',
       '</div>',
     ].join('');
   }
+
+  function icon(s) { return window.iconHTML ? window.iconHTML(s.icon) : ''; }
 
   function renderStepBody(s, step, num) {
     var parts = [];
@@ -304,18 +306,18 @@
     parts.push('<div class="sm-step-title">' + esc(step.title) + '</div>');
     if (step.svg) {
       parts.push('<div class="sm-svg-wrap">' + step.svg + '</div>');
-    } else if (CAT_SVG[s.category]) {
-      parts.push('<div class="sm-svg-wrap" style="opacity:.25">' + CAT_SVG[s.category] + '</div>');
+    } else if (s.icon) {
+      parts.push('<div class="sm-svg-wrap sm-svg-icon" style="opacity:.25">' + icon(s) + '</div>');
     }
     parts.push('<div class="sm-instruction">' + esc(step.body) + '</div>');
     if (step.warning) {
-      parts.push('<div class="sm-warning"><strong>⚠ Warning</strong>' + esc(step.warning) + '</div>');
+      parts.push('<div class="sm-warning"><strong>Warning</strong>' + esc(step.warning) + '</div>');
     }
     if (step.timer) {
       parts.push(renderTimer(step.timer, step.timerLabel));
     }
     if (step.tip) {
-      parts.push('<div class="sm-tip"><strong>💡 Tip</strong>' + esc(step.tip) + '</div>');
+      parts.push('<div class="sm-tip"><strong>Tip</strong>' + esc(step.tip) + '</div>');
     }
     // CPR metronome placeholder
     if (s.id === '4.2' && num === 6) {
@@ -335,11 +337,11 @@
         '<div class="sm-complete-icon">✓</div>',
         '<h2>Guide Complete</h2>',
         '<div style="color:var(--text-2);font-size:.95rem;margin-bottom:var(--sp-md)">' + esc(s.title) + '</div>',
-        (s.competencyTest ? '<div style="background:var(--bg-2);border:1px solid var(--border-hi);border-radius:8px;padding:var(--sp-md);margin:var(--sp-md) auto;max-width:420px;font-size:.85rem;color:var(--text-1);text-align:left"><strong style="display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);margin-bottom:.4rem">Competency test</strong>' + esc(s.competencyTest) + '</div>' : ''),
+        (s.competencyTest ? '<div style="background:var(--bg-2);border:1px solid var(--border-hi);border-radius:8px;padding:var(--sp-md);margin:var(--sp-md) auto;max-width:420px;font-size:.85rem;color:var(--text-1);text-align:left"><strong style="display:block;font-size:.72rem;color:var(--text-3);margin-bottom:.4rem">Competency test</strong>' + esc(s.competencyTest) + '</div>' : ''),
         '<div class="sm-practice-count">Practised ' + pCount + ' time' + (pCount !== 1 ? 's' : '') + ' total</div>',
         '<div class="sm-complete-actions">',
-          '<button class="sm-action-btn primary" onclick="skillsLogPractice(\'' + s.id + '\')">📋 Log Practice Session</button>',
-          '<button class="sm-action-btn secondary" onclick="skillsLogTaught(\'' + s.id + '\')">👥 Mark as Taught (' + tCount + 'x)</button>',
+          '<button class="sm-action-btn primary" onclick="skillsLogPractice(\'' + s.id + '\')">Log Practice Session</button>',
+          '<button class="sm-action-btn secondary" onclick="skillsLogTaught(\'' + s.id + '\')">Mark as Taught (' + tCount + 'x)</button>',
         '</div>',
         '<div class="sm-competency">',
           '<div class="sm-competency-label">Self-rated competency</div>',
@@ -406,7 +408,7 @@
     if (typeof SharedProgress === 'undefined') return;
     var n = SharedProgress.incrementTaught(id);
     var btn = document.querySelector('.sm-action-btn.secondary');
-    if (btn) btn.textContent = '👥 Mark as Taught (' + n + 'x)';
+    if (btn) btn.textContent = 'Mark as Taught (' + n + 'x)';
     flashGreen(btn);
   };
 
@@ -423,7 +425,7 @@
         '<div class="sm-timer-label">' + esc(label || 'Timer') + '</div>',
         '<div class="sm-timer-display" id="sm-timer-display">' + fmtTime(seconds) + '</div>',
         '<div class="sm-timer-btns">',
-          '<button class="sm-timer-btn start" id="sm-timer-start" onclick="skillsTimerStart()">▶ Start</button>',
+          '<button class="sm-timer-btn start" id="sm-timer-start" onclick="skillsTimerStart()">Start</button>',
           '<button class="sm-timer-btn" onclick="skillsTimerReset()">↺ Reset</button>',
         '</div>',
       '</div>',
@@ -441,7 +443,7 @@
     var start = document.getElementById('sm-timer-start');
     if (!disp) return;
     disp.classList.add('running');
-    if (start) start.textContent = '⏸ Pause';
+    if (start) start.textContent = 'Pause';
     timerInterval = setInterval(function () {
       timerRemaining--;
       if (disp) disp.textContent = fmtTime(timerRemaining);
@@ -450,7 +452,7 @@
         disp.classList.remove('running');
         disp.classList.add('done');
         disp.textContent = '✓ Done';
-        if (start) start.textContent = '▶ Start';
+        if (start) start.textContent = 'Start';
         timerDone();
       }
     }, 1000);
@@ -464,7 +466,7 @@
       var disp = document.getElementById('sm-timer-display');
       if (disp) { disp.textContent = fmtTime(timerRemaining); disp.classList.remove('running','done'); }
       var start = document.getElementById('sm-timer-start');
-      if (start) start.textContent = '▶ Start';
+      if (start) start.textContent = 'Start';
     }
   };
 
@@ -504,7 +506,7 @@
         '<div class="sm-metro-pulse" id="sm-metro-pulse">PUSH</div>',
         '<div class="sm-metro-count" id="sm-metro-count">0</div>',
         '<div class="sm-timer-btns">',
-          '<button class="sm-timer-btn start" onclick="skillsMetroToggle()">▶ Start</button>',
+          '<button class="sm-timer-btn start" onclick="skillsMetroToggle()">Start</button>',
           '<button class="sm-timer-btn" onclick="skillsMetroReset()">↺ Reset</button>',
         '</div>',
       '</div>',
@@ -516,7 +518,7 @@
   window.skillsMetroToggle = function () {
     if (metroInterval) { stopMetro(); return; }
     var btn = document.querySelector('#sm-metro .start');
-    if (btn) btn.textContent = '⏸ Pause';
+    if (btn) btn.textContent = 'Pause';
     var ms = Math.round(60000 / 110); // ~545ms per beat
     metroInterval = setInterval(function () {
       metroCount++;
@@ -531,7 +533,7 @@
         setTimeout(function () {
           if (pulse) { pulse.textContent = 'PUSH'; pulse.style.background = ''; pulse.style.borderColor = ''; }
           var startBtn = document.querySelector('#sm-metro .start');
-          if (startBtn) startBtn.textContent = '▶ Start';
+          if (startBtn) startBtn.textContent = 'Start';
         }, 3500);
       }
     }, ms);
@@ -543,7 +545,7 @@
     var count = document.getElementById('sm-metro-count');
     if (count) count.textContent = '0';
     var btn = document.querySelector('#sm-metro .start');
-    if (btn) btn.textContent = '▶ Start';
+    if (btn) btn.textContent = 'Start';
     var pulse = document.getElementById('sm-metro-pulse');
     if (pulse) { pulse.textContent = 'PUSH'; pulse.style.background = ''; pulse.style.borderColor = ''; }
   };
@@ -551,7 +553,7 @@
   function stopMetro() {
     if (metroInterval) { clearInterval(metroInterval); metroInterval = null; }
     var btn = document.querySelector('#sm-metro .start');
-    if (btn) btn.textContent = '▶ Start';
+    if (btn) btn.textContent = 'Start';
   }
 
   // ── Print ─────────────────────────────────────────────────────────────────
@@ -565,7 +567,7 @@
 
     body.innerHTML = [
       '<div class="print-all-steps" style="padding:0">',
-        '<h2 style="margin-bottom:var(--sp-md)">' + s.icon + ' ' + esc(s.title) + ' — Skill ' + s.id + '</h2>',
+        '<h2 style="margin-bottom:var(--sp-md)">' + icon(s) + ' ' + esc(s.title) + ' — Skill ' + s.id + '</h2>',
         '<p style="color:var(--text-2);margin-bottom:var(--sp-md)">' + esc(s.desc) + '</p>',
         s.steps.map(function (step, i) {
           return [
@@ -573,7 +575,7 @@
               '<h3>Step ' + (i + 1) + ': ' + esc(step.title) + '</h3>',
               (step.svg ? '<div style="margin:var(--sp-sm) 0">' + step.svg + '</div>' : ''),
               '<p>' + esc(step.body) + '</p>',
-              (step.warning ? '<p style="color:#c84848"><strong>⚠</strong> ' + esc(step.warning) + '</p>' : ''),
+              (step.warning ? '<p style="color:#c84848"><strong>Warning:</strong> ' + esc(step.warning) + '</p>' : ''),
               (step.tip ? '<p style="color:#7a6430"><em>' + esc(step.tip) + '</em></p>' : ''),
             '</div>',
           ].join('');

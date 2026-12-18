@@ -216,7 +216,7 @@
     const G = build(M);
     const labelled = G.parts.filter(p => !p.nolabel);
     el.innerHTML = '<div class="m3d-stage"><canvas role="img" aria-label="3D model: ' + esc(M.title) + '. Drag to turn it; tap a part to read about it."></canvas>' +
-      '<div class="m3d-ctl no-print"><button type="button" data-a="spin" aria-pressed="true">⏸ Pause</button><button type="button" data-a="lab" aria-pressed="true">Labels</button>' +
+      '<div class="m3d-ctl no-print"><button type="button" data-a="spin" aria-pressed="true">Pause</button><button type="button" data-a="lab" aria-pressed="true">Labels</button>' +
       '<button type="button" data-a="in" aria-label="Zoom in">＋</button><button type="button" data-a="out" aria-label="Zoom out">－</button><button type="button" data-a="reset">Reset</button></div>' +
       '<p class="m3d-hint no-print">Drag to turn · tap a part</p></div>' +
       '<div class="m3d-info" aria-live="polite"><b>' + esc(M.title) + '</b><span>Tap a part, or a name below, to see what it does.</span></div>' +
@@ -304,7 +304,7 @@
     cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
     function setSpin(on) {
       st.spin = on; const b = el.querySelector('[data-a=spin]');
-      b.textContent = on ? '⏸ Pause' : '▶ Turn'; b.setAttribute('aria-pressed', on); if (on) loop();
+      b.textContent = on ? 'Pause' : 'Turn'; b.setAttribute('aria-pressed', on); if (on) loop();
     }
     el.querySelector('.m3d-ctl').addEventListener('click', e => {
       const a = e.target.closest('button'); if (!a) return;
@@ -323,7 +323,7 @@
     }
     if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(en => { st.visible = en.isIntersecting; st.last = 0; if (st.visible && st.spin) requestAnimationFrame(loop); })).observe(el);
     if ('ResizeObserver' in window) new ResizeObserver(size).observe(cv); else window.addEventListener('resize', size);
-    if (!st.spin) { const b = el.querySelector('[data-a=spin]'); b.textContent = '▶ Turn'; b.setAttribute('aria-pressed', 'false'); }
+    if (!st.spin) { const b = el.querySelector('[data-a=spin]'); b.textContent = 'Turn'; b.setAttribute('aria-pressed', 'false'); }
     size(); if (st.spin) requestAnimationFrame(loop);
   }
   document.querySelectorAll('.m3d[data-model]').forEach(el => { if (!el.dataset.ready) { el.dataset.ready = '1'; viewer(el); } });

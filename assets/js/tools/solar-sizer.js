@@ -13,7 +13,7 @@
     ['Fridge (A-rated, avg draw)', 40, 24, 0, 5], ['Chest freezer (avg draw)', 35, 24, 1, 5], ['CPAP machine (no humidifier)', 40, 8, 0, 1],
     ['TV (LED 40")', 60, 3, 0, 1], ['Radio / comms', 5, 6, 1, 1], ['Gas boiler pump & controls', 100, 6, 0, 3],
     ['Water pump (well/borehole)', 500, 0.5, 0, 3], ['Power tools (drill)', 600, 0.25, 0, 2], ['Electric blanket', 60, 2, 0, 1],
-    ['Kettle (2 kW) ⚠️', 2000, 0.15, 0, 1], ['Microwave (800 W)', 1200, 0.2, 0, 1]
+    ['Kettle (2 kW)', 2000, 0.15, 0, 1], ['Microwave (800 W)', 1200, 0.2, 0, 1]
   ];
   function S(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('bbSolar.' + k)); localStorage.setItem('bbSolar.' + k, JSON.stringify(v)); } catch (e) { return null; } }
   function r(n, step) { return Math.ceil(n / step) * step; }
@@ -51,7 +51,7 @@
         SUN[st.band][1].map(function (v, i) { var out = r(pv, 50) * v * eff, ok = out >= wh; return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end"><div title="' + MON[i] + ': ' + (out / 1000).toFixed(2) + ' kWh/day" style="width:100%;height:' + (v / mx * 100) + '%;background:' + (ok ? 'var(--bb-accent)' : 'var(--bb-red)') + ';border-radius:4px 4px 0 0;opacity:' + (i === st.month ? 1 : 0.7) + '"></div><small style="font-size:10.5px;color:var(--bb-mute)">' + MON[i][0] + '</small></div>'; }).join('') +
         '</div><p class="bb-note" style="margin:6px 0 0">Amber = covers your daily use; red = shortfall (battery or a generator makes up the difference). June gives ' + (jun / psh).toFixed(1) + '× the output of ' + MON[st.month] + '.</p></div>';
       var n = '';
-      if (kettle) n += '<div class="bb-warn">⚠️ Kettles, microwaves and heaters are hard on off-grid systems: they need a big inverter and battery. Boil water on gas or a wood stove instead.</div>';
+      if (kettle) n += '<div class="bb-warn">Kettles, microwaves and heaters are hard on off-grid systems: they need a big inverter and battery. Boil water on gas or a wood stove instead.</div>';
       if (st.month >= 10 || st.month <= 1) n += '<div class="bb-note">UK winter sun is 4–7× weaker than summer. Many people size for <b>October–February with a small generator top-up</b> rather than buying panels for December.</div>';
       if (pv <= 800) n += '<div class="bb-ok">Under 800 W: a compliant <b>plug-in solar</b> kit is legal in GB from 27 Aug 2026, but it shuts off in a power cut. For backup you need a battery and inverter with off-grid (island) mode.</div>';
       n += '<p class="bb-note">Sun-hours are approximate long-term averages for a south-facing panel at the best tilt. For your exact roof, use the free EU <b>PVGIS</b> calculator. Grid-connected systems need a G98/G99 notification and an MCS installer for export payments. See <a href="solar-power.html">Solar & Power</a>.</p>';

@@ -17,7 +17,7 @@
     .tool-form { display: grid; gap: 1rem; }
     .tool-row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end; }
     .field { display: flex; flex-direction: column; gap: .35rem; }
-    .field label { font-size: .8rem; color: var(--text-2); text-transform: uppercase; letter-spacing: .05em; }
+    .field label { font-size: .8rem; color: var(--text-2); }
     .field input, .field select { background: var(--bg-3); border: 1px solid var(--border-hi); color: var(--text-0); padding: .4rem .6rem; border-radius: 4px; font-size: .9rem; min-width: 80px; }
     .field input:focus, .field select:focus { border-color: var(--amber); outline: none; }
     .results-box { background: var(--bg-2); border: 1px solid var(--border-hi); border-radius: 8px; padding: 1rem 1.25rem; margin-top: 1rem; }
@@ -100,15 +100,15 @@
   <div class="main-content">
 
     <nav class="tool-nav no-print">
-      <a href="#tool-1">🍽️ Calories</a>
-      <a href="#tool-2">💧 Water</a>
-      <a href="#tool-3">⚡ Solar</a>
-      <a href="#tool-4">📦 Supplies</a>
-      <a href="#tool-5">🧠 Skills</a>
-      <a href="#tool-6">🌱 Planting</a>
-      <a href="#tool-7">🚗 Stay/Go</a>
-      <a href="#tool-8">📻 Radio</a>
-      <a href="#tool-9">💊 Meds</a>
+      <a href="#tool-1">Calories</a>
+      <a href="#tool-2"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C9 7 5 11 5 15a7 7 0 0014 0c0-4-4-8-7-13z"/></svg> Water</a>
+      <a href="#tool-3"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg> Solar</a>
+      <a href="#tool-4">Supplies</a>
+      <a href="#tool-5">Skills</a>
+      <a href="#tool-6">Planting</a>
+      <a href="#tool-7">Stay/Go</a>
+      <a href="#tool-8"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V10a1 1 0 011-1zM7 9l10-5M15 13a2 2 0 100 4 2 2 0 000-4zM7 13h4M7 17h4"/></svg> Radio</a>
+      <a href="#tool-9"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v5h5v8h-5v5H8v-5H3V8h5z"/></svg> Meds</a>
     </nav>
 
     <div class="content-wrapper">
@@ -119,7 +119,7 @@
 
       <!-- ===== TOOL 1: CALORIE CALCULATOR ===== -->
       <section id="tool-1" class="tool-section">
-        <h2>🍽️ How Much Food Does Your Group Need?</h2>
+        <h2>How Much Food Does Your Group Need?</h2>
         <p class="tool-subtitle">Add each person in your group to calculate total daily food requirements.</p>
 
         <div id="person-list" class="person-list"></div>
@@ -161,7 +161,7 @@
 
       <!-- ===== TOOL 2: WATER BUDGET ===== -->
       <section id="tool-2" class="tool-section">
-        <h2>💧 Daily Water Budget</h2>
+        <h2><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C9 7 5 11 5 15a7 7 0 0014 0c0-4-4-8-7-13z"/></svg> Daily Water Budget</h2>
         <p class="tool-subtitle">Calculate total daily water requirements for your group, animals, and garden.</p>
 
         <div class="tool-row">
@@ -219,7 +219,7 @@
 
       <!-- ===== TOOL 3: SOLAR POWER SIZING ===== -->
       <section id="tool-3" class="tool-section">
-        <h2>⚡ Off-Grid Power Calculator</h2>
+        <h2><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg> Off-Grid Power Calculator</h2>
         <p class="tool-subtitle">Add your loads and select your climate to size a solar system.</p>
 
         <div class="field" style="margin-bottom:1rem">
@@ -246,7 +246,7 @@
 
       <!-- ===== TOOL 4: SUPPLY TRACKER ===== -->
       <section id="tool-4" class="tool-section">
-        <h2>📦 Supply Tracker</h2>
+        <h2>Supply Tracker</h2>
         <p class="tool-subtitle">Track what you have and how long it will last. Data saved to your device.</p>
 
         <div class="tool-row" style="flex-wrap:wrap;gap:.5rem;margin-bottom:.75rem">
@@ -270,15 +270,15 @@
         <div id="supply-list" class="item-list"></div>
 
         <div class="tool-row" style="margin-top:1rem">
-          <button class="btn btn-sm btn-outline" onclick="exportSupplies()">⬇ Export JSON</button>
-          <label class="btn btn-sm btn-outline" style="cursor:pointer">⬆ Import JSON<input type="file" accept=".json" style="display:none" onchange="importSupplies(event)"></label>
-          <button class="btn btn-sm btn-outline" onclick="window.print()">🖨️ Print</button>
+          <button class="btn btn-sm btn-outline" onclick="exportSupplies()">Export JSON</button>
+          <label class="btn btn-sm btn-outline" style="cursor:pointer">Import JSON<input type="file" accept=".json" style="display:none" onchange="importSupplies(event)"></label>
+          <button class="btn btn-sm btn-outline" onclick="window.print()"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v7H6z"/></svg> Print</button>
         </div>
       </section>
 
       <!-- ===== TOOL 5: SKILL INVENTORY ===== -->
       <section id="tool-5" class="tool-section">
-        <h2>🧠 Group Skill Inventory</h2>
+        <h2>Group Skill Inventory</h2>
         <p class="tool-subtitle">Rate each member 0–3 per skill. Identifies gaps and single points of failure.</p>
 
         <div class="tool-row" style="margin-bottom:.75rem">
@@ -304,7 +304,7 @@
 
       <!-- TOOL 6: PLANTING CALENDAR -->
 <section id="tool-6" class="tool-section">
-  <h2>🌱 What to Plant This Month</h2>
+  <h2>What to Plant This Month</h2>
   <p class="tool-subtitle">Enter your USDA hardiness zone and current month to get planting guidance.</p>
 
   <div class="tool-row">
@@ -330,19 +330,19 @@
 
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;margin-top:1rem">
     <div class="results-box">
-      <div style="color:var(--amber);font-weight:700;margin-bottom:.5rem">🌱 Direct Sow Now</div>
+      <div style="color:var(--amber);font-weight:700;margin-bottom:.5rem">Direct Sow Now</div>
       <div id="pl-direct" style="font-size:.85rem;line-height:1.8">—</div>
     </div>
     <div class="results-box">
-      <div style="color:var(--amber);font-weight:700;margin-bottom:.5rem">🪴 Start Indoors Now</div>
+      <div style="color:var(--amber);font-weight:700;margin-bottom:.5rem">Start Indoors Now</div>
       <div id="pl-indoor" style="font-size:.85rem;line-height:1.8">—</div>
     </div>
     <div class="results-box">
-      <div style="color:var(--amber);font-weight:700;margin-bottom:.5rem">🍅 Harvest Now</div>
+      <div style="color:var(--amber);font-weight:700;margin-bottom:.5rem">Harvest Now</div>
       <div id="pl-harvest" style="font-size:.85rem;line-height:1.8">—</div>
     </div>
     <div class="results-box">
-      <div style="color:var(--amber);font-weight:700;margin-bottom:.5rem">📅 Coming Up (30 days)</div>
+      <div style="color:var(--amber);font-weight:700;margin-bottom:.5rem"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zM4 10h16M8 3v4M16 3v4"/></svg> Coming Up (30 days)</div>
       <div id="pl-soon" style="font-size:.85rem;line-height:1.8">—</div>
     </div>
   </div>
@@ -358,7 +358,7 @@
 
 <!-- TOOL 7: BUG OUT DECISION TREE -->
 <section id="tool-7" class="tool-section">
-  <h2>🚗 Should You Stay or Go?</h2>
+  <h2>Should You Stay or Go?</h2>
   <p class="tool-subtitle">Answer each question to get a recommendation. Based on standard emergency management principles.</p>
 
   <div id="bugout-questions">
@@ -374,7 +374,7 @@
   </div>
 
   <details style="margin-top:1.5rem">
-    <summary style="cursor:pointer;color:var(--text-2);font-size:.85rem">🖨️ Printable Decision Card</summary>
+    <summary style="cursor:pointer;color:var(--text-2);font-size:.85rem"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v7H6z"/></svg> Printable Decision Card</summary>
     <div class="results-box no-screen" style="margin-top:.75rem;font-size:.82rem">
       <strong>STAY:</strong> No immediate threat + safe for 48+ hrs + supplies adequate<br>
       <strong>GO NOW:</strong> Immediate danger + escape route open<br>
@@ -387,7 +387,7 @@
 
 <!-- TOOL 8: RADIO FREQUENCIES -->
 <section id="tool-8" class="tool-section">
-  <h2>📻 Emergency Radio Frequencies</h2>
+  <h2><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V10a1 1 0 011-1zM7 9l10-5M15 13a2 2 0 100 4 2 2 0 000-4zM7 13h4M7 17h4"/></svg> Emergency Radio Frequencies</h2>
   <p class="tool-subtitle">Searchable reference. Add your local repeaters and community frequencies.</p>
 
   <div class="tool-row" style="margin-bottom:.75rem">
@@ -419,9 +419,9 @@
 
 <!-- TOOL 9: MEDICATION REFERENCE -->
 <section id="tool-9" class="tool-section">
-  <h2>💊 Field Pharmacology Guide</h2>
+  <h2><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v5h5v8h-5v5H8v-5H3V8h5z"/></svg> Field Pharmacology Guide</h2>
   <div class="alert-box danger" style="margin-bottom:1rem">
-    ⚠️ <strong>Emergency use only.</strong> This information is for genuine emergencies when no medical professional is available. Normal healthcare should always be used when accessible. Incorrect medication use can cause serious harm or death.
+    <svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg> <strong>Emergency use only.</strong> This information is for genuine emergencies when no medical professional is available. Normal healthcare should always be used when accessible. Incorrect medication use can cause serious harm or death.
   </div>
 
   <input type="text" id="med-search" placeholder="Search by name, condition, or drug class…" oninput="filterMeds()" style="background:var(--bg-3);border:1px solid var(--border-hi);color:var(--text-0);padding:.5rem .75rem;border-radius:4px;font-size:.9rem;width:100%;max-width:500px;margin-bottom:1rem">
@@ -443,11 +443,11 @@
 
 <!-- ===== TOOL 10: ANTIBIOTIC DOSING CALCULATOR ===== -->
 <section id="tool-10" class="tool-section">
-  <h2>💉 Antibiotic Dosing Calculator</h2>
+  <h2><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v5h5v8h-5v5H8v-5H3V8h5z"/></svg> Antibiotic Dosing Calculator</h2>
   <p class="tool-subtitle">Weight-based oral antibiotic dosing for adults and children — the calculation the adult-dose table above can't do.</p>
 
   <div class="alert-box danger" style="margin-bottom:1rem">
-    ⚠️ <strong>Emergency reference only — NOT a prescription.</strong> These are standard published estimates and may be wrong for your patient. Confirm against the package insert and a clinician whenever one is reachable. Dosing errors can kill — especially in children. <strong>Check for drug allergies first</strong>, never exceed the adult maximum, and finish the full course.
+    <svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg> <strong>Emergency reference only — NOT a prescription.</strong> These are standard published estimates and may be wrong for your patient. Confirm against the package insert and a clinician whenever one is reachable. Dosing errors can kill — especially in children. <strong>Check for drug allergies first</strong>, never exceed the adult maximum, and finish the full course.
   </div>
 
   <div class="tool-row">
@@ -475,7 +475,7 @@
 
 <!-- ===== TOOL 11: SURVIVAL TIMER & PRIORITIES ===== -->
 <section id="tool-11" class="tool-section">
-  <h2>⏱️ Survival Timer &amp; Priorities</h2>
+  <h2><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2"/></svg> Survival Timer &amp; Priorities</h2>
   <p class="tool-subtitle">The rule of 3s, plus countdown timers for time-critical survival tasks. Beeps when done — keep this tab open.</p>
 
   <table class="ref-table" style="margin-bottom:1rem">
@@ -493,7 +493,7 @@
     <div id="tmr-label" style="font-size:.8rem;color:var(--text-2);min-height:1.2em"></div>
   </div>
   <div class="tool-row" style="justify-content:center;gap:.5rem;flex-wrap:wrap">
-    <button class="btn-add" onclick="tmrStartStop()" id="tmr-startbtn">▶ Start</button>
+    <button class="btn-add" onclick="tmrStartStop()" id="tmr-startbtn">Start</button>
     <button class="btn-add" onclick="tmrReset()" style="background:var(--bg-3)">⟲ Reset</button>
   </div>
   <div class="tool-row" style="flex-wrap:wrap;gap:.4rem;margin-top:1rem" id="tmr-presets"></div>
@@ -505,7 +505,7 @@
 
 <!-- ===== TOOL 12: CELESTIAL LATITUDE FINDER ===== -->
 <section id="tool-12" class="tool-section">
-  <h2>🧭 Celestial Latitude Finder</h2>
+  <h2><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg> Celestial Latitude Finder</h2>
   <p class="tool-subtitle">Find your latitude with no GPS — from the North Star at night, or the sun at noon. Measure angles with a fist at arm's length (≈10°) or an improvised sextant.</p>
 
   <h3 style="color:var(--amber);font-size:1rem">Method A — Polaris (Northern Hemisphere, at night)</h3>
@@ -533,7 +533,7 @@
 
 <!-- ===== TOOL 13: FIREWOOD / HEATING ESTIMATOR ===== -->
 <section id="tool-13" class="tool-section">
-  <h2>🔥 Firewood &amp; Heating Estimator</h2>
+  <h2><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 007-7c0-4-3-6-4-9-1 2-2 3-3 3 0-2-1-4-3-7-1 4-4 7-4 13a7 7 0 007 7zM12 22a3 3 0 003-3c0-2-1.5-3-3-5-1.5 2-3 3-3 5a3 3 0 003 3z"/></svg> Firewood &amp; Heating Estimator</h2>
   <p class="tool-subtitle">Roughly how much firewood you need to heat a space. Planning estimate — real use varies with stove, wood, and draughts.</p>
   <div class="tool-row">
     <div class="field"><label>Area to heat (sq ft)</label><input type="number" id="fw-area" min="0" value="400" oninput="calcFirewood()"></div>
@@ -558,7 +558,7 @@
 
 <!-- ===== TOOL 14: CROP SPACING & SEED PLANNER ===== -->
 <section id="tool-14" class="tool-section">
-  <h2>🌱 Crop Spacing &amp; Seed Planner</h2>
+  <h2>Crop Spacing &amp; Seed Planner</h2>
   <p class="tool-subtitle">How many plants fit a bed, and how many seeds to sow allowing for germination.</p>
   <div class="tool-row">
     <div class="field"><label>Bed length (ft)</label><input type="number" id="cs-len" min="0" value="8" oninput="calcCrop()"></div>
@@ -718,7 +718,7 @@ function showBQResult(r){
   res.innerHTML=`<div style="border:2px solid ${colors[r.cls]||'var(--amber)'};border-radius:8px;padding:1.25rem">
     <div style="font-size:1.5rem;font-weight:900;color:${colors[r.cls]};margin-bottom:.5rem">${r.rec}</div>
     <p style="margin-bottom:1rem">${r.msg}</p>
-    <div style="color:var(--text-2);font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem">Action checklist:</div>
+    <div style="color:var(--text-2);font-size:.82rem;font-weight:700;margin-bottom:.35rem">Action checklist:</div>
     <ul style="font-size:.88rem;line-height:2">${r.actions.map(a=>`<li>${a}</li>`).join('')}</ul>
     <button class="btn btn-sm btn-outline" onclick="bqReset()" style="margin-top:1rem">← Start Over</button>
   </div>`;
@@ -777,17 +777,17 @@ window.addEventListener('DOMContentLoaded',loadFreqs);
 /* ===== TOOL 9: MEDICATION REFERENCE ===== */
 const MEDS=[
   {name:'Amoxicillin',brand:'Amoxil',cls:'Antibiotic (penicillin)',treats:'Resp infections, ear, dental, UTI, skin',dose:'500mg q8h or 875mg q12h',ped:'25-45mg/kg/day',dur:'7-10 days',ci:'Penicillin allergy',inter:'Warfarin (↑effect)',store:'Room temp',shelf:'1-2 yr',notes:'Most common antibiotic; broad coverage'},
-  {name:'Doxycycline',brand:'Vibramycin',cls:'Antibiotic (tetracycline)',treats:'Lyme, RMSF, pneumonia, malaria prevention',dose:'100mg q12h',ped:'Avoid <8yr (stains teeth)',dur:'7-14 days',ci:'Pregnancy, children <8, sun sensitivity',inter:'Antacids/dairy reduce absorption (take 2hr apart)',store:'Room temp, dry',shelf:'2-3 yr ⚠ TOXIC if degraded',notes:'Key for tick-borne illness; never use beyond expiry'},
+  {name:'Doxycycline',brand:'Vibramycin',cls:'Antibiotic (tetracycline)',treats:'Lyme, RMSF, pneumonia, malaria prevention',dose:'100mg q12h',ped:'Avoid <8yr (stains teeth)',dur:'7-14 days',ci:'Pregnancy, children <8, sun sensitivity',inter:'Antacids/dairy reduce absorption (take 2hr apart)',store:'Room temp, dry',shelf:'2-3 yr TOXIC if degraded',notes:'Key for tick-borne illness; never use beyond expiry'},
   {name:'Ciprofloxacin',brand:'Cipro',cls:'Antibiotic (fluoroquinolone)',treats:'UTI, GI infections, anthrax exposure',dose:'500mg q12h',ped:'10-20mg/kg/day (avoid if possible)',dur:'3-14 days',ci:'Pregnancy, children (tendon risk)',inter:'Dairy/antacids reduce absorption; QT risk',store:'Room temp',shelf:'3-5 yr',notes:'Reserve for serious infections'},
-  {name:'Metronidazole',brand:'Flagyl',cls:'Antibiotic/Antiparasitic',treats:'Giardia, C. diff, dental abscess, anaerobic infections',dose:'500mg q8h',ped:'15-35mg/kg/day',dur:'5-10 days',ci:'1st trimester pregnancy',inter:'⚠ NO ALCOHOL — severe disulfiram-like reaction',store:'Room temp',shelf:'2-3 yr',notes:'Essential for waterborne parasites'},
+  {name:'Metronidazole',brand:'Flagyl',cls:'Antibiotic/Antiparasitic',treats:'Giardia, C. diff, dental abscess, anaerobic infections',dose:'500mg q8h',ped:'15-35mg/kg/day',dur:'5-10 days',ci:'1st trimester pregnancy',inter:'NO ALCOHOL — severe disulfiram-like reaction',store:'Room temp',shelf:'2-3 yr',notes:'Essential for waterborne parasites'},
   {name:'Azithromycin',brand:'Z-Pack',cls:'Antibiotic (macrolide)',treats:'Resp infections, ear, STIs, whooping cough',dose:'500mg day 1, then 250mg days 2-5',ped:'10mg/kg day 1, 5mg/kg days 2-5',dur:'5 days',ci:'QT prolongation risk; liver disease',inter:'QT-prolonging drugs',store:'Room temp',shelf:'2-3 yr',notes:'Good for penicillin-allergic patients'},
   {name:'Ibuprofen',brand:'Advil/Motrin',cls:'NSAID',treats:'Pain, fever, inflammation',dose:'400-800mg q6-8h WITH food',ped:'5-10mg/kg q6-8h',dur:'As needed',ci:'Kidney disease, stomach ulcers, last trimester pregnancy',inter:'Blood thinners, other NSAIDs',store:'Room temp',shelf:'4-5 yr',notes:'Anti-inflammatory advantage over acetaminophen'},
-  {name:'Acetaminophen',brand:'Tylenol/paracetamol',cls:'Analgesic/Antipyretic',treats:'Pain, fever',dose:'500-1000mg q4-6h; MAX 4g/day (under 3g if liver disease, alcohol, or low body weight)',ped:'15mg/kg q4-6h (max 75mg/kg/day)',dur:'As needed',ci:'Liver disease; heavy alcohol use',inter:'Alcohol → liver toxicity',store:'Room temp',shelf:'5+ yr',notes:'⚠ Overdose causes fatal liver failure; safe in pregnancy'},
+  {name:'Acetaminophen',brand:'Tylenol/paracetamol',cls:'Analgesic/Antipyretic',treats:'Pain, fever',dose:'500-1000mg q4-6h; MAX 4g/day (under 3g if liver disease, alcohol, or low body weight)',ped:'15mg/kg q4-6h (max 75mg/kg/day)',dur:'As needed',ci:'Liver disease; heavy alcohol use',inter:'Alcohol → liver toxicity',store:'Room temp',shelf:'5+ yr',notes:'Overdose causes fatal liver failure; safe in pregnancy'},
   {name:'Diphenhydramine',brand:'Benadryl',cls:'Antihistamine',treats:'Allergic reactions, anaphylaxis support, sleep, nausea',dose:'25-50mg q4-6h',ped:'1mg/kg q6h (avoid <2yr)',dur:'As needed',ci:'Glaucoma, enlarged prostate, elderly (fall risk)',inter:'Alcohol/sedatives → excessive sedation',store:'Room temp',shelf:'3-5 yr',notes:'Also: motion sickness, insomnia'},
-  {name:'Loperamide',brand:'Imodium',cls:'Antidiarrheal',treats:'Acute diarrhea (non-infectious)',dose:'4mg initial, then 2mg after each loose stool; max 16mg/day',ped:'0.05-0.1mg/kg',dur:'2-3 days max',ci:'⚠ NOT for bloody diarrhea or fever (suggests infection)',inter:'Few significant',store:'Room temp',shelf:'3-5 yr',notes:'Prevents life-threatening dehydration from diarrhea'},
+  {name:'Loperamide',brand:'Imodium',cls:'Antidiarrheal',treats:'Acute diarrhea (non-infectious)',dose:'4mg initial, then 2mg after each loose stool; max 16mg/day',ped:'0.05-0.1mg/kg',dur:'2-3 days max',ci:'NOT for bloody diarrhea or fever (suggests infection)',inter:'Few significant',store:'Room temp',shelf:'3-5 yr',notes:'Prevents life-threatening dehydration from diarrhea'},
   {name:'Omeprazole',brand:'Prilosec',cls:'Proton Pump Inhibitor',treats:'Acid reflux, ulcers, stress gastritis',dose:'20-40mg once daily before meals',ped:'1mg/kg/day',dur:'4-8 weeks',ci:'Long-term → Mg/B12 deficiency',inter:'Reduces absorption of drugs needing stomach acid',store:'Room temp, dry',shelf:'2-3 yr',notes:'Stress and poor diet cause GERD spikes'},
-  {name:'Ondansetron',brand:'Zofran',cls:'Antiemetic',treats:'Nausea and vomiting',dose:'4-8mg q6-8h (ODT)',ped:'0.1-0.15mg/kg',dur:'As needed',ci:'QT prolongation',inter:'⚠ Azithromycin + Ondansetron = cardiac QT risk',store:'Room temp, protect from moisture',shelf:'3 yr',notes:'Prevents dangerous dehydration from vomiting'},
-  {name:'Epinephrine',brand:'EpiPen',cls:'Emergency Sympathomimetic',treats:'Anaphylaxis, severe asthma',dose:'0.3mg IM outer thigh; repeat in 5-15min if needed',ped:'0.15mg (<30kg); 0.3mg (>30kg)',dur:'Single dose; seek further care',ci:'No absolute CI in life-threatening anaphylaxis',inter:'MAOIs → hypertensive crisis',store:'Room temp, protect from light; ⚠ do NOT refrigerate EpiPen',shelf:'12-18 mo; may work beyond expiry in emergency',notes:'LIFE-SAVING in anaphylaxis'},
+  {name:'Ondansetron',brand:'Zofran',cls:'Antiemetic',treats:'Nausea and vomiting',dose:'4-8mg q6-8h (ODT)',ped:'0.1-0.15mg/kg',dur:'As needed',ci:'QT prolongation',inter:'Azithromycin + Ondansetron = cardiac QT risk',store:'Room temp, protect from moisture',shelf:'3 yr',notes:'Prevents dangerous dehydration from vomiting'},
+  {name:'Epinephrine',brand:'EpiPen',cls:'Emergency Sympathomimetic',treats:'Anaphylaxis, severe asthma',dose:'0.3mg IM outer thigh; repeat in 5-15min if needed',ped:'0.15mg (<30kg); 0.3mg (>30kg)',dur:'Single dose; seek further care',ci:'No absolute CI in life-threatening anaphylaxis',inter:'MAOIs → hypertensive crisis',store:'Room temp, protect from light; do NOT refrigerate EpiPen',shelf:'12-18 mo; may work beyond expiry in emergency',notes:'LIFE-SAVING in anaphylaxis'},
   {name:'Naloxone',brand:'Narcan',cls:'Opioid Antagonist',treats:'Opioid overdose reversal',dose:'0.4mg IM or 4mg intranasal; repeat q2-3min',ped:'0.01mg/kg IM or 2mg intranasal',dur:'Single use; repeat as needed',ci:'None (safe to give if opioid OD uncertain)',inter:'Opioids (reverses them — that is the point)',store:'Room temp, protect from light',shelf:'2-3 yr',notes:'100% safe to give; no effect if not opioid OD'},
   {name:'Potassium Iodide',brand:'IOSAT/ThyroShield',cls:'Thyroid Protectant',treats:'Radioactive iodine (I-131) thyroid protection',dose:'130mg once',ped:'See NBC section (16-130mg by age)',dur:'Single dose per exposure',ci:'Thyroid disease/iodine allergy (weigh vs radiation risk)',inter:'ACE inhibitors, K-sparing diuretics',store:'Room temp',shelf:'7+ yr',notes:'Take within 24hr of exposure; protects ONLY thyroid'}
 ];
@@ -825,7 +825,7 @@ function checkInteraction(){
   const inter=INTERACTIONS.find(i=>i.drugs.some(d=>d===d1||d.toLowerCase()===d1.toLowerCase())&&i.drugs.some(d=>d===d2||d.toLowerCase()===d2.toLowerCase()));
   if(inter){
     const col=inter.severity==='DANGER'?'var(--red)':'var(--orange)';
-    el.innerHTML=`<span style="color:${col};font-weight:700">⚠ ${inter.severity}:</span> ${inter.msg}`;
+    el.innerHTML=`<span style="color:${col};font-weight:700">${inter.severity}:</span> ${inter.msg}`;
   } else {
     el.innerHTML='<span style="color:var(--green)">✓</span> No known interaction in this reference. Always verify with a complete medication list.';
   }
@@ -934,7 +934,7 @@ function calcAntibiotic(){
   let notes=[drug.warn];
   if(kg<5) notes.unshift('<strong>Infant under 5 kg — verify against neonatal/infant references before giving.</strong>');
   if(capped) notes.push('This patient’s weight-based dose reached the adult ceiling; the adult maximum is being used.');
-  warnBox.innerHTML='⚠️ '+notes.join('<br>⚠️ ');
+  warnBox.innerHTML=''+notes.join('<br>');
 }
 
 /* ===== TOOL 11: SURVIVAL TIMER ===== */
@@ -943,10 +943,10 @@ let tmrRemaining=300, tmrTotal=300, tmrInterval=null, tmrRunning=false;
 function tmrFmt(s){const m=Math.floor(s/60),x=s%60;return `${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`;}
 function tmrRender(){const d=document.getElementById('tmr-display');if(d)d.textContent=tmrFmt(tmrRemaining);}
 function tmrBeep(){try{const c=new (window.AudioContext||window.webkitAudioContext)();let n=0;const beep=()=>{if(n++>=4)return;const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;o.start();g.gain.setValueAtTime(.3,c.currentTime);g.gain.exponentialRampToValueAtTime(.01,c.currentTime+.25);o.stop(c.currentTime+.25);setTimeout(beep,350);};beep();}catch(_){}}
-function tmrTick(){tmrRemaining--;tmrRender();if(tmrRemaining<=0){clearInterval(tmrInterval);tmrInterval=null;tmrRunning=false;document.getElementById('tmr-startbtn').textContent='▶ Start';document.getElementById('tmr-display').style.color='var(--green,#4b9e6a)';document.getElementById('tmr-label').textContent='✓ Done';tmrBeep();}}
-function tmrStartStop(){const btn=document.getElementById('tmr-startbtn');if(tmrRunning){clearInterval(tmrInterval);tmrInterval=null;tmrRunning=false;btn.textContent='▶ Resume';}else{if(tmrRemaining<=0)return;tmrRunning=true;btn.textContent='⏸ Pause';document.getElementById('tmr-display').style.color='var(--amber)';tmrInterval=setInterval(tmrTick,1000);}}
-function tmrReset(){clearInterval(tmrInterval);tmrInterval=null;tmrRunning=false;tmrRemaining=tmrTotal;tmrRender();document.getElementById('tmr-startbtn').textContent='▶ Start';document.getElementById('tmr-display').style.color='var(--amber)';}
-function tmrSet(sec,label){clearInterval(tmrInterval);tmrInterval=null;tmrRunning=false;tmrTotal=sec;tmrRemaining=sec;tmrRender();document.getElementById('tmr-startbtn').textContent='▶ Start';document.getElementById('tmr-display').style.color='var(--amber)';document.getElementById('tmr-label').textContent=label||'';}
+function tmrTick(){tmrRemaining--;tmrRender();if(tmrRemaining<=0){clearInterval(tmrInterval);tmrInterval=null;tmrRunning=false;document.getElementById('tmr-startbtn').textContent='Start';document.getElementById('tmr-display').style.color='var(--green,#4b9e6a)';document.getElementById('tmr-label').textContent='✓ Done';tmrBeep();}}
+function tmrStartStop(){const btn=document.getElementById('tmr-startbtn');if(tmrRunning){clearInterval(tmrInterval);tmrInterval=null;tmrRunning=false;btn.textContent='Resume';}else{if(tmrRemaining<=0)return;tmrRunning=true;btn.textContent='Pause';document.getElementById('tmr-display').style.color='var(--amber)';tmrInterval=setInterval(tmrTick,1000);}}
+function tmrReset(){clearInterval(tmrInterval);tmrInterval=null;tmrRunning=false;tmrRemaining=tmrTotal;tmrRender();document.getElementById('tmr-startbtn').textContent='Start';document.getElementById('tmr-display').style.color='var(--amber)';}
+function tmrSet(sec,label){clearInterval(tmrInterval);tmrInterval=null;tmrRunning=false;tmrTotal=sec;tmrRemaining=sec;tmrRender();document.getElementById('tmr-startbtn').textContent='Start';document.getElementById('tmr-display').style.color='var(--amber)';document.getElementById('tmr-label').textContent=label||'';}
 function tmrSetCustom(){const m=parseFloat(document.getElementById('tmr-custom').value)||0;tmrSet(Math.round(m*60),`Custom — ${m} min`);}
 
 /* ===== TOOL 12: CELESTIAL LATITUDE ===== */
@@ -1015,7 +1015,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   <aside id="aria-panel" class="aria-panel" aria-label="Bunker Bot">
     <div class="aria-header">
       <div class="aria-title">
-        <div class="aria-avatar">🤖</div>
+        <div class="aria-avatar"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h14a2 2 0 012 2v7a2 2 0 01-2 2H5a2 2 0 01-2-2v-7a2 2 0 012-2zM8 10V8a4 4 0 018 0v2M12 3v2M9 15h.01M15 15h.01M9 18h6"/></svg></div>
         <div class="aria-title-text">
           <strong>Bunker Bot</strong>
           <small>Offline Survival AI</small>
@@ -1033,7 +1033,7 @@ window.addEventListener('DOMContentLoaded',()=>{
       <div class="aria-message aria-welcome">
         <div class="aria-message-content">
           <p>Hello, I'm <strong>Bunker Bot</strong>. Ask me to explain any of these calculators, help interpret results, or answer any survival and preparedness question.</p>
-          <p class="aria-note">⚠️ Requires Ollama running locally. <a href="ai-setup.html">Setup guide →</a></p>
+          <p class="aria-note"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg> Requires Ollama running locally. <a href="ai-setup.html">Setup guide →</a></p>
         </div>
       </div>
     </div>
@@ -1304,7 +1304,7 @@ window.addEventListener('DOMContentLoaded',()=>{
       const days    = item.rate > 0 ? item.qty / item.rate : null;
       const cls     = getDaysColor(days);
       const daysStr = days !== null ? days.toFixed(0) + ' days' : '—';
-      const expWarn = item.exp && new Date(item.exp) < new Date(Date.now() + 30 * 86400000) ? ' ⚠️exp' : '';
+      const expWarn = item.exp && new Date(item.exp) < new Date(Date.now() + 30 * 86400000) ? ' exp' : '';
       return `<div class="supply-item ${cls}">
         <span><strong>${item.name}</strong> <span style="color:var(--text-2);font-size:.8rem">${item.cat}</span><br>
         <span style="font-size:.82rem">${item.qty} ${item.unit}${expWarn}</span></span>
@@ -1321,7 +1321,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 
     const alerts = supplyItems.filter(i => i.rate > 0 && i.qty / i.rate < 7).map(i => i.name);
     document.getElementById('sup-alerts').textContent = alerts.length
-      ? '⚠ Critical (<7 days): ' + alerts.join(', ')
+      ? 'Critical (<7 days): ' + alerts.join(', ')
       : '';
   }
 

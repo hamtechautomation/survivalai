@@ -119,6 +119,10 @@
     munro:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19l5-10 3 5 4-9 8 14z"/><path d="M12 5l1-2"/></svg>`,
   };
   window.ICONS = ICONS;
+  /* An icon as markup, for text that JavaScript builds into the page. */
+  /* Fill <span data-ico="name"> placeholders (pages that build markup before this script has loaded). */
+  window.hydrateIcons = root => (root || document).querySelectorAll('[data-ico]').forEach(el => { if (!el.firstChild && ICONS[el.dataset.ico]) el.innerHTML = ICONS[el.dataset.ico]; });
+  window.iconHTML = name => '<span class="ui-icon" aria-hidden="true">' + (ICONS[name] || '') + '</span>';
 
   /* Path back to the site root from this page ('' at the root, '../' from
      sections/ and pdfs/). One helper so no page is left with broken links. */
@@ -229,7 +233,6 @@
     setupSectionArt();
     setupHomeSky();
     setupOnThisPage();
-    setupReveal();
     setupPlayers();
     setupKnotScrub();
     setupDiagrams();
@@ -242,6 +245,7 @@
     iconifyEmoji(document.body);
     setupSidebar();
     setupARIAToggle();
+    window.hydrateIcons();
     setupBackToTop();
     setupPrintButtons();
     setupReadingTime();
@@ -995,31 +999,6 @@
     header.insertBefore(art, header.firstChild);
   }
 
-  /* =================== SCROLL REVEAL =================== */
-  /* Content eases up as it scrolls into view. Off for "reduce motion",
-     printing, and anything already on screen when the page loads. */
-  function setupReveal() {
-    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const wrap = document.querySelector('.content-wrapper');
-    if (!wrap) return;
-    const targets = wrap.querySelectorAll('.callout, .card, .steps > li, .table-wrap, .table-scroll, .toc, .pdf-card, .zim-card, .install-card, .diagram, figure, .shelf, section > h2, .section-card');
-    const vh = window.innerHeight;
-    const io = new IntersectionObserver(entries => entries.forEach(e => {
-      if (e.isIntersecting) { e.target.classList.add('rv-in'); io.unobserve(e.target); }
-    }), { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
-    let n = 0;
-    targets.forEach(el => {
-      if (el.closest('.otp-bar, .sos, .palette')) return;
-      if (el.getBoundingClientRect().top < vh) return;          // already visible: leave alone
-      el.classList.add('rv');
-      if (el.matches('.steps > li')) el.style.setProperty('--rv-d', Math.min([...el.parentNode.children].indexOf(el), 5) * 60 + 'ms');
-      io.observe(el); n++;
-    });
-    if (n) document.documentElement.classList.add('rv-on');
-    // Safety: never leave anything hidden (e.g. jumping to an anchor, find-in-page).
-    window.addEventListener('beforeprint', () => document.querySelectorAll('.rv').forEach(el => el.classList.add('rv-in')));
-  }
-
   /* =================== NIGHT-MODE RED FILTER =================== */
   /* Night mode must emit red light only, or it ruins dark-adapted eyes.
      Diagrams and images carry their own colours, so in Night mode CSS runs
@@ -1210,9 +1189,9 @@
       const ctl = document.createElement('div');
       ctl.className = 'dg-ctl no-print';
       ctl.innerHTML =
-        '<button type="button" class="dg-ctl-btn" data-a="prev" aria-label="Previous step">◀</button>' +
-        '<button type="button" class="dg-ctl-btn dg-ctl-play" data-a="play" aria-label="Play">▶ Play</button>' +
-        '<button type="button" class="dg-ctl-btn" data-a="next" aria-label="Next step">▶</button>' +
+        '<button type="button" class="dg-ctl-btn" data-a="prev" aria-label="Previous step">←</button>' +
+        '<button type="button" class="dg-ctl-btn dg-ctl-play" data-a="play" aria-label="Play">Play</button>' +
+        '<button type="button" class="dg-ctl-btn" data-a="next" aria-label="Next step">→</button>' +
         '<span class="dg-ctl-pos" aria-live="polite"></span>' +
         '<span class="dg-ctl-bar"><i></i></span>';
       fig.querySelector('svg').after(ctl);
@@ -1229,7 +1208,7 @@
       function setPlaying(on) {
         clearInterval(timer); timer = null;
         fig.classList.toggle('dg-playing', on);
-        playBtn.textContent = on ? '❚❚ Pause' : (k === n ? '↺ Replay' : '▶ Play');
+        playBtn.textContent = on ? 'Pause' : (k === n ? 'Replay' : 'Play');
         playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play');
         if (on) timer = setInterval(() => { if (k >= n) setPlaying(false); else show(k + 1); if (k >= n) setPlaying(false); }, STEP_MS);
       }
@@ -1318,18 +1297,18 @@
       fig.insertBefore(mode, fig.firstChild);
       const bar = document.createElement('div');
       bar.className = 'kn-bar';
-      bar.innerHTML = '<button type="button" class="dg-ctl-btn kn-play">▶ Play</button>' +
+      bar.innerHTML = '<button type="button" class="dg-ctl-btn kn-play">Play</button>' +
         '<input type="range" min="0" max="1000" value="1000" aria-label="How far ' + name + ' is tied">' +
         (svgs.length > 1 ? '<button type="button" class="dg-ctl-btn kn-turn" aria-pressed="false">↻ Turn it over</button>' : '');
       tie.appendChild(bar);
       const slider = bar.querySelector('input'), play = bar.querySelector('.kn-play'), turn = bar.querySelector('.kn-turn'), flip = tie.querySelector('.kn-flip');
       let raf = null;
-      const stop = () => { if (raf) cancelAnimationFrame(raf); raf = null; play.textContent = +slider.value >= 1000 ? '↺ Replay' : '▶ Play'; };
+      const stop = () => { if (raf) cancelAnimationFrame(raf); raf = null; play.textContent = +slider.value >= 1000 ? 'Replay' : 'Play'; };
       function run() {
         if (raf) { stop(); return; }
         if (+slider.value >= 1000) slider.value = 0;
         const t0 = performance.now(), v0 = +slider.value, dur = 9000 * (1 - v0 / 1000);
-        play.textContent = '❚❚ Pause';
+        play.textContent = 'Pause';
         const step = now => {
           const v = Math.min(1000, v0 + (now - t0) / dur * (1000 - v0));
           slider.value = v; render(v / 1000);
@@ -1373,9 +1352,9 @@
         '<div class="dg-lb-stage"><div class="dg-lb-pan"></div></div>' +
         // step-by-step diagrams get their own controls here, so a propped-up phone can be driven by swipes
         '<div class="dg-lb-steps" hidden><p class="dg-lb-steptext" aria-live="polite"></p><div class="dg-lb-ctl">' +
-        '<button type="button" class="dg-lb-pbtn" data-p="prev" aria-label="Previous step">◀</button>' +
-        '<button type="button" class="dg-lb-pbtn dg-lb-play" data-p="play">▶ Play</button>' +
-        '<button type="button" class="dg-lb-pbtn" data-p="next" aria-label="Next step">▶</button>' +
+        '<button type="button" class="dg-lb-pbtn" data-p="prev" aria-label="Previous step">←</button>' +
+        '<button type="button" class="dg-lb-pbtn dg-lb-play" data-p="play">Play</button>' +
+        '<button type="button" class="dg-lb-pbtn" data-p="next" aria-label="Next step">→</button>' +
         '<span class="dg-lb-dots" aria-hidden="true"></span><span class="dg-lb-pos"></span></div></div>' +
         '<p class="dg-lb-help"></p>';
       document.body.appendChild(lb);
@@ -1401,7 +1380,7 @@
     pan.classList.toggle('dg-live', !!pfig);
     stepsBox.hidden = !pfig;
     lb.classList.toggle('is-player', !!pfig);
-    lb.querySelector('.dg-lb-help').textContent = pfig ? 'Swipe or use ◀ ▶ for steps · pinch to zoom · ✕ or Back to close' : 'Pinch or + / − to zoom · drag to move · ✕ or Back to close';
+    lb.querySelector('.dg-lb-help').textContent = pfig ? 'Swipe or use ← → for steps · pinch to zoom · ✕ or Back to close' : 'Pinch or + / − to zoom · drag to move · ✕ or Back to close';
     const pshow = i => {
       pk = Math.max(1, Math.min(pn, i));
       pparts.forEach(q => q.el.classList.toggle('dg-off', pk < q.a || pk > q.b));
@@ -1411,7 +1390,7 @@
     };
     const pplay = on => {
       clearInterval(ptimer); ptimer = null;
-      playBtn.textContent = on ? '❚❚ Pause' : '▶ Play';
+      playBtn.textContent = on ? 'Pause' : 'Play';
       lb.classList.toggle('is-playing', on);
       if (on) {
         if (pk >= pn) pshow(1);
@@ -1664,9 +1643,9 @@
     if (si >= 0) {
       const label = `Section ${si + 1} of ${sectionPages.length} · ${cur.group}`;
       const existing = [...document.querySelectorAll('.meta-item')].find(m => /Section\s+\d+\s+of\s+\d+|Supplemental Section/.test(m.textContent));
-      if (existing) existing.textContent = '📖 ' + label;
+      if (existing) { const ico = existing.querySelector('svg'); existing.textContent = ' ' + label; if (ico) existing.insertBefore(ico, existing.firstChild); }
       else {
-        const m = document.createElement('span'); m.className = 'meta-item'; m.textContent = '📖 ' + label;
+        const m = document.createElement('span'); m.className = 'meta-item'; m.innerHTML = window.iconHTML('book') + ' '; m.appendChild(document.createTextNode(label));
         let meta = document.querySelector('.section-meta');
         if (!meta) {
           // Older page headers have no meta row: add one under the intro.

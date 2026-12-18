@@ -263,8 +263,8 @@
       <span class="page-title">PDF Library</span>
     </div>
     <div class="header-actions">
-      <button onclick="window.print()" class="btn btn-sm btn-outline">🖨️ Print</button>
-      <button id="aria-toggle" class="btn btn-sm btn-primary">🤖 Bunker Bot</button>
+      <button onclick="window.print()" class="btn btn-sm btn-outline"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v7H6z"/></svg> Print</button>
+      <button id="aria-toggle" class="btn btn-sm btn-primary"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h14a2 2 0 012 2v7a2 2 0 01-2 2H5a2 2 0 01-2-2v-7a2 2 0 012-2zM8 10V8a4 4 0 018 0v2M12 3v2M9 15h.01M15 15h.01M9 18h6"/></svg> Bunker Bot</button>
     </div>
   </header>
 
@@ -278,7 +278,7 @@
         <p>14 military manuals and reference texts — open any PDF directly, or save individual files offline so they work without a network connection on any device.</p>
       </div>
       <button class="btn-cache-all" id="btn-cache-all" onclick="cacheAll()">
-        💾 Save all offline
+        Save all offline
       </button>
     </div>
 
@@ -294,12 +294,12 @@
     <div class="lib-filters">
       <span style="font-size:.75rem;color:var(--text-3);margin-right:.2rem">Filter:</span>
       <button class="filter-btn active" data-filter="all"   onclick="setFilter('all')">All 28</button>
-      <button class="filter-btn"       data-filter="cached" onclick="setFilter('cached')">💾 Saved offline</button>
+      <button class="filter-btn"       data-filter="cached" onclick="setFilter('cached')">Saved offline</button>
       <button class="filter-btn"       data-filter="medical" onclick="setFilter('medical')">Medical</button>
       <button class="filter-btn"       data-filter="military" onclick="setFilter('military')">Military</button>
       <button class="filter-btn"       data-filter="literature" onclick="setFilter('literature')">Literature</button>
       <button class="filter-btn"       data-filter="reference" onclick="setFilter('reference')">Reference</button>
-      <button class="filter-btn"       data-filter="indexed" onclick="setFilter('indexed')">🔍 AI-searchable</button>
+      <button class="filter-btn"       data-filter="indexed" onclick="setFilter('indexed')"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4"/></svg> AI-searchable</button>
     </div>
 
     <!-- PDF Grid (rendered by JS) -->
@@ -307,11 +307,11 @@
 
     <!-- Footer note -->
     <p class="lib-note">
-      <strong>AI search:</strong> Bunker Bot can search the text of all PDFs marked 🔍 Indexed.
+      <strong>AI search:</strong> Bunker Bot can search the text of all PDFs marked <svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4"/></svg> Indexed.
       <em>Nuclear War Survival Skills</em> is a scanned image — its text isn't extractable.
       After adding new PDFs to the <code>pdfs/</code> folder, run <code>python3 pdfs/extract.py</code> to rebuild the search index.
       &nbsp;·&nbsp;
-      <strong>Save offline:</strong> Use the 💾 buttons to cache PDFs in your browser for offline use.
+      <strong>Save offline:</strong> Use the buttons to cache PDFs in your browser for offline use.
       Cached files survive network outages and work on installed PWA.
       To remove a cached file, click the ✓ Saved button again.
     </p>
@@ -386,7 +386,7 @@
 
     grid.innerHTML = filtered.map(p => {
       const cached  = cachedSet.has(p.file);
-      const cacheLabel = cached ? '✓ Saved' : '💾 Save offline';
+      const cacheLabel = cached ? '✓ Saved' : 'Save offline';
       const cacheClass = cached ? 'btn-cache cached' : 'btn-cache';
       return `
         <div class="pdf-card${cached ? ' is-cached' : ''}" data-file="${p.file}">
@@ -401,13 +401,13 @@
           <div class="card-meta">
             <span class="badge badge-size">${p.size}</span>
             <span class="badge ${p.licenseClass}">${p.license}</span>
-            <span class="badge ${p.indexed ? 'badge-indexed' : 'badge-scanned'}">${p.indexed ? '🔍 Indexed' : '🖼 Scanned'}</span>
-            ${cached ? '<span class="badge badge-cached">💾 Offline</span>' : ''}
+            <span class="badge ${p.indexed ? 'badge-indexed' : 'badge-scanned'}">${p.indexed ? 'Indexed' : 'Scanned'}</span>
+            ${cached ? '<span class="badge badge-cached">Offline</span>' : ''}
           </div>
           <div class="card-actions">
-            <a href="${p.file}" target="_blank" rel="noopener" class="btn-open">📖 Open</a>
+            <a href="${p.file}" target="_blank" rel="noopener" class="btn-open">Open</a>
             <button class="${cacheClass}" onclick="toggleCache('${p.file}', this)" title="${cached ? 'Click to remove offline copy' : 'Save for offline use'}">${cacheLabel}</button>
-            <a href="${p.file}" download title="Download to device" class="btn-dl">⬇</a>
+            <a href="${p.file}" download title="Download to device" class="btn-dl">Download</a>
           </div>
         </div>
       `;
@@ -445,7 +445,7 @@
     } catch (e) {
       btn.disabled = false;
       btn.classList.remove('caching');
-      btn.textContent = wasCached ? '✓ Saved' : '💾 Save offline';
+      btn.textContent = wasCached ? '✓ Saved' : 'Save offline';
       alert(`Could not ${wasCached ? 'remove' : 'cache'} file: ${e.message}`);
       return;
     }
@@ -496,7 +496,7 @@
     if (count === 0) {
       document.getElementById('storage-label').innerHTML =
         `<strong>0</strong> of ${total} PDFs saved offline`;
-      cacheAllBtn.textContent = '💾 Save all offline';
+      cacheAllBtn.textContent = 'Save all offline';
     } else if (count === total) {
       document.getElementById('storage-label').innerHTML =
         `<strong>All ${total} PDFs</strong> saved offline`;
@@ -504,7 +504,7 @@
     } else {
       document.getElementById('storage-label').innerHTML =
         `<strong>${count}</strong> of ${total} PDFs saved offline`;
-      cacheAllBtn.textContent = `💾 Save remaining ${total - count}`;
+      cacheAllBtn.textContent = `Save remaining ${total - count}`;
     }
   }
 
