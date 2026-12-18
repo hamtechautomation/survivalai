@@ -88,9 +88,9 @@ def svg(key):
             '<path d="%s"/></svg>' % _PATHS[key])
 
 
-_PROTECT = re.compile(r'(<script\b.*?</script>|<style\b.*?</style>|<!--.*?-->)', re.S | re.I)
+_PROTECT = re.compile(r'(<script\b.*?</script>|<style\b.*?</style>)', re.S | re.I)
 _BLOCK = re.compile(r'<!-- site:(\w+):start -->.*?<!-- site:\1:end -->', re.S)
-_TOKEN = re.compile(r'(<[^>]*>)')
+_TOKEN = re.compile(r'(<!--.*?-->|<[^>]*>)', re.S)
 _NO_ICON = ('title', 'option', 'textarea', 'svg')       # markup cannot go inside these
 _REVEAL = re.compile(r'\s+class="\s*"')
 
@@ -117,11 +117,36 @@ def _tag(t):
     return _REVEAL.sub('', t)
 
 
+# Check and cross icons carry a yes/no answer (table cells, lists), so they get a visually hidden word beside
+# the aria-hidden SVG. Not for callout icons, which are decoration. Existing icons without a label get one too.
+_YESNO = {'check': 'Yes', 'cross': 'No'}
+_ICON_LABEL = re.compile(r'(<svg class="bb-ico"[^>]*><path d="(%s)"/></svg>)(?!<span class="sr-only">)')
+
+
+def _label(s):
+    paths = {None: None}
+    def sub(m):
+        if re.search(r'callout-icon[^>]*>\s*$', s[max(0, m.start() - 120):m.start()]):
+            return m.group(0)
+        return '%s<span class="sr-only">%s</span>' % (m.group(1), paths[m.group(2)])
+    for key, word in _YESNO.items():
+        paths[_path(key)] = word
+    rx = re.compile(_ICON_LABEL.pattern % '|'.join(re.escape(p) for p in paths if p))
+    return rx.sub(sub, s)
+
+
+def _path(key):
+    svg(key)
+    return _PATHS[key]
+
+
 def _clean_plain(s):
     depth = {k: 0 for k in _NO_ICON}
     out = []
     for tok in _TOKEN.split(s):
-        if tok.startswith('<') and tok.endswith('>'):
+        if tok.startswith('<!--'):
+            out.append(tok)
+        elif tok.startswith('<') and tok.endswith('>'):
             m = re.match(r'<(/?)(\w+)', tok)
             if m and m.group(2).lower() in depth:
                 depth[m.group(2).lower()] += -1 if m.group(1) else 1
@@ -129,7 +154,7 @@ def _clean_plain(s):
             out.append(_tag(tok))
         else:
             out.append(_text(tok, not any(depth.values())))
-    return ''.join(out)
+    return _label(''.join(out))
 
 
 def clean(html, page):

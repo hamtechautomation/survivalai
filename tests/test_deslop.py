@@ -35,6 +35,12 @@ class DeslopTests(unittest.TestCase):
         s = '<!-- site:header:start -->🤖 x<!-- site:header:end -->'
         self.assertEqual(deslop.clean(s, 'x.html'), s)
 
+    def test_check_and_cross_get_hidden_yes_no(self):
+        out = deslop.clean('<td>\u2705</td><td>\u274c</td><td><span class="callout-icon">\u2705</span></td>', 'x.html')
+        self.assertEqual(out.count('<span class="sr-only">Yes</span>'), 1)
+        self.assertEqual(out.count('<span class="sr-only">No</span>'), 1)
+        self.assertEqual(deslop.clean(out, 'x.html'), out)
+
     def test_idempotent(self):
         once = deslop.clean(SAMPLE, 'x.html')
         self.assertEqual(deslop.clean(once, 'x.html'), once)

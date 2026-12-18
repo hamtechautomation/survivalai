@@ -306,6 +306,12 @@ async function browserChecks() {
         return { found, reveal: document.querySelectorAll('.reveal').length, count: document.querySelectorAll('[data-count]').length };
       });
       if (bad.found.length) fail('deslop', `${p}: emoji in page text ${bad.found.join(' ')}`);
+      const unlabelled = await page.evaluate(() => [...document.querySelectorAll('svg.bb-ico')].filter(v => {
+        const d = (v.querySelector('path') || {}).getAttribute && v.querySelector('path').getAttribute('d');
+        return (d === 'M5 12l5 5L20 7' || d === 'M6 6l12 12M18 6L6 18') && !v.closest('.callout-icon') && !v.closest('.bb-btn, .bb-chip, .bb-pop') &&
+          !(v.nextElementSibling && v.nextElementSibling.classList.contains('sr-only'));
+      }).length);
+      if (unlabelled) fail('deslop', `${p}: ${unlabelled} check/cross icon(s) with no sr-only Yes/No label`);
       if (bad.reveal) fail('deslop', `${p}: ${bad.reveal} element(s) with class reveal`);
       if (bad.count) fail('deslop', `${p}: ${bad.count} element(s) with data-count`);
     }
