@@ -29,7 +29,10 @@
      away", or turned the guides' "never run a generator indoors" into "be
      cautious when using generators indoors"; GUIDE_NOTE asks for the Guide's
      own strength, and keeps its safety conditions (docs/bunker-bot-eval). */
-  const GROUNDING_NOTE    = 'Answer the QUESTION using the REFERENCE MATERIAL above. Copy exact quantities, times, temperatures and warnings from it rather than from memory, and cite each fact inline with the book title and page from its [label], e.g. (Where There Is No Doctor (Hesperian), p.166). If the material is off-topic or does not answer the question, say "The bundled library doesn\'t cover this directly" and then give brief general guidance without a citation. If your general knowledge conflicts with the material on a safety point, follow the material. Keep the whole answer under 250 words unless the user asks for more detail.';
+  const GROUNDING_NOTE    = 'Answer the QUESTION using the REFERENCE MATERIAL above. Copy exact quantities, times, temperatures and warnings from it rather than from memory, and cite each fact inline with the book title and page from its [label], e.g. (Where There Is No Doctor (Hesperian), p.166). If the material is off-topic or does not answer the question, say "The bundled library doesn\'t cover this directly" and then give brief general guidance without a citation. If your general knowledge conflicts with the material on a safety point, follow the material. For a medicine dose, also say to check it with the Antibiotic Dosing Calculator or a doctor. Keep the whole answer under 250 words unless the user asks for more detail.';
+  /* The dose sentence (Dec 2026): when retrieval stopped including a 1907
+     "dose for children" rule, llama3.1 copied the book's dose table without
+     ever saying to check it (the system prompt's calculator rule was ignored). */
   /* Added to the note only when [Guide: …] passages are attached (a guide
      example in every note made llama3.1 invent "(Guide: …)" citations for
      questions no guide covered). */
