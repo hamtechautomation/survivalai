@@ -93,8 +93,13 @@ Bunker Bot connects to [Ollama](https://ollama.ai) running on your local machine
 
 Bunker Bot features:
 - **Grounded in the bundled library** — answers are retrieved from the 33 bundled
-  PDFs (BM25 search over ~15,000 text chunks) and cited inline with source +
-  page, shown as chips under each answer. Works on every page.
+  PDFs and cited inline with source + PDF page, shown as chips under each
+  answer. Works on every page. Retrieval is **hybrid**: keyword (BM25) search
+  plus semantic search with the small `nomic-embed-text` model, so "make river
+  water safe to drink" finds the purification pages even though it never says
+  "purify". Without the embedding model it falls back to keywords alone.
+- Scanned books are OCR'd (macOS Vision) at index time, so every book is
+  searchable — see `pdfs/extract.py` and `pdfs/embed.py`.
 - Local (Ollama) **or** cloud (Claude API) — toggle in the panel
 - Model selector, temperature slider, token counter
 - Emergency mode (direct, step-by-step answers with no hedging)
@@ -118,8 +123,9 @@ Or manually:
 # Install Ollama
 curl -fsSL https://ollama.ai/install.sh | sh
 
-# Pull a model (phi3:mini fits in 4 GB RAM)
-ollama pull phi3:mini
+# Pull a chat model sized to your RAM (table below) + the search model
+ollama pull gemma4:12b
+ollama pull nomic-embed-text
 
 # Start with CORS open (required when opening from file://)
 OLLAMA_ORIGINS=* ollama serve
@@ -157,22 +163,48 @@ ollama serve
 
 To set `OLLAMA_ORIGINS` permanently: System Properties → Environment Variables → New User Variable → `OLLAMA_ORIGINS` = `*`
 
+### Use it from your phone or another device
+
+The browser talks to Ollama at `localhost:11434` — on a phone that means the
+phone itself. `serve.py` fixes that: it serves the guide **and** forwards the
+few Ollama endpoints Bunker Bot needs on the same address (nothing else, so a
+device that can reach the guide can't pull or delete models), plus an optional
+Kiwix server under `/kiwix/`:
+
+```bash
+python3 serve.py                                   # http://127.0.0.1:8080
+python3 serve.py --kiwix http://[::1]:8090         # also proxy kiwix-serve (start it with --urlRootLocation /kiwix)
+```
+
+To reach it from your phone anywhere, put [Tailscale](https://tailscale.com) on
+both devices and run `tailscale serve --bg 8080` on the host — you get a private
+`https://<machine>.<tailnet>.ts.net` address that only your own devices can open.
+For your LAN only, use `python3 serve.py --bind 0.0.0.0` instead.
+
 ### USB / Air-Gapped Machine
 
-1. On a connected machine: `ollama pull llama3:8b` (downloads to `~/.ollama/models/`)
+1. On a connected machine: `ollama pull gemma4:12b` and `ollama pull nomic-embed-text` (downloads to `~/.ollama/models/`)
 2. Copy the entire `~/.ollama` folder to USB
 3. On the air-gapped machine: install Ollama, copy the `~/.ollama` folder back
 4. Run `OLLAMA_ORIGINS=* ollama serve` — models load from the copied folder
 
 ### Recommended Models by Hardware
 
-| Model | RAM needed | Speed | Quality | Notes |
-|-------|-----------|-------|---------|-------|
-| `phi3:mini` | 4 GB | Fast | Good | Best for constrained hardware |
-| `gemma3:4b` | 6 GB | Fast | Good | Excellent instruction following |
-| `llama3:8b` | 8 GB | Medium | Very good | Best balance of speed/quality |
-| `mistral:7b` | 8 GB | Medium | Very good | Strong at structured output |
-| `llama3:70b` | 48 GB+ | Slow | Excellent | Needs a workstation |
+Measured with Bunker Bot's own eval (`docs/bunker-bot-eval`: 15 survival
+questions scored for required facts, unsafe claims and fabricated citations) on
+a 24 GB Mac mini M4 Pro, November 2026. Also pull `nomic-embed-text` (274 MB)
+for hybrid search.
+
+| Model | Size | Facts (of 23) | s/answer (24 GB Mac) | Notes |
+|-------|------|---------------|----------------------|-------|
+| `gemma4:26b` | 18 GB | 23 | ~105 | Best answers; needs 32 GB+ RAM to stay on the GPU |
+| `qwen3-coder:30b` | 18 GB | 21–23 | ~17 | Best balance on 24 GB (mixture of experts) |
+| `gemma4:12b` | 8 GB | 20–21 | ~45 | Good pick for 16 GB machines; thorough |
+| `llama3.1:8b` | 4.9 GB | 20 | ~18 | Fast, but invented figures in testing — verify |
+| `phi3:mini` | 2.3 GB | — | — | Untested here; for 8 GB / older hardware |
+
+macOS lets the GPU use only ~⅔ of RAM; if `ollama ps` shows anything but
+**100% GPU** the model is spilling onto the CPU and will be several times slower.
 
 ---
 
@@ -335,6 +367,7 @@ last-light-survival-guide/
 ├── mac-setup.sh                 ← macOS one-line Ollama + model setup (+ optional ZIM downloads)
 ├── windows-setup.ps1            ← Windows one-line Ollama + model setup
 ├── bunkerbot.py                ← Terminal Bunker Bot (zero-dependency CLI)
+├── serve.py                    ← Serve guide + Bunker Bot + Kiwix on one address (phones, Tailscale)
 ├── MANIFEST.sha256             ← Checksums for verify.sh
 ├── make-torrent.sh             ← Build a torrent for P2P distribution
 ├── get-knowledge.sh            ← Download one Kiwix ZIM archive (resumable, checkpointed, verified)
@@ -342,8 +375,8 @@ last-light-survival-guide/
 ├── extract-map.sh              ← Carve any region of the world into a map file
 ├── deploy-s3.sh                ← Publish to AWS S3 + CloudFront
 ├── build-packages.sh           ← Build the downloadable ZIPs
-├── rebuild-index.sh            ← Rebuild the PDF search index after adding books
-├── sections/                   ← 29 content section pages
+├── rebuild-index.sh            ← Rebuild both PDF search indexes after adding books
+├── sections/                   ← 59 content section pages
 │   ├── food.html               medical.html        energy.html
 │   ├── shelter.html            communications.html navigation.html
 │   ├── security.html           knowledge.html      science.html (First Principles)
@@ -355,11 +388,15 @@ last-light-survival-guide/
 │   ├── medicine-making.html    build-water.html    projects.html (Practical Projects)
 ├── pdfs/                       ← 33 bundled reference PDFs (gitignored; on the USB)
 │   ├── index.html              ← PDF library browser
-│   └── extract.py              ← Rebuilds the PDF search index
+│   ├── extract.py              ← Rebuilds the PDF text index (OCRs scanned pages on macOS)
+│   ├── ocr-pages.swift         ← Vision-framework OCR helper used by extract.py
+│   ├── *.ocr.json              ← Cached OCR text for scanned books (reused on any OS)
+│   └── embed.py                ← Builds the semantic index (needs Ollama + nomic-embed-text)
 ├── maps/                       ← Offline map data (.pmtiles, gitignored; on the USB)
 ├── search/
 │   ├── search-index.json       ← Client-side page search index
-│   └── pdf-chunks.json         ← Full-text PDF search index for Bunker Bot (~29 MB)
+│   ├── pdf-chunks.json         ← Full-text PDF search index for Bunker Bot
+│   └── pdf-embeddings.bin/.json ← Semantic index (int8 vectors, ~12 MB)
 └── assets/
     ├── css/style.css           ← All styles (dark, hi-contrast, night vision)
     ├── icons/icon.svg          ← PWA app icon
@@ -368,7 +405,7 @@ last-light-survival-guide/
         ├── app.js              ← Navigation, sidebar, SVG icons, PWA setup
         ├── search.js           ← Client-side full-text search
         ├── bunker-bot.js       ← Bunker Bot panel, Ollama/Claude, RAG + citations
-        ├── librarian.js        ← PDF library + BM25 retrieval for Bunker Bot
+        ├── librarian.js        ← PDF library + hybrid (BM25 + semantic) retrieval
         ├── tools.js            ← Calculator functions
         ├── shared-progress.js  ← localStorage progress tracking
         ├── skills-data.js      ← Skill definitions and SVG diagrams

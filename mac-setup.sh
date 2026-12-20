@@ -216,7 +216,19 @@ cat > "$PLIST" <<EOF
   <key>ProgramArguments</key>
   <array><string>$OLLAMA_BIN</string><string>serve</string></array>
   <key>EnvironmentVariables</key>
-  <dict><key>OLLAMA_ORIGINS</key><string>*</string></dict>
+  <dict>
+    <key>OLLAMA_ORIGINS</key><string>*</string>
+    <!-- Server default for clients that don't ask (the guide asks for 8192):
+         4096 truncates system prompt + reference passages + history. -->
+    <key>OLLAMA_CONTEXT_LENGTH</key><string>8192</string>
+    <!-- Flash attention + 8-bit KV cache: ~half the context memory, same answers. -->
+    <key>OLLAMA_FLASH_ATTENTION</key><string>1</string>
+    <key>OLLAMA_KV_CACHE_TYPE</key><string>q8_0</string>
+    <!-- Keep the chat model warm (cold loads take 15-20s) and allow the
+         embedding model to stay loaded alongside it for hybrid search. -->
+    <key>OLLAMA_KEEP_ALIVE</key><string>30m</string>
+    <key>OLLAMA_MAX_LOADED_MODELS</key><string>2</string>
+  </dict>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>
   <key>StandardOutPath</key><string>$HOME/Library/Logs/bunkerbot-ollama.log</string>
@@ -254,7 +266,12 @@ if [ -n "$MODEL_OVERRIDE" ]; then
   MODEL="$MODEL_OVERRIDE"
 elif [ "$ARCH" = "arm64" ]; then
   # Apple Silicon gets Metal acceleration — can comfortably run bigger models.
-  if   [ "$RAM_GB" -ge 16 ]; then MODEL="llama3:8b"
+  # 16 GB+ tiers picked by docs/bunker-bot-eval (Nov 2026, Mac mini M4 Pro):
+  # macOS lets the GPU wire only ~2/3 of RAM, so a model must fit in that or it
+  # spills onto the CPU — gemma4:26b scored best but took ~105 s/answer on 24 GB.
+  if   [ "$RAM_GB" -ge 32 ]; then MODEL="gemma4:26b"        # 18 GB — best answers in testing
+  elif [ "$RAM_GB" -ge 24 ]; then MODEL="qwen3-coder:30b"   # 18 GB MoE — 21-23/23 facts, ~17 s/answer on 24 GB
+  elif [ "$RAM_GB" -ge 16 ]; then MODEL="gemma4:12b"        # 8 GB — fits the GPU budget on 16 GB
   elif [ "$RAM_GB" -ge 8 ];  then MODEL="phi3:mini"
   elif [ "$RAM_GB" -ge 4 ];  then MODEL="qwen2.5:0.5b"
   else MODEL="smollm2:135m"; fi
@@ -277,6 +294,13 @@ if ollama list 2>/dev/null | awk '{print $1}' | grep -qx "$MODEL"; then
 else
   echo "Pulling $MODEL (sized to ${RAM_GB}GB RAM on $ARCH) …"
   ollama pull "$MODEL" || { echo "✗ ollama pull $MODEL failed."; exit 1; }
+fi
+
+# Small (274 MB) embedding model for Bunker Bot's hybrid search; without it the
+# guide quietly falls back to keyword-only retrieval.
+if ! ollama list 2>/dev/null | awk '{print $1}' | grep -q '^nomic-embed-text'; then
+  echo "Pulling nomic-embed-text (semantic search, 274 MB) …"
+  ollama pull nomic-embed-text || echo "⚠ nomic-embed-text pull failed — search falls back to keywords only."
 fi
 
 echo "Testing that $MODEL actually answers …"

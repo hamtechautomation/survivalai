@@ -1,0 +1,8 @@
+{
+ "model": "nomic-embed-text",
+ "dims": 768,
+ "count": 19718,
+ "scale": 4.0,
+ "queryPrefix": "search_query: ",
+ "fingerprint": "19718:Bunker Bot Compendium (Master Index & Quick-Reference)|1,US Army Survival FM 3-05.70|595,Aerie Wilderness Medicine (15th Ed.)|118,Emergency War Surgery 5th Ed. (Borden)|180,US Army Ranger Handbook SH 21-76|125,A Book for Midwives (Hesperian)|277,Sturtevant's Edible Plants of the World|403,Henley's Formulas, Recipes & Processes|223,Henley's Formulas, Recipes & Processes|594,American Practical Navigator (Bowditch)|189,American Practical Navigator (Bowditch)|646,Ship's Medicine Chest & Medical Aid at Sea|385,The Farm & Household Cyclopaedia|464,Complete Works of Shakespeare|1177,Complete Works of Shakespeare|2609,Complete Works of Shakespeare|4054,King James Bible (KJV)|98,King James Bible (KJV)|372,King James Bible (KJV)|683,Meditations (Marcus Aurelius)|59"
+}

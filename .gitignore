@@ -45,3 +45,5 @@ BunkerBot_Local_Kit/
 # Book art for the website (web copies of the chosen plates and the cover), made at deploy from the private kit
 # by `python3 tools/site.py book`. All rights reserved: never commit it.
 book/
+# Bunker Bot eval output
+docs/bunker-bot-eval/results/

@@ -1,8 +1,10 @@
 /* Bunker Bot — Service Worker v4 */
-const CACHE = 'last-light-v120';
+const CACHE = 'last-light-v121';
 /* Pictures and videos live in their own cache that survives version bumps: they are
    saved the first time they're viewed, or all at once from Download → Save pictures. */
 const MEDIA_CACHE = 'last-light-media-v1';
+/* Install notes here which precache files this copy doesn't have (home.html is web-only). */
+const ABSENT_KEY = '/__precache-absent.json';
 
 /* Pre-cache: all HTML, CSS, JS, icons, manifest.
    pdf-chunks.json (~30MB) is intentionally excluded from pre-cache to avoid
@@ -281,20 +283,28 @@ self.addEventListener('install', event => {
     const cache = await caches.open(CACHE);
     const total = PRECACHE.length;
     let done = 0;
-    // Same all-or-nothing result as cache.addAll (any failure fails the
-    // install), but file by file so open pages can show "Saving 42 / 85".
+    // File by file, not addAll: addAll rejects if ANY file is missing, and
+    // home.html (the public landing page) isn't in USB/NAS/zip copies, so the
+    // worker never installed and those copies had no offline cache. A file
+    // that fails is skipped; open pages still see "Saving 42 / 85". Files the
+    // server says don't exist (404) are noted so the offline status doesn't
+    // wait for them for ever; other failures still count as missing.
+    const absent = [];
     const queue = PRECACHE.slice();
     const worker = async () => {
       while (queue.length) {
         const url = queue.shift();
-        const res = await fetch(new Request(url, { cache: 'reload' }));
-        if (!res.ok) throw new Error('precache failed: ' + url);
-        await cache.put(url, res);
+        try {
+          const res = await fetch(new Request(url, { cache: 'reload' }));
+          if (res.ok) await cache.put(url, res);
+          else if (res.status === 404) absent.push(url);
+        } catch (e) {}
         done++;
         if (done % 5 === 0 || done === total) broadcast({ type: 'precache-progress', done, total, version: CACHE });
       }
     };
     await Promise.all([worker(), worker(), worker(), worker()]);
+    await cache.put(ABSENT_KEY, new Response(JSON.stringify(absent), { headers: { 'Content-Type': 'application/json' } }));
     await self.skipWaiting();
   })());
 });
@@ -336,7 +346,9 @@ self.addEventListener('message', event => {
     const cache = await caches.open(CACHE);
     const keys = await cache.keys();
     const have = new Set(keys.map(r => new URL(r.url).pathname));
-    const missing = PRECACHE.filter(u => !have.has(u));
+    const absentRes = await cache.match(ABSENT_KEY);
+    const absent = new Set(absentRes ? await absentRes.json().catch(() => []) : []);
+    const missing = PRECACHE.filter(u => !have.has(u) && !absent.has(u));
     event.source.postMessage({ type: 'offline-status', version: CACHE, total: PRECACHE.length, missing: missing.length });
   })());
 });
@@ -372,14 +384,20 @@ self.addEventListener('fetch', event => {
   /* Book art (/book/) is online only: never kept in the offline caches, so a new plate shows on the next visit. */
   if (url.pathname.startsWith('/book/')) return;
 
+  /* serve.py proxies Ollama (/api/) and kiwix-serve (/kiwix/) on the same
+     origin — live data that must never be cached (a cached /api/tags would
+     freeze the model list; Kiwix pages would fill the device's quota). */
+  if (url.origin === self.location.origin &&
+      (url.pathname.startsWith('/api/') || url.pathname.startsWith('/kiwix/'))) return;
+
   /* PDF files — not pre-cached, but serve from cache if the user manually saved one offline */
   if (url.pathname.match(/\/pdfs\/.+\.pdf$/)) {
     event.respondWith(cacheFirst(event.request));
     return;
   }
 
-  /* pdf-chunks.json is ~30 MB — network-first, cache on demand only */
-  if (url.pathname.endsWith('pdf-chunks.json')) {
+  /* pdf-chunks.json (~30 MB) and the embeddings — network-first, cache on demand only */
+  if (url.pathname.endsWith('pdf-chunks.json') || url.pathname.includes('/search/pdf-embeddings.')) {
     event.respondWith(networkFirstWithCache(event.request));
     return;
   }

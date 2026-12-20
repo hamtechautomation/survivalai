@@ -43,11 +43,11 @@ rsync -a --delete \
   --exclude '.DS_Store' --exclude '.env*' --exclude 'downloads' \
   --exclude 'dist' --exclude 'pmtiles' --exclude '*.zip' \
   --exclude 'marketing' --exclude 'home.html' --exclude 'docs' --exclude 'BunkerBot_Local_Kit' --exclude 'book' \
-  --exclude 'TESTING.md' --exclude 'MANIFEST.sha256' \
+  --exclude 'TESTING.md' --exclude 'MANIFEST.sha256' --exclude '__pycache__' \
   ./ "$DEST"/
 if [ -n "$LITE" ]; then
   echo "     (lite: removing PDFs, maps and the AI chunk index)"
-  rm -f "$DEST"/pdfs/*.pdf "$DEST"/maps/*.pmtiles "$DEST"/search/pdf-chunks.json 2>/dev/null || true
+  rm -f "$DEST"/pdfs/*.pdf "$DEST"/pdfs/*.ocr.json "$DEST"/maps/*.pmtiles "$DEST"/search/pdf-chunks.json "$DEST"/search/pdf-embeddings.* 2>/dev/null || true
 fi
 
 echo "2/3  Hashing source files (this is what makes the copy trustworthy)…"

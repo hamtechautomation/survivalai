@@ -180,7 +180,7 @@
 <meta name="twitter:description" content="Changelog — version history and update notes for Bunker Bot.">
 <meta name="twitter:image" content="https://bunkerbot.co.uk/assets/og-image.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://bunkerbot.co.uk/#website","url":"https://bunkerbot.co.uk/","name":"Bunker Bot","description":"A complete, fully-offline survival reference and library.","inLanguage":"en","license":"https://creativecommons.org/licenses/by-sa/4.0/","publisher":{"@id":"https://bunkerbot.co.uk/#org"}},{"@type":"Organization","@id":"https://bunkerbot.co.uk/#org","name":"Bunker Bot","url":"https://bunkerbot.co.uk/","logo":"https://bunkerbot.co.uk/assets/icons/apple-touch-icon.png","sameAs":["https://github.com/hamtechautomation/survivalai"]},{"@type":"WebPage","@id":"https://bunkerbot.co.uk/changelog.html#page","url":"https://bunkerbot.co.uk/changelog.html","name":"Changelog","description":"Changelog — version history and update notes for Bunker Bot.","inLanguage":"en","image":"https://bunkerbot.co.uk/assets/og-image.png","isPartOf":{"@id":"https://bunkerbot.co.uk/#website"},"breadcrumb":{"@id":"https://bunkerbot.co.uk/changelog.html#breadcrumb"},"license":"https://creativecommons.org/licenses/by-sa/4.0/","dateModified":"2026-12-18"},{"@type":"BreadcrumbList","@id":"https://bunkerbot.co.uk/changelog.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://bunkerbot.co.uk/"},{"@type":"ListItem","position":2,"name":"Changelog","item":"https://bunkerbot.co.uk/changelog.html"}]}]}
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://bunkerbot.co.uk/#website","url":"https://bunkerbot.co.uk/","name":"Bunker Bot","description":"A complete, fully-offline survival reference and library.","inLanguage":"en","license":"https://creativecommons.org/licenses/by-sa/4.0/","publisher":{"@id":"https://bunkerbot.co.uk/#org"}},{"@type":"Organization","@id":"https://bunkerbot.co.uk/#org","name":"Bunker Bot","url":"https://bunkerbot.co.uk/","logo":"https://bunkerbot.co.uk/assets/icons/apple-touch-icon.png","sameAs":["https://github.com/hamtechautomation/survivalai"]},{"@type":"WebPage","@id":"https://bunkerbot.co.uk/changelog.html#page","url":"https://bunkerbot.co.uk/changelog.html","name":"Changelog","description":"Changelog — version history and update notes for Bunker Bot.","inLanguage":"en","image":"https://bunkerbot.co.uk/assets/og-image.png","isPartOf":{"@id":"https://bunkerbot.co.uk/#website"},"breadcrumb":{"@id":"https://bunkerbot.co.uk/changelog.html#breadcrumb"},"license":"https://creativecommons.org/licenses/by-sa/4.0/","dateModified":"2026-12-20"},{"@type":"BreadcrumbList","@id":"https://bunkerbot.co.uk/changelog.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://bunkerbot.co.uk/"},{"@type":"ListItem","position":2,"name":"Changelog","item":"https://bunkerbot.co.uk/changelog.html"}]}]}
 </script>
 <!-- seo:end -->
 </head>
@@ -214,12 +214,42 @@
     <p class="section-desc">Version history and update notes for Bunker Bot. This guide is a living document — content will be expanded and refined as better techniques are identified.</p>
   </div>
 
-  <!-- v1.4 — current -->
-  <div class="cl-section current" id="v1.4">
+  <!-- v1.5 — current -->
+  <div class="cl-section current" id="v1.5">
+    <div class="cl-version">
+      <span class="cl-version-number">v1.5</span>
+      <span class="cl-version-date">December 2026 — One name, a new website, and citations that point to the right page</span>
+      <span class="cl-version-badge badge-current">Current</span>
+    </div>
+    <p style="font-size:.85rem;color:var(--text-secondary);margin:.5rem 0 1rem">The guide and its assistant now share one name, Bunker Bot, and the website has been rebuilt around it. This release also brings the Bunker Bot changes from the 3 November download (the second v1.2 entry below) to the website and to every new download.</p>
+    <hr class="cl-divider">
+
+    <div class="cl-group-title">Website</div>
+    <ul class="cl-list">
+      <li><span class="cl-tag tag-new">New</span>A new home page, one install page with a tab for each device, and a page about the book</li>
+      <li><span class="cl-tag tag-improve">Improve</span>One name, Bunker Bot, with the same header and footer on every page. The library opens on search and eight shelves</li>
+      <li><span class="cl-tag tag-improve">Improve</span>Line icons instead of emoji across the site</li>
+    </ul>
+
+    <div class="cl-group-title">Bunker Bot</div>
+    <ul class="cl-list">
+      <li><span class="cl-tag tag-improve">Improve</span>Citations give the real page of the book, search mixes keywords with meaning, scanned books can be searched, and answers stick closer to the passages. All of this was in the 3 November download; now the website has it too</li>
+      <li><span class="cl-tag tag-improve">Improve</span>On a Mac with Apple silicon the installer picks a model by memory: <code>gemma4:12b</code> for 16 GB, <code>qwen3-coder:30b</code> for 24 GB, <code>gemma4:26b</code> for 32 GB or more. The install page lists the choices</li>
+      <li><span class="cl-tag tag-fix">Fix</span>Copies on a USB stick, NAS or from the ZIP save themselves for offline use again. The service worker no longer gives up when a file the website has (the home page) is missing from the copy</li>
+    </ul>
+
+    <div class="cl-group-title">Installers</div>
+    <ul class="cl-list">
+      <li><span class="cl-tag tag-improve">Improve</span>Every install command checks the download before it installs, and ends with the library and Bunker Bot ready. Wikipedia is now opt-in</li>
+    </ul>
+  </div>
+
+  <!-- v1.4 -->
+  <div class="cl-section" id="v1.4">
     <div class="cl-version">
       <span class="cl-version-number">v1.4</span>
       <span class="cl-version-date">November 2026 — Field skills, food &amp; land, British regions</span>
-      <span class="cl-version-badge badge-current">Current</span>
+      <span class="cl-version-badge badge-planned">Superseded</span>
     </div>
     <p style="font-size:.85rem;color:var(--text-secondary);margin:.5rem 0 1rem">Twenty new sections built from the BunkerBot survival pack: hands-on field skills, getting food from the land within UK law, solar power, and interactive maps of five British regions. Rendered 3D scenes, step-through animations and turntables throughout.</p>
 
@@ -339,6 +369,39 @@
     </ul>
   </div>
 
+  <!-- v1.2, Bunker Bot (download, 3 November) -->
+  <div class="cl-section" id="v1.2-bunker-bot">
+    <div class="cl-version">
+      <span class="cl-version-number">v1.2</span>
+      <span class="cl-version-date">3 November 2026 — Bunker Bot cites the right page</span>
+      <span class="cl-version-badge badge-planned">Superseded</span>
+    </div>
+    <p style="font-size:.85rem;color:var(--text-secondary);margin:.5rem 0 1rem">A measured overhaul of how Bunker Bot finds and quotes the bundled books — every change below was checked against a 15-question safety eval before shipping.</p>
+    <p style="font-size:.85rem;color:var(--text-secondary);margin:0 0 1rem">This release shipped as the downloadable copy, numbered 1.2.0, and was built separately from the website's v1.2 above. The website gained these changes in v1.5.</p>
+    <hr class="cl-divider">
+
+    <div class="cl-group-title">Bunker Bot &amp; Retrieval</div>
+    <ul class="cl-list">
+      <li><span class="cl-tag tag-fix">Fix</span><strong>Citations give the real page.</strong> The index used to number passages, not pages, so "p.182" pointed nowhere useful. Pages now match the PDF, and each citation chip opens the book at that page</li>
+      <li><span class="cl-tag tag-new">New</span><strong>Hybrid search</strong> — keyword search plus semantic search (<code>nomic-embed-text</code>), so "make river water safe to drink" finds the purification pages instead of the Bible. Falls back to keywords if the small embedding model isn't installed</li>
+      <li><span class="cl-tag tag-new">New</span><strong>Scanned books are now searchable</strong> — pages with no text layer or broken fonts are OCR'd at index time. Nuclear War Survival Skills went from 2 searchable passages to the whole book; the Ranger Handbook, FEMA wood-gas plans and USDA canning tables are readable too</li>
+      <li><span class="cl-tag tag-improve">Improve</span>Passages overlap and end on sentence boundaries; contents pages full of dot leaders no longer crowd out real answers</li>
+      <li><span class="cl-tag tag-improve">Improve</span>Grounding: reference passages sit next to the question with stricter "quote, don't guess" rules, six passages instead of four, an 8k context (the old 4k default silently cut passages off) and a steadier default temperature (0.3). Fabricated citations in testing dropped to zero</li>
+      <li><span class="cl-tag tag-new">New</span><code>serve.py</code> — serve the guide, Bunker Bot and Kiwix from one address, so phones and tablets on your network (or over Tailscale) get the AI too</li>
+      <li><span class="cl-tag tag-new">New</span>Answer-quality eval (<code>docs/bunker-bot-eval</code>) — scores answers for required facts, unsafe claims and fabricated citations</li>
+      <li><span class="cl-tag tag-improve">Improve</span>Model recommendations re-measured: <code>gemma4:26b</code> gave the best answers (needs 32GB+ to stay on the GPU), <code>qwen3-coder:30b</code> is the best balance on 24GB, <code>gemma4:12b</code> for 16GB. Thinking mode is switched off for chat: the answers were no better and took 2.5 times as long</li>
+    </ul>
+
+    <div class="cl-group-title">Library &amp; Setup</div>
+    <ul class="cl-list">
+      <li><span class="cl-tag tag-fix">Fix</span>Simple English Wikipedia downloads again (Kiwix renamed the file)</li>
+      <li><span class="cl-tag tag-fix">Fix</span>macOS kiwix-tools instructions — there is no Homebrew formula; use the official build from download.kiwix.org</li>
+      <li><span class="cl-tag tag-improve">Improve</span><code>mac-setup.sh</code> tunes the Ollama service (8k context, flash attention, 8-bit KV cache, keep-alive) and installs the embedding model</li>
+      <li><span class="cl-tag tag-fix">Fix</span><strong>Offline mode works on USB, NAS and ZIP copies again</strong> — the offline cache failed to install whenever one file (the public landing page) was missing, which it always is in a downloaded copy</li>
+      <li><span class="cl-tag tag-fix">Fix</span>The offline cache never stores live AI or Kiwix responses, and Bunker Bot's search index is revalidated so returning visitors get updates</li>
+    </ul>
+  </div>
+
   <!-- v1.1 -->
   <div class="cl-section" id="v1.1">
     <div class="cl-version">
@@ -405,7 +468,6 @@
       <li><span class="cl-tag tag-new">New</span>Bundle King's American Dispensatory (PD herbal) and a compact Gray's Anatomy</li>
       <li><span class="cl-tag tag-new">New</span>Printable section posters — key diagrams sized for A3/tabloid printing</li>
       <li><span class="cl-tag tag-improve">Improve</span>More pre-built map regions and an on-page region search</li>
-      <li><span class="cl-tag tag-improve">Improve</span>Bunker Bot: clickable citation chips that open the cited page in the PDF library</li>
     </ul>
   </div>
 
@@ -464,7 +526,7 @@
       <a href="https://buy.stripe.com/14A00lgJM72a1wNcES9Zm00">Support the project</a>
     </nav>
     <p class="footer-note">Payments show as HAMTECHAUTOMATION, the company behind Bunker Bot.</p>
-    <p class="footer-meta"><a href="https://creativecommons.org/licenses/by-sa/4.0/">Licence CC BY-SA 4.0</a>, except the book&rsquo;s images (&copy; the author, all rights reserved) &middot; v<span data-fact="version">1.4</span> &middot; <span data-fact="release_date">23 November 2026</span></p>
+    <p class="footer-meta"><a href="https://creativecommons.org/licenses/by-sa/4.0/">Licence CC BY-SA 4.0</a>, except the book&rsquo;s images (&copy; the author, all rights reserved) &middot; v<span data-fact="version">1.5</span> &middot; <span data-fact="release_date">20 December 2026</span></p>
   </div>
 </footer>
 <!-- site:footer:end -->

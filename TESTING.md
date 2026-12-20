@@ -54,6 +54,20 @@ open it on a machine that has never seen it.
 - [ ] Emergency mode toggle changes the tone to direct, numbered steps
 - [ ] Citations/RAG work on a **section page**, not just the library page
 
+### 4b. Automated answer-quality eval
+Before shipping any change to prompts, retrieval, chunking or the default model, run the eval
+(needs Ollama + `nomic-embed-text`; see `docs/bunker-bot-eval/README.md`):
+
+```bash
+RETRIEVAL=app PROMPT_MODE=user node docs/bunker-bot-eval/eval.mjs . <model> 8192 0.3 <label> 6
+```
+
+- [ ] No new **unsafe** claims and no **fabricated** citations compared with the last run
+- [ ] Required-facts score not lower than the last run
+- [ ] Read every flagged answer — the regexes miss rephrasings (an unsafe canning answer slipped past two versions of the check)
+- [ ] Max prompt tokens stays below the `num_ctx` Bunker Bot requests (8192)
+- [ ] Citation chips open the right PDF at the cited page
+
 ## 5. Interactive tools (`tools.html`)
 - [ ] Antibiotic Dosing Calculator: enter a child's weight + drug — sane mg, tablets/mL, capped at adult max, warnings show
 - [ ] Each calculator (food, water, solar, supply, planting, firewood, crop, latitude, timer) produces a result and no console errors

@@ -1,7 +1,20 @@
 {
-  "version": "1.4.0",
-  "lastUpdated": "2026-11-23",
+  "version": "1.5.0",
+  "lastUpdated": "2026-12-20",
   "sections": [
+    {
+      "version": "1.5.0",
+      "date": "2026-12-20",
+      "title": "One name, a new website, and citations that point to the right page",
+      "changes": [
+        "One name, Bunker Bot, with the same header and footer on every page; a new home page, one install page with a tab for each device, and a page about the book",
+        "The library opens on search and eight shelves; line icons instead of emoji",
+        "The Bunker Bot changes from the 3 November download (real page numbers, hybrid search, searchable scanned books, stricter grounding) reach the website and every new download",
+        "On a Mac with Apple silicon the installer picks gemma4:12b for 16 GB, qwen3-coder:30b for 24 GB and gemma4:26b for 32 GB or more",
+        "Fix: USB, NAS and ZIP copies save themselves for offline use again, even though the home page isn't in them",
+        "Every install command checks the download before installing; Wikipedia is opt-in"
+      ]
+    },
     {
       "version": "1.4.0",
       "date": "2026-11-23",
@@ -48,6 +61,23 @@
         "Navigation: collapsible groups, quick-access row, On this page, search palette",
         "Accessibility and phone layout fixes; SEO metadata, llms.txt and a 404 page",
         "Bunker scene on the guide home page; live clock-following sky with the real moon phase moved to Celestial Navigation"
+      ]
+    },
+    {
+      "version": "1.2.0",
+      "date": "2026-11-03",
+      "title": "Bunker Bot cites the right page (download only, built separately from the website's 1.2.0)",
+      "changes": [
+        "Fix: citations give the real PDF page (the index numbered passages, not pages); citation chips open the book at that page",
+        "Hybrid search: keyword + semantic (nomic-embed-text), with keyword-only fallback",
+        "Scanned books OCR'd at index time \u2014 Nuclear War Survival Skills fully searchable (was 2 passages); Ranger Handbook, FEMA wood gas and canning tables readable",
+        "Overlapping, sentence-aligned passages; contents pages dropped from the index",
+        "Grounding: passages beside the question, 6 passages, 8k context, temperature 0.3 \u2014 zero fabricated citations in testing",
+        "serve.py: guide + Bunker Bot + Kiwix on one address for phones, LAN and Tailscale",
+        "Answer-quality eval harness (docs/bunker-bot-eval)",
+        "Model recommendations re-measured: gemma4:26b best answers (32 GB+), qwen3-coder:30b best balance on 24 GB, gemma4:12b for 16 GB; thinking off for chat (no better answers, 2.5 times slower)",
+        "Fix: offline mode installs on USB/NAS/ZIP copies (precache failed when home.html was absent)",
+        "Fixes: Simple English Wikipedia preset, macOS kiwix-tools instructions, offline cache never stores live AI/Kiwix responses; mac-setup tunes Ollama and installs the embedding model"
       ]
     },
     {

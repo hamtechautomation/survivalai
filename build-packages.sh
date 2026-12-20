@@ -51,9 +51,9 @@ echo "  → downloads/$NAME-standard.zip  ($(du -h "$OUT/$NAME-standard.zip" | c
 
 # ── Lite: strip the big data (PDFs, maps, AI chunk index) ──
 echo "Building lite ZIP (app only)…"
-rm -f "$STAGE"/pdfs/*.pdf 2>/dev/null || true
+rm -f "$STAGE"/pdfs/*.pdf "$STAGE"/pdfs/*.ocr.json 2>/dev/null || true
 rm -f "$STAGE"/maps/*.pmtiles 2>/dev/null || true
-rm -f "$STAGE"/search/pdf-chunks.json 2>/dev/null || true
+rm -f "$STAGE"/search/pdf-chunks.json "$STAGE"/search/pdf-embeddings.* 2>/dev/null || true
 regen_manifest "$STAGE"
 rm -f "$OUT/$NAME-lite.zip"
 ( cd "$STAGE/.." && zip -r -q -9 "$OUT/$NAME-lite.zip" "$NAME" )
