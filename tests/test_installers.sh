@@ -98,18 +98,34 @@ if grep -q BB_TEST_SERVE "$ROOT/mac-setup.sh"; then
   cp "$PL" "$T/first.plist"; OUT=$(serve)
   cmp -s "$PL" "$T/first.plist" && ok "serve step: re-run writes the same agent (idempotent)" || { bad "serve step: re-run writes the same agent"; echo "$OUT"; }
 
-  newhome "home old agent"
-  printf '<plist><dict><key>Label</key><string>uk.co.bunkerbot.guide</string><key>ProgramArguments</key><array><string>/Users/x/.local/bunkerbot/BunkerBotLauncher</string><string>/Volumes/nas/guide.sh</string></array></dict></plist>\n' > "$PL"
-  echo "Python 4242 x" > "$T/port-busy"; : > "$T/held-by-agent"
+  # The owner's own agent: a launcher serving a NAS copy. Hand-made, so it must not be touched.
+  newhome "home custom agent"
+  printf '<plist><dict><key>Label</key><string>uk.co.bunkerbot.guide</string><key>ProgramArguments</key><array><string>/Users/x/.local/bunkerbot/BunkerBotLauncher</string><string>/Users/x/.local/bunkerbot/guide.sh</string></array></dict></plist>\n' > "$PL"
+  cp "$PL" "$T/custom.plist"; echo "Python 4242 x" > "$T/port-busy"; : > "$T/held-by-agent"
   OUT=$(serve)
-  grep -qF "$G/serve.py" "$PL" && ! grep -q BunkerBotLauncher "$PL" && case "$OUT" in *"Replaced the earlier"*) true;; *) false;; esac \
-    && ok "serve step: an old agent with our label pointing elsewhere is replaced" || { bad "serve step: old agent with our label is replaced"; echo "$OUT"; cat "$PL"; }
+  cmp -s "$PL" "$T/custom.plist" && [ ! -e "$T/launchctl.log" ] && [ -e "$T/port-busy" ] \
+    && case "$OUT" in *"uk.co.bunkerbot.guide exists and runs something custom; leaving it alone"*) true;; *) false;; esac \
+    && ok "serve step: a custom agent with our label is left alone (not unloaded, not overwritten)" || { bad "serve step: custom agent left alone"; echo "$OUT"; cat "$PL"; }
+  # A custom agent that passes serve.py to a launcher is still custom (first argument is not Python).
+  newhome "home launcher serve.py"
+  printf '<plist><dict><key>Label</key><string>uk.co.bunkerbot.guide</string><key>ProgramArguments</key>\n<array>\n<string>/usr/local/bin/launcher</string>\n<string>/Volumes/nas/serve.py</string>\n</array></dict></plist>\n' > "$PL"
+  cp "$PL" "$T/custom.plist"; OUT=$(serve)
+  cmp -s "$PL" "$T/custom.plist" && case "$OUT" in *"something custom"*) true;; *) false;; esac \
+    && ok "serve step: a launcher running serve.py counts as custom" || { bad "serve step: launcher running serve.py counts as custom"; echo "$OUT"; }
+  # An older install of ours: python3 -m http.server on another folder. Backed up, then replaced.
+  newhome "home old agent"
+  printf '<plist><dict><key>Label</key><string>uk.co.bunkerbot.guide</string><key>ProgramArguments</key>\n  <array>\n    <string>/usr/bin/python3</string><string>-m</string><string>http.server</string><string>8080</string>\n    <string>--directory</string><string>/Volumes/old/last-light</string>\n  </array></dict></plist>\n' > "$PL"
+  cp "$PL" "$T/old.plist"; echo "Python 4242 x" > "$T/port-busy"; : > "$T/held-by-agent"
+  OUT=$(serve)
+  grep -qF "$G/serve.py" "$PL" && ! grep -q /Volumes/old "$PL" && cmp -s "$H/Library/Logs/bunkerbot-guide.plist.bak" "$T/old.plist" \
+    && [ ! -e "$H/Library/LaunchAgents/uk.co.bunkerbot.guide.plist.bak" ] && case "$OUT" in *"Replaced the earlier"*) true;; *) false;; esac \
+    && ok "serve step: an old http.server agent pointing elsewhere is replaced, with a backup outside LaunchAgents" || { bad "serve step: old http.server agent is replaced"; echo "$OUT"; cat "$PL"; }
 
   newhome "home busy"; echo "nginx 99 x" > "$T/port-busy"; OUT=$(serve)
   [ ! -e "$PL" ] && case "$OUT" in *"Port 8080 is already in use by: nginx 99"*) true;; *) false;; esac \
     && ok "serve step: port 8080 held by another program: warns, writes nothing" || { bad "serve step: port in use"; echo "$OUT"; }
 
-  newhome "home busy ours"; printf '<plist><string>uk.co.bunkerbot.guide</string><string>/elsewhere</string></plist>\n' > "$PL"; cp "$PL" "$T/old.plist"
+  newhome "home busy ours"; printf '<plist><key>Label</key><string>uk.co.bunkerbot.guide</string><key>ProgramArguments</key><array><string>/opt/homebrew/bin/python3.12</string><string>/elsewhere/serve.py</string></array></plist>\n' > "$PL"; cp "$PL" "$T/old.plist"
   echo "nginx 99 x" > "$T/port-busy"; OUT=$(serve)
   cmp -s "$PL" "$T/old.plist" && tail -1 "$T/launchctl.log" | grep -q '^load -w' && case "$OUT" in *"already in use"*) true;; *) false;; esac \
     && ok "serve step: port held by another program: our old agent is left as it was and reloaded" || { bad "serve step: old agent left as it was"; echo "$OUT"; }
@@ -124,6 +140,31 @@ fi
 check "pi-setup.sh serves with serve.py --root --port --bind ::" "grep -qF 'serve.py --root \$GUIDE_DIR --port \$PORT --bind ::' '$ROOT/pi-setup.sh' && grep -qx 'ExecStart=\$SERVE_CMD' '$ROOT/pi-setup.sh'"
 check "pi-setup.sh restarts the service so a re-run takes the new ExecStart" "grep -q '^sudo systemctl restart lastlight.service' '$ROOT/pi-setup.sh'"
 check "serve.py ships in the packages (not excluded)" "! grep -q \"exclude 'serve.py'\" '$ROOT/build-packages.sh' && ! grep -q \"exclude 'serve.py'\" '$ROOT/make-usb.sh'"
+
+# start.bat must reach Windows users with CRLF even when the checkout it is built from still has LF
+# (one made before .gitattributes). Tiny fake repos, offline: build-packages.sh and make-usb.sh --lite.
+is_crlf() { [ "$(grep -c "$(printf '\r')\$" "$1")" -gt 0 ] && [ "$(grep -c "$(printf '\r')\$" "$1")" -eq "$(wc -l < "$1" | tr -d ' ')" ]; }
+T=$(mktemp -d)
+mkdir -p "$T/repo"
+printf '@echo off\necho one\necho two\n' > "$T/repo/start.bat"     # LF, as in an old checkout
+echo "<html>" > "$T/repo/index.html"; cp "$ROOT/verify.sh" "$ROOT/build-packages.sh" "$ROOT/make-usb.sh" "$T/repo/"
+if command -v zip >/dev/null 2>&1 && command -v rsync >/dev/null 2>&1; then
+  OUT=$( cd "$T/repo" && sh build-packages.sh 2>&1 ); RC=$?
+  mkdir -p "$T/unz" && ( cd "$T/unz" && unzip -q "$T/repo/downloads/last-light-survival-guide-lite.zip" )
+  [ "$RC" -eq 0 ] && is_crlf "$T/unz/last-light-survival-guide/start.bat" \
+    && ( cd "$T/unz/last-light-survival-guide" && sh verify.sh >/dev/null 2>&1 ) \
+    && ok "build-packages.sh: start.bat in the zip has CRLF (from an LF checkout) and verify.sh passes" \
+    || { bad "build-packages.sh: start.bat in the zip has CRLF"; echo "$OUT"; }
+  mkdir -p "$T/usb"
+  OUT=$( cd "$T/repo" && sh make-usb.sh "$T/usb" --lite 2>&1 ); RC=$?
+  [ "$RC" -eq 0 ] && is_crlf "$T/usb/last-light-survival-guide/start.bat" \
+    && ok "make-usb.sh: start.bat on the drive has CRLF and the drive verifies" \
+    || { bad "make-usb.sh: start.bat on the drive has CRLF"; echo "$OUT"; }
+  ! is_crlf "$T/repo/start.bat" && ok "packaging leaves the source start.bat alone" || bad "packaging leaves the source start.bat alone"
+else
+  echo "  skip start.bat CRLF packaging checks (zip or rsync missing)"
+fi
+rm -rf "$T"
 
 # The server LaunchAgent starts a moment after load: the script must poll it before opening the browser.
 waits_before_open() {
