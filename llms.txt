@@ -77,7 +77,7 @@ Content is cross-checked against the bundled reference books and cited inline. T
 ## Reference and tools
 
 - [Calculators & Tools](https://bunkerbot.co.uk/tools.html): Offline survival calculators: food and water needs for a group, off-grid power sizing, supply tracker, planting calendar, stay-or-go decision, radio frequencies, antibiotic dosing and firewood estimates.
-- [Emergency Cards](https://bunkerbot.co.uk/cards.html): Printable wallet-size emergency cards — CPR, bleeding control, water purification, signals and key numbers. Print on cardstock, cut out, laminate and keep in a wallet or go-bag.
+- [Emergency Cards](https://bunkerbot.co.uk/cards.html): Printable wallet-size emergency cards — CPR, bleeding control, water purification, signals and key numbers. Print on card, cut out, laminate and keep in a wallet or go-bag.
 - [Master Gear List](https://bunkerbot.co.uk/gear.html): Master Gear List — every item in Bunker Bot organized by category, priority tier, and preparedness progress.
 - [Practical Skills](https://bunkerbot.co.uk/skills.html): Practical Skills — interactive step-by-step visual guides for every critical survival skill. Fire, knots, navigation, first aid, hunting, plants, construction.
 - [Reference Library](https://bunkerbot.co.uk/literature.html): The reference library: 33 public-domain survival, medical and engineering books bundled as searchable PDFs, plus 60 curated titles worth owning, with acquisition tracking.
