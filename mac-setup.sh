@@ -58,11 +58,26 @@ if [ ! -f "$GUIDE_DIR/index.html" ] || [ ! -f "$GUIDE_DIR/sw.js" ]; then
   return 0
 fi
 SERVE_PLIST="$HOME/Library/LaunchAgents/$SERVE_LABEL.plist"
-# Our agent is recognised by its label, wherever it points (an older install
-# may serve another folder or drive). Stop it first so its port is free.
+SERVE_BAK="$HOME/Library/Logs/bunkerbot-guide.plist.bak"
+# An existing agent at this path is ours only if it runs Python with http.server
+# or serve.py directly (an older install, perhaps pointing at another folder):
+# that one is backed up and replaced. Anything else (a wrapper, a launcher, a
+# NAS setup) was made by hand, so it is left alone and serving is skipped.
 OLD_AGENT=0
-if [ -f "$SERVE_PLIST" ] && grep -q "<string>$SERVE_LABEL</string>" "$SERVE_PLIST" 2>/dev/null; then
-  OLD_AGENT=1
+if [ -f "$SERVE_PLIST" ]; then
+  FIRST_ARG=$(tr -d '\n' < "$SERVE_PLIST" | sed 's/.*<key>ProgramArguments<\/key>//' \
+    | grep -o '<string>[^<]*</string>' | head -1 | sed 's/<[^>]*>//g')
+  if grep -q "<string>$SERVE_LABEL</string>" "$SERVE_PLIST" 2>/dev/null \
+     && printf '%s' "${FIRST_ARG##*/}" | grep -qE '^python[0-9.]*$' \
+     && grep -qE '<string>http\.server</string>|<string>[^<]*/serve\.py</string>' "$SERVE_PLIST"; then
+    OLD_AGENT=1
+  else
+    echo "$SERVE_LABEL exists and runs something custom; leaving it alone."
+    echo "  Serving skipped. To let this script manage it, remove $SERVE_PLIST and re-run."
+    return 0
+  fi
+fi
+if [ "$OLD_AGENT" -eq 1 ]; then
   launchctl unload "$SERVE_PLIST" >/dev/null 2>&1
   i=0
   while [ "$i" -lt 6 ] && lsof -nP -iTCP:"$SERVE_PORT" -sTCP:LISTEN >/dev/null 2>&1; do
@@ -96,6 +111,8 @@ else
     <string>--directory</string><string>$GUIDE_DIR</string>"
 fi
 mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
+# The backup lives outside LaunchAgents so launchd never loads it as a second agent.
+[ "$OLD_AGENT" -eq 1 ] && cp "$SERVE_PLIST" "$SERVE_BAK"
 cat > "$SERVE_PLIST" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -117,7 +134,7 @@ launchctl unload "$SERVE_PLIST" >/dev/null 2>&1
 launchctl load -w "$SERVE_PLIST" 2>&1 | grep -v '^$'
 LAN_IP=$(ifconfig 2>/dev/null | awk '/inet /{print $2}' | grep -v '^127\.' | head -1)
 SERVED=1
-[ "$OLD_AGENT" -eq 1 ] && echo "Replaced the earlier $SERVE_LABEL service."
+[ "$OLD_AGENT" -eq 1 ] && echo "Replaced the earlier $SERVE_LABEL service (old copy: $SERVE_BAK)."
 echo "✓ Serving $GUIDE_DIR on boot ($SERVE_LABEL), restarts if it crashes."
 echo "  On this Mac:         http://localhost:$SERVE_PORT"
 [ -n "$LAN_IP" ] && echo "  From other devices:   http://$LAN_IP:$SERVE_PORT (guide and Bunker Bot)"
