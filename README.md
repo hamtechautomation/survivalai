@@ -201,7 +201,7 @@ for hybrid search.
 | `qwen3-coder:30b` | 18 GB | 21–23 | ~17 | Best balance on 24 GB (mixture of experts) |
 | `gemma4:12b` | 8 GB | 20–21 | ~45 | Good pick for 16 GB machines; thorough |
 | `llama3.1:8b` | 4.9 GB | 20 | ~18 | Fast, but invented figures in testing — verify |
-| `phi3:mini` | 2.3 GB | — | — | Untested here; for 8 GB / older hardware |
+| `phi3:mini` | 2.2 GB | — | — | Untested here; for 8 GB / older hardware |
 
 macOS lets the GPU use only ~⅔ of RAM; if `ollama ps` shows anything but
 **100% GPU** the model is spilling onto the CPU and will be several times slower.

@@ -364,5 +364,50 @@ class RootPageTests(unittest.TestCase):
         self.assertNotIn('https://bunkerbot.co.uk/home.html', read('llms.txt'))
 
 
+# Download sizes of every model an installer can pull (registry.ollama.ai manifests, December 2026), in GB.
+MODEL_GB = {'gemma4:26b': 18.7, 'qwen3-coder:30b': 18.6, 'gemma4:12b': 8.0, 'llama3:8b': 4.7, 'phi3:mini': 2.2,
+            'llama3.2:1b': 1.3, 'qwen2.5:0.5b': 0.4, 'smollm2:135m': 0.3}
+
+
+class ModelSizeTests(unittest.TestCase):
+    """The model sizes the site states cover what each installer can really download."""
+
+    def fact_range(self, key):
+        with open(os.path.join(ROOT, 'assets', 'facts.json'), encoding='utf-8') as f:
+            lo, hi = json.load(f)[key].split('\u2013')
+        return float(lo), float(hi)
+
+    def models(self, script, pattern):
+        with open(os.path.join(ROOT, script), encoding='utf-8') as f:
+            found = set(re.findall(pattern, f.read()))
+        self.assertTrue(found, script)
+        unknown = found - set(MODEL_GB)
+        self.assertFalse(unknown, '%s pulls %s: add its size to MODEL_GB' % (script, unknown))
+        return [MODEL_GB[m] for m in found]
+
+    def assertCovers(self, key, sizes):
+        lo, hi = self.fact_range(key)
+        self.assertLessEqual(lo, min(sizes), key)
+        self.assertGreaterEqual(round(hi), round(max(sizes)), '%s says up to %s GB; the installer can pull %s GB' % (key, hi, max(sizes)))
+
+    def test_each_install_panel_states_its_own_installers_range(self):
+        self.assertCovers('model_gb_mac', self.models('mac-setup.sh', r'MODEL="([a-z0-9.:-]+)"'))
+        self.assertCovers('model_gb_windows', self.models('windows-setup.ps1', r'\$Model = "([a-z0-9.:-]+)"'))
+        self.assertCovers('model_gb_pi', self.models('pi-setup.sh', r'MODEL="([a-z0-9.:-]+)"'))
+        with open(os.path.join(ROOT, 'install.html'), encoding='utf-8') as f:
+            html = f.read()
+        for panel, key in (('mac', 'model_gb_mac'), ('windows', 'model_gb_windows'), ('pi', 'model_gb_pi')):
+            body = html[html.index('<section class="inst-panel" id="%s">' % panel):]
+            body = body[:body.index('</section>')]
+            self.assertIn('<span data-fact="%s">' % key, body, panel)
+
+    def test_home_states_the_largest_any_installer_pulls(self):
+        self.assertEqual(self.fact_range('model_gb'), self.fact_range('model_gb_mac'))
+        with open(os.path.join(ROOT, 'home.html'), encoding='utf-8') as f:
+            home = f.read()
+        self.assertIn('<span data-fact="model_gb">', home)
+        self.assertNotIn('small AI model', home)
+
+
 if __name__ == '__main__':
     unittest.main()
