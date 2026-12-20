@@ -16,16 +16,21 @@ can reach the guide can't pull, copy or delete models.
 /api/ is limited to your own network and tailnet, and to pages from this
 guide, by three checks (403 otherwise):
   1. the client is on loopback, a private LAN (10/8, 172.16/12, 192.168/16),
-     link-local, IPv6 ULA (fc00::/7) or Tailscale (100.64.0.0/10);
+     link-local, IPv6 ULA (fc00::/7), Tailscale (100.64.0.0/10), or the same
+     IPv6 /64 as one of this machine's own global addresses (home networks
+     where the ISP hands out global IPv6);
   2. the Host header names this machine: localhost or a local/Tailscale IP as
      above, this machine's own hostnames, a name with no dot or ending in
      .local, .lan, .home.arpa or .internal, a *.ts.net name, or a name given
      with --allow-host. This stops DNS rebinding (another website pointing its
      own name at your LAN address); X-Forwarded-Host is never trusted;
-  3. an Origin header, if sent, names an allowed host and matches Host, so
-     another website can't send blind cross-site POSTs. An https Origin from a
-     loopback client is a TLS proxy in front of this server (tailscale serve),
-     so only the host check applies there.
+  3. an Origin header, if sent, names the same host as the Host header (the
+     port may differ: tailscale serve keeps Host but terminates https on 443),
+     so another website can't send blind cross-site POSTs.
+
+These keep other websites out; they are not a password. Anyone on your network
+or tailnet can use Bunker Bot. Never run `tailscale funnel` on this port: every
+request from the internet would then arrive from loopback.
 
 For Kiwix, start kiwix-serve with --urlRootLocation=/kiwix so its links line
 up with the /kiwix/ prefix used here.
@@ -47,7 +52,35 @@ LOCAL_NETS = [ipaddress.ip_network(n) for n in (
     '::1/128', 'fe80::/10', 'fc00::/7')]                             # v6 loopback, link-local, ULA
 
 
-def local_ip(addr):
+@functools.lru_cache(maxsize=None)
+def own_v6_nets():
+    """The /64s of this machine's own global IPv6 addresses, worked out once.
+    Phones on a home network with ISP-assigned IPv6 connect from the same /64."""
+    addrs = set()
+    for name in {socket.gethostname(), socket.getfqdn()}:
+        try:
+            for info in socket.getaddrinfo(name, None, socket.AF_INET6):
+                addrs.add(info[4][0])
+        except OSError:
+            pass
+    try:  # the default-route source address; a UDP connect sends no packets
+        with socket.socket(socket.AF_INET6, socket.SOCK_DGRAM) as sk:
+            sk.connect(('2001:4860:4860::8888', 53))
+            addrs.add(sk.getsockname()[0])
+    except OSError:
+        pass
+    nets = set()
+    for a in addrs:
+        try:
+            ip = ipaddress.IPv6Address(a.split('%')[0])
+        except ValueError:
+            continue
+        if ip.is_global:
+            nets.add(ipaddress.IPv6Network((int(ip) >> 64 << 64, 64)))
+    return frozenset(nets)
+
+
+def local_ip(addr, own_v6=None):
     """True for an address on this machine, the LAN or the tailnet."""
     try:
         ip = ipaddress.ip_address(str(addr).split('%')[0])
@@ -55,15 +88,11 @@ def local_ip(addr):
         return False
     if getattr(ip, 'ipv4_mapped', None):
         ip = ip.ipv4_mapped
-    return any(ip.version == n.version and ip in n for n in LOCAL_NETS)
-
-
-def loopback_ip(addr):
-    try:
-        ip = ipaddress.ip_address(str(addr).split('%')[0])
-    except ValueError:
-        return False
-    return (ip.ipv4_mapped or ip).is_loopback if ip.version == 6 else ip.is_loopback
+    if any(ip.version == n.version and ip in n for n in LOCAL_NETS):
+        return True
+    if ip.version == 6:
+        return any(ip in n for n in (own_v6_nets() if own_v6 is None else own_v6))
+    return False
 
 
 @functools.lru_cache(maxsize=None)
@@ -102,46 +131,31 @@ def host_allowed(host_header, extra=()):
     return '.' not in h or h.endswith(LOCAL_SUFFIXES)
 
 
-def origin_allowed(origin, host_header, client, extra=()):
-    """No Origin (same-origin GETs, curl) is fine; otherwise it must be allowed and match Host."""
+def origin_allowed(origin, host_header, extra=()):
+    """No Origin (same-origin GETs, curl) is fine; otherwise its host must be
+    allowed and the same as the Host header's (the port may differ)."""
     if origin is None:
         return True
     u = urllib.parse.urlsplit(origin.strip().lower())
     if u.scheme not in ('http', 'https') or not u.hostname or not host_allowed(u.netloc, extra):
         return False                       # includes Origin: null (sandboxed or file pages)
-    if u.scheme == 'https' and loopback_ip(client):
-        return True                        # a TLS proxy on this machine, e.g. tailscale serve
-    default = {'http': '80', 'https': '443'}[u.scheme]
-    return host_port(u.netloc, default) == host_port(host_header, '80')
+    return split_host(u.netloc) == split_host(host_header)
 
 
-def host_port(netloc, default):
-    """'name:port' / '[v6]:port' / 'name' -> (host, port), port defaulted."""
-    n = (netloc or '').strip().lower()
-    if n.startswith('['):
-        end = n.find(']')
-        host, rest = n[1:end], n[end + 1:]
-        port = rest[1:] if rest.startswith(':') else ''
-    elif n.count(':') == 1:
-        host, port = n.split(':')
-    else:
-        host, port = n, ''
-    return host.rstrip('.'), port or default
-
-
-def api_refusal(client, headers, extra=()):
+def api_refusal(client, headers, extra=(), own_v6=None):
     """Why an /api/ request is refused, or None if it may go to Ollama."""
-    if not local_ip(client):
+    if not local_ip(client, own_v6):
         return 'Bunker Bot only answers your own network and tailnet'
     if not host_allowed(headers.get('Host'), extra):
         return "Host not allowed: open the guide by this machine's name or address"
-    if not origin_allowed(headers.get('Origin'), headers.get('Host'), client, extra):
+    if not origin_allowed(headers.get('Origin'), headers.get('Host'), extra):
         return 'Requests from other websites are not forwarded'
     return None
 
 
 def make_handler(root, ollama, kiwix, allow_hosts=()):
     own_hostnames()                        # once, at startup
+    own_v6_nets()
     class Handler(http.server.SimpleHTTPRequestHandler):
         def __init__(self, *a, **kw):
             super().__init__(*a, directory=root, **kw)

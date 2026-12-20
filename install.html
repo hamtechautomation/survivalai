@@ -374,7 +374,7 @@ python3 serve.py
 python3 serve.py --bind 0.0.0.0
 # also serve Kiwix (start kiwix-serve with --urlRootLocation /kiwix)
 python3 serve.py --kiwix http://[::1]:8090</code></pre>
-      <p class="note">It uses port 8080. To reach it from your phone away from home, install <a href="https://tailscale.com">Tailscale</a> on both and run <code>tailscale serve --bg 8080</code> on the computer: you get a private address that only your own devices can open. <code>serve.py</code> passes questions to the AI only from your own network or tailnet, and it stops other websites from reaching the AI through your browser. It is not a password: anyone on your Wi-Fi can use Bunker Bot. If you open the guide by a name of your own, add <code>--allow-host</code> and the name.</p>
+      <p class="note">It uses port 8080. To reach it from your phone away from home, install <a href="https://tailscale.com">Tailscale</a> on both and run <code>tailscale serve --bg 8080</code> on the computer: you get a private address that only your own devices can open. Use <code>tailscale serve</code>, never <code>tailscale funnel</code>: Funnel would put it on the public internet. <code>serve.py</code> passes questions to the AI only from your own network or tailnet, and it stops other websites from reaching the AI through your browser. It is not a password: anyone on your Wi-Fi can use Bunker Bot. If you open the guide by a name of your own, add <code>--allow-host</code> and the name.</p>
 
       <h3>A llamafile instead of Ollama</h3>
       <p>A llamafile is one file that holds both the model and the program to run it. Download one (Llama 3.2 3B is about 2.3 GB) from <a href="https://github.com/Mozilla-Ocho/llamafile">Mozilla&rsquo;s llamafile project</a>, then:</p>

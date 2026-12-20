@@ -4,7 +4,7 @@ so a good Host gets 502 (upstream down) rather than 403.
 
     python3 -m unittest tests/test_serve.py
 """
-import http.client, os, socket, subprocess, sys, time, unittest
+import http.client, ipaddress, os, socket, subprocess, sys, time, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -67,25 +67,39 @@ class HostRules(unittest.TestCase):
         good = {'Host': 'localhost:8080'}
         for ip in ('127.0.0.1', '::1', '192.168.1.20', '10.0.0.5', '172.31.2.2', '169.254.1.1',
                    'fe80::1%en0', 'fd7a:115c:a1e0::1', '100.101.1.2', '::ffff:192.168.1.20'):
-            self.assertIsNone(serve.api_refusal(ip, good), ip)
+            self.assertIsNone(serve.api_refusal(ip, good, own_v6=frozenset()), ip)
         for ip in ('8.8.8.8', '81.2.69.160', '2a00:1450:4009::200e', '::ffff:8.8.8.8', '172.32.0.1',
                    '100.128.0.1', '0.0.0.0'):
-            self.assertIn('own network', serve.api_refusal(ip, good), ip)
+            self.assertIn('own network', serve.api_refusal(ip, good, own_v6=frozenset()), ip)
 
     def test_origin_rules(self):
-        ok = lambda o, h='localhost:8080', c='127.0.0.1': serve.origin_allowed(o, h, c)
+        ok = lambda o, h='localhost:8080': serve.origin_allowed(o, h)
         self.assertTrue(ok(None))
         self.assertTrue(ok('http://localhost:8080'))
-        self.assertTrue(ok('http://[::1]:8080', '[::1]:8080', '::1'))
-        self.assertTrue(ok('http://pi.local', 'pi.local', '192.168.1.9'))
+        self.assertTrue(ok('http://[::1]:8080', '[::1]:8080'))
+        self.assertTrue(ok('http://pi.local', 'pi.local'))
+        self.assertTrue(ok('http://pi.local:8080', 'pi.local:8080'))
         self.assertFalse(ok('http://evil.example.com'))
         self.assertFalse(ok('null'))
-        self.assertFalse(ok('http://localhost:3000'))            # another local site, different port
-        self.assertFalse(ok('http://192.168.1.50', '192.168.1.10:8080', '192.168.1.50'))
-        # tailscale serve: https on the tailnet name, proxied from loopback with any Host
-        self.assertTrue(ok('https://box.tail1234.ts.net', '127.0.0.1:8080', '127.0.0.1'))
-        self.assertFalse(ok('https://box.tail1234.ts.net', '127.0.0.1:8080', '192.168.1.5'))
-        self.assertFalse(ok('https://evil.example.com', '127.0.0.1:8080', '127.0.0.1'))
+        self.assertFalse(ok('http://192.168.1.50', '192.168.1.10:8080'))   # another LAN device's page
+        self.assertFalse(ok('http://pi.local', 'localhost:8080'))
+        # tailscale serve keeps the Host header and terminates https on 443: only the port differs
+        self.assertTrue(ok('https://box.tail1234.ts.net', 'box.tail1234.ts.net'))
+        self.assertTrue(ok('https://box.tail1234.ts.net', 'box.tail1234.ts.net:8080'))
+        # a Funnel page on someone else's tailnet, visited by the owner, posting to localhost
+        self.assertFalse(ok('https://attacker.tail9999.ts.net', 'localhost:8080'))
+        self.assertFalse(ok('https://attacker.tail9999.ts.net', 'box.tail1234.ts.net'))
+        self.assertFalse(ok('https://evil.example.com', 'evil.example.com'))  # not an allowed host
+
+    def test_same_v6_64_as_this_machine(self):
+        mine = frozenset({ipaddress.ip_network('2a02:c7c:1234:5600::/64')})
+        good = {'Host': 'pi.local:8080'}
+        self.assertIsNone(serve.api_refusal('2a02:c7c:1234:5600:1c2b:3d4e:5f60:7a8b', good, own_v6=mine))
+        self.assertIsNotNone(serve.api_refusal('2a02:c7c:1234:5601::5', good, own_v6=mine))   # next /64
+        self.assertIsNotNone(serve.api_refusal('2a00:1450:4009::200e', good, own_v6=mine))
+        self.assertIsNotNone(serve.api_refusal('2a02:c7c:1234:5600::5', good, own_v6=frozenset()))
+        self.assertTrue(all(n.prefixlen == 64 and n.is_global for n in serve.own_v6_nets()))
+        self.assertIs(serve.own_v6_nets(), serve.own_v6_nets())
 
     def test_own_hostnames_worked_out_once(self):
         self.assertIs(serve.own_hostnames(), serve.own_hostnames())
@@ -128,7 +142,7 @@ class LiveServer(unittest.TestCase):
 
     def test_foreign_origin_refused(self):
         body = b'{}'
-        for origin in ('http://evil.example.com', 'null', f'http://localhost:{self.port + 1}'):
+        for origin in ('http://evil.example.com', 'null', 'https://attacker.tail9999.ts.net', 'http://192.168.1.50'):
             self.assertEqual(get(self.port, '/api/chat', f'localhost:{self.port}', method='POST',
                                  headers={'Origin': origin, 'Content-Type': 'text/plain'}, body=body), 403, origin)
 
