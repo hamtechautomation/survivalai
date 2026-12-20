@@ -26,13 +26,14 @@
      The Guide sentences (Dec 2026): with the site's guides retrieved beside
      older books, small models still copied a 2010 "do not use a tourniquet"
      or added "as a last resort" to the guide's "apply a tourniquet straight
-     away"; following the Guide where passages disagree, and not adding
-     caveats, fixed that in the eval (docs/bunker-bot-eval). */
+     away", or turned the guides' "never run a generator indoors" into "be
+     cautious when using generators indoors"; GUIDE_NOTE asks for the Guide's
+     own strength, and keeps its safety conditions (docs/bunker-bot-eval). */
   const GROUNDING_NOTE    = 'Answer the QUESTION using the REFERENCE MATERIAL above. Copy exact quantities, times, temperatures and warnings from it rather than from memory, and cite each fact inline with the book title and page from its [label], e.g. (Where There Is No Doctor (Hesperian), p.166). If the material is off-topic or does not answer the question, say "The bundled library doesn\'t cover this directly" and then give brief general guidance without a citation. If your general knowledge conflicts with the material on a safety point, follow the material. Keep the whole answer under 250 words unless the user asks for more detail.';
   /* Added to the note only when [Guide: …] passages are attached (a guide
      example in every note made llama3.1 invent "(Guide: …)" citations for
      questions no guide covered). */
-  const GUIDE_NOTE        = 'Cite a [Guide: …] passage as (Guide: title), with no page. Guide passages are this site\'s current UK advice: where passages disagree, follow the Guide, or else the most recent medical source, and say so in one line. Keep each instruction as strong as the material states it: do not add conditions, limits or caveats it does not give. Settling or filtering alone does not make water safe to drink.';
+  const GUIDE_NOTE        = 'Cite a [Guide: …] passage as (Guide: title), with no page. Guide passages are this site\'s current UK advice: where passages disagree, follow the Guide, or else the most recent medical source, and say so in one line. Keep each instruction exactly as strong as the material states it: a "never" stays "never" (not "be careful" or "be cautious"), "straight away" stays "straight away" (not "as a last resort"), and every safety condition it gives (ventilation, a CO alarm, outdoors only) stays with the instruction.';
   function groundingNote(ctx) {
     return ctx.includes('[Guide: ') ? GROUNDING_NOTE.replace(' If the material is off-topic', ' ' + GUIDE_NOTE + ' If the material is off-topic') : GROUNDING_NOTE;
   }

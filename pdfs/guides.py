@@ -18,7 +18,8 @@ them in retrieval, Bunker Bot answered from a 1957 fallout chapter or a
 to the section — there is no page number to fake.
 
 It is a .js (not .json) so it also loads from file://, where fetch() of local
-files is blocked. Re-run after editing a guide.
+files is blocked. Re-run after editing a guide: unchanged passages keep their vectors, so only
+edited ones are re-embedded (Ollama is needed only for those).
 
 Zero dependencies — Python 3 standard library only.
 """
@@ -154,23 +155,62 @@ def embed(texts):
         return json.load(r)['embeddings']
 
 
+def main_text(html):
+    """The raw <main>…</main> of a page: what the index is built from. Its hash is
+    stored per page so tests/site-check.js can spot a stale index without Python."""
+    a, b = html.find('<main'), html.find('</main>')
+    return html[a:b] if a >= 0 and b > a else html
+
+
+def load_previous():
+    """Vectors from the current guide-chunks.js, keyed by passage, for reuse."""
+    try:
+        with open(OUT, encoding='utf-8') as f:
+            src = f.read()
+        old = json.loads(src[src.index('= ') + 2:src.rindex(';')])
+        if old.get('model') != MODEL or 'emb' not in old:
+            return {}
+        raw, d = base64.b64decode(old['emb']), old['dims']
+        return {passage_key(c): raw[i * d:(i + 1) * d] for i, c in enumerate(old['chunks'])}
+    except Exception:
+        return {}
+
+
+def passage_key(c):
+    return hashlib.sha256(f"{c['s']}\x00{c['h']}\x00{c['t']}".encode()).hexdigest()
+
+
+def vector(v):
+    n = math.sqrt(sum(x * x for x in v)) or 1.0
+    return bytes((round(max(-1.0, min(1.0, x / n * SCALE)) * 127) & 0xFF) for x in v)
+
+
 def main():
     files = sorted(glob.glob(os.path.join(ROOT, 'sections', '*.html')))
     chunks = [c for f in files for c in chunk_guide(f)]
+    pages = {}
+    for f in files:
+        with open(f, encoding='utf-8') as fh:
+            pages[os.path.relpath(f, ROOT).replace(os.sep, '/')] = hashlib.sha256(main_text(fh.read()).encode()).hexdigest()[:16]
     index = {'generated': __import__('datetime').date.today().isoformat(),
              'source': 'sections/*.html',
              'hash': hashlib.sha256(json.dumps(chunks, sort_keys=True).encode()).hexdigest()[:16],
+             'pages': pages,
              'chunks': chunks}
+    prev = load_previous()
+    todo = [i for i, c in enumerate(chunks) if passage_key(c) not in prev]
+    rows = [prev.get(passage_key(c)) for c in chunks]
     try:
-        embed(['ping'])
-        out = bytearray()
-        for i in range(0, len(chunks), 64):
-            batch = chunks[i:i + 64]
-            for v in embed([DOC_PREFIX + f"{c['s']}: {c['h']}. {c['t']}"[:2000] for c in batch]):
-                n = math.sqrt(sum(x * x for x in v)) or 1.0
-                out += bytes((round(max(-1.0, min(1.0, x / n * SCALE)) * 127) & 0xFF) for x in v)
-        index.update({'model': MODEL, 'dims': len(out) // len(chunks), 'scale': SCALE,
-                      'queryPrefix': QUERY_PREFIX, 'emb': base64.b64encode(bytes(out)).decode()})
+        if todo:
+            embed(['ping'])
+        for k in range(0, len(todo), 64):
+            batch = todo[k:k + 64]
+            for i, v in zip(batch, embed([DOC_PREFIX + f"{chunks[i]['s']}: {chunks[i]['h']}. {chunks[i]['t']}"[:2000] for i in batch])):
+                rows[i] = vector(v)
+        dims = len(next(r for r in rows if r))
+        index.update({'model': MODEL, 'dims': dims, 'scale': SCALE, 'queryPrefix': QUERY_PREFIX,
+                      'emb': base64.b64encode(b''.join(rows)).decode()})
+        print(f'  embedded {len(todo)} new or changed passages, reused {len(chunks) - len(todo)}')
     except Exception as e:
         print(f'  (no embeddings: Ollama/{MODEL} not reachable at {OLLAMA}: {e}; keyword search only)')
     with open(OUT, 'w', encoding='utf-8') as f:

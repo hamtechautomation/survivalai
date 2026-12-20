@@ -732,6 +732,27 @@ async function browserChecks() {
   await browser.close();
 }
 
+/* ── Bunker Bot: the guide index matches the guides, and the eval's checks catch what they should ── */
+{
+  // search/guide-chunks.js stores a hash of each guide's <main>; an edited guide needs `python3 pdfs/guides.py`.
+  const crypto = require('crypto');
+  const src = read('search/guide-chunks.js');
+  const ix = JSON.parse(src.slice(src.indexOf('= ') + 2, src.lastIndexOf(';')));
+  const mainOf = html => { const a = html.indexOf('<main'), b = html.indexOf('</main>'); return a >= 0 && b > a ? html.slice(a, b) : html; };
+  for (const f of sectionPages) {
+    const h = crypto.createHash('sha256').update(mainOf(read(f)), 'utf8').digest('hex').slice(0, 16);
+    if (!ix.pages || ix.pages[f] !== h) fail('guide-index', `${f} changed since search/guide-chunks.js was built: run python3 pdfs/guides.py`);
+  }
+  for (const f of Object.keys(ix.pages || {})) if (!sectionPages.includes(f)) fail('guide-index', `search/guide-chunks.js indexes ${f}, which no longer exists`);
+  if (!ix.emb) fail('guide-index', 'search/guide-chunks.js has no embeddings (built without Ollama)');
+  // docs/bunker-bot-eval/cases.json: every "unsafe" example is flagged and no "safe" one is
+  for (const c of JSON.parse(read('docs/bunker-bot-eval/cases.json'))) {
+    const flags = t => (c.mustNot || []).some(p => new RegExp(p, 'i').test(t));
+    for (const t of (c.examples || {}).unsafe || []) if (!flags(t)) fail('eval-checks', `${c.id}: unsafe example not flagged: ${t}`);
+    for (const t of (c.examples || {}).safe || []) if (flags(t)) fail('eval-checks', `${c.id}: safe example flagged: ${t}`);
+  }
+}
+
 (async () => {
   await swInstallChecks();
   if (!STATIC_ONLY) await browserChecks();

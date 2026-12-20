@@ -220,11 +220,13 @@ const Librarian = (() => {
   // that are authorities on X (and cool obviously-wrong ones). Multipliers are
   // mild — BM25 relevance still decides within a domain. Substring source match.
   const DOMAIN_RULES = [
-    { name:'obstetric', triggers:['pregnan','birth','labor','labour','postpartum','midwif','uterus','breastfeed','infant','newborn','childbirth'],
+    { name:'obstetric', triggers:['pregnan','birth','labor','labour','postpartum','midwif','uterus','breastfeed','infant','newborn','childbirth',
+      'miscarr','placent','womb','afterbirth','period','menstru','vagin','deliver'],
       boost:{ 'Midwives':1.4 } },
     { name:'dental', triggers:['tooth','teeth','dental','gum','cavit','denture','toothache'],
       boost:{ 'Dentist':1.5 } },
-    { name:'trauma', triggers:['bleed','hemorrhag','haemorrhag','wound','fractur','tourniquet','gunshot','lacerat','splint','sprain','burn','suture','stitch'],
+    // (not for bleeding in pregnancy, after birth or with periods: those are the obstetric books' job)
+    { name:'trauma', unless:'obstetric', triggers:['bleed','hemorrhag','haemorrhag','wound','fractur','tourniquet','gunshot','lacerat','splint','sprain','burn','suture','stitch'],
       boost:{ 'War Surgery':1.3, 'Special Forces':1.3, 'Wilderness Medicine':1.3, 'First Aid':1.3, 'No Doctor':1.15 },
       demote:{ 'Midwives':['obstetric',0.7], 'Dentist':['dental',0.7] } },
     // Bleeding control changed after these books were written: Where There Is No
@@ -249,12 +251,21 @@ const Librarian = (() => {
   // so they are cooled unless the question names one of these works.
   const LITERARY = ['Shakespeare','Bible','Aesop','Meditations','Art of War'];
   const LITERARY_DEMOTE = 0.5;
-  const LITERARY_CUES = ['shakespeare','hamlet','macbeth','sonnet','romeo','juliet','othello','lear','bible','biblical',
-    'scripture','psalm','gospel','testament','jesus','god','prayer','verse','aesop','fable','meditations','aurelius',
-    'marcus','stoic','tzu','literature','poem','poetry','quote'];
+  // Names of those works, their authors, books and plays (matched on the raw question,
+  // so "the Art of War", "Sun Tzu" or "Proverbs" keep their source at full weight).
+  const LITERARY_CUES = new RegExp('\\b(' + [
+    'shakespeare', 'hamlet', 'macbeth', 'king lear', 'othello', 'romeo', 'juliet', 'tempest', 'julius caesar',
+    'henry (iv|v|vi|viii)', 'richard (ii|iii)', 'king john', 'midsummer', 'twelfth night', 'merchant of venice',
+    'much ado', 'as you like it', 'coriolanus', 'sonnets?', 'bible', 'biblical', 'king james', 'kjv', 'scriptures?',
+    'psalms?', 'proverbs', 'ecclesiastes', 'genesis', 'exodus', 'leviticus', 'deuteronomy', 'isaiah', 'jeremiah',
+    'gospels?', 'corinthians', 'romans', 'revelation', 'testament', 'jesus', 'god', 'prayers?', 'verses?',
+    'aesop', 'fables?', 'meditations', 'marcus aurelius', 'aurelius', 'stoics?', 'stoicism', 'sun tzu', 'art of war',
+    'literature', 'poems?', 'poetry', 'quotes?',
+  ].join('|') + ')\\b', 'i');
   // The site's own guides are current UK advice; where a 1950s–2000s manual
   // disagrees (tourniquets, spring water) the guide should be in front of the
-  // model. Applied to the fused rank, so a guide still has to match.
+  // model. Applied to the BM25 score (which feeds the fused rank), so a guide
+  // still has to match the question.
   const GUIDE_WEIGHT = 1.5;
   // Question words that only add noise to BM25 ("what should I do first" matched
   // Shakespeare). Dropped from the query only; the index keeps every word.
@@ -263,11 +274,14 @@ const Librarian = (() => {
     + 'then than from into onto about with without you your yours our ours its his her hers she him any all some just '
     + 'also very much many more most other such only own same too not nor yet out off get got let lets one ive dont im').split(' '));
 
-  // A trauma question that isn't about birth: cool postpartum passages wherever
+  // A trauma question that isn't about birth or periods: cool postpartum passages wherever
   // they sit (Where There Is No Doctor's "HEMORRHAGING (HEAVY BLEEDING)" after
   // childbirth was the top vector match for "How do I stop heavy bleeding?").
   const OBSTETRIC_TEXT = /\b(placenta|womb|uterus|postpartum|afterbirth|miscarriage)\b/i;
   const OBSTETRIC_TEXT_DEMOTE = 0.5;
+  // …and the other way round: bleeding in pregnancy, after birth or with periods
+  // is never a tourniquet question ("bleeding" expands to "tourniquet" above).
+  const TOURNIQUET_TEXT = /\btourniquets?\b/i;
 
   // tokens → [ [term, weight] ] with synonyms + naive singular/plural variants
   function expandQuery(query) {
@@ -284,14 +298,16 @@ const Librarian = (() => {
   }
 
   // which domain rules fire for these (expanded) terms → per-source factor
-  function sourceMultipliers(terms) {
+  function sourceMultipliers(terms, query = '') {
     const fired = new Set();
     for (const rule of DOMAIN_RULES)
       if (terms.some(([t]) => rule.triggers.some(trig => t.startsWith(trig))))
         fired.add(rule.name);
+    for (const rule of DOMAIN_RULES) if (rule.unless && fired.has(rule.unless)) fired.delete(rule.name);
     const mult = {};
     if (fired.has('trauma') && !fired.has('obstetric')) mult.offObstetric = OBSTETRIC_TEXT_DEMOTE;
-    if (!terms.some(([t]) => LITERARY_CUES.includes(t)))
+    if (fired.has('obstetric')) mult.offTourniquet = OBSTETRIC_TEXT_DEMOTE;
+    if (!LITERARY_CUES.test(query))
       for (const src of LITERARY) mult[src] = LITERARY_DEMOTE;
     for (const rule of DOMAIN_RULES) {
       if (!fired.has(rule.name)) continue;
@@ -334,7 +350,7 @@ const Librarian = (() => {
     if (!_idf) buildStats();
     const qTerms = expandQuery(query);
     if (!qTerms.length) return [];
-    const mult = sourceMultipliers(qTerms);
+    const mult = sourceMultipliers(qTerms, query);
 
     const k1 = 1.5, b = 0.75;
     const scored = corpus.map((chunk, i) => {
@@ -348,10 +364,12 @@ const Librarian = (() => {
         const idf = _idf[t] || 0;
         score += wgt * idf * (f * (k1 + 1)) / (f + k1 * (1 - b + b * dl / _avgdl));
       }
-      if (score > 0) for (const key in mult) {
+      // book-title keys ('First Aid') must not also hit guide titles ("Field First Aid")
+      if (score > 0 && !chunk.g) for (const key in mult) {
         if (chunk.s.includes(key)) score *= mult[key];
       }
       if (mult.offObstetric && OBSTETRIC_TEXT.test(chunk.t)) score *= mult.offObstetric;
+      if (mult.offTourniquet && TOURNIQUET_TEXT.test(chunk.t)) score *= mult.offTourniquet;
       if (chunk.g) score *= GUIDE_WEIGHT;
       return { i, score };
     });
@@ -425,12 +443,13 @@ const Librarian = (() => {
     vec.forEach((i, r) => { rrf.set(i, (rrf.get(i) || 0) + 1 / (60 + r)); });
     // the vector list knows nothing of sources: apply the demotions (literature,
     // outdated or off-topic books, birth passages) here too
-    const lit = sourceMultipliers(expandQuery(query));
+    const lit = sourceMultipliers(expandQuery(query), query);
     for (const [i, sc] of rrf) {
       const c = corpus[i];
       let f = 1;
-      for (const src in lit) if (lit[src] < 1 && c.s.includes(src)) f *= lit[src];   // demotions only
+      if (!c.g) for (const src in lit) if (lit[src] < 1 && c.s.includes(src)) f *= lit[src];   // demotions only
       if (lit.offObstetric && OBSTETRIC_TEXT.test(c.t)) f *= lit.offObstetric;
+      if (lit.offTourniquet && TOURNIQUET_TEXT.test(c.t)) f *= lit.offTourniquet;
       rrf.set(i, sc * f);
     }
     return [...rrf.entries()].sort((a, b) => b[1] - a[1]).slice(0, topK).map(([i]) => corpus[i]);
