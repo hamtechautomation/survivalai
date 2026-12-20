@@ -20,6 +20,8 @@
     .inst p, .inst li, .inst dd { color: var(--text-1); }
     .inst :focus-visible { outline: 2px solid var(--amber-light); outline-offset: 2px; }
     .inst .note { font-size: var(--fs-sm); color: var(--text-2); }
+    /* Footer text lines up with the 780px content column above it */
+    .site-footer .footer-inner { max-width: 780px; padding-left: 1rem; padding-right: 1rem; }
 
     /* Device tabs. Without JavaScript the list stays hidden and every panel shows, one after another. */
     .inst-tabs { display: flex; flex-wrap: wrap; gap: .35rem; margin: 2.2rem 0 0; padding: 0 .4rem; border-bottom: 2px solid var(--amber-dim); }
@@ -365,14 +367,14 @@ ollama run phi3:mini "What are the first things to do in a power cut?"</code></p
 <pre><code>python3 -m http.server 8080</code></pre>
 
       <h3>On your phone or another computer</h3>
-      <p>Bunker Bot looks for Ollama at <code>localhost</code>, which on a phone is the phone itself. <code>serve.py</code> in the library folder fixes that. It serves the guide and passes Bunker Bot&rsquo;s questions on to Ollama from the same address. It passes on only what Bunker Bot needs, so nobody who can open the guide can download or delete your models.</p>
+      <p>Bunker Bot looks for Ollama at <code>localhost</code>, which on a phone is the phone itself. <code>serve.py</code> in the library folder fixes that. It serves the guide and passes Bunker Bot&rsquo;s questions on to Ollama from the same address. It passes on only what Bunker Bot needs, so nobody who can open the guide can download or delete your models. The Mac and Raspberry Pi install commands already run it for your home network.</p>
 <pre><code># this computer only
 python3 serve.py
 # every device on your home network
 python3 serve.py --bind 0.0.0.0
 # also serve Kiwix (start kiwix-serve with --urlRootLocation /kiwix)
 python3 serve.py --kiwix http://[::1]:8090</code></pre>
-      <p class="note">It uses port 8080. To reach it from your phone away from home, install <a href="https://tailscale.com">Tailscale</a> on both and run <code>tailscale serve --bg 8080</code> on the computer: you get a private address that only your own devices can open.</p>
+      <p class="note">It uses port 8080. To reach it from your phone away from home, install <a href="https://tailscale.com">Tailscale</a> on both and run <code>tailscale serve --bg 8080</code> on the computer: you get a private address that only your own devices can open. Bunker Bot only answers pages opened by this computer&rsquo;s name, a local address or a Tailscale name; if you use a name of your own, add <code>--allow-host</code> and the name.</p>
 
       <h3>A llamafile instead of Ollama</h3>
       <p>A llamafile is one file that holds both the model and the program to run it. Download one (Llama 3.2 3B is about 2.3 GB) from <a href="https://github.com/Mozilla-Ocho/llamafile">Mozilla&rsquo;s llamafile project</a>, then:</p>

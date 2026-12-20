@@ -75,6 +75,56 @@ else
   bad "mac-setup.sh has no BB_TEST hook (library step not exercised)"
 fi
 
+# Serve step (Mac), offline: fake launchctl and lsof, a throwaway HOME. Phones on the Wi-Fi need
+# serve.py (it forwards Bunker Bot to Ollama); an old uk.co.bunkerbot.guide agent pointing anywhere
+# else is ours and gets replaced; a port held by something else is left alone.
+if grep -q BB_TEST_SERVE "$ROOT/mac-setup.sh"; then
+  T=$(mktemp -d)
+  mkdir -p "$T/bin"
+  # launchctl logs its calls; "unload" frees the port when the old agent was the one holding it.
+  printf '#!/bin/sh\necho "$*" >> "%s/launchctl.log"\n[ "$1" = unload ] && [ -f "%s/held-by-agent" ] && rm -f "%s/port-busy"\nexit 0\n' "$T" "$T" "$T" > "$T/bin/launchctl"
+  printf '#!/bin/sh\n[ -f "%s/port-busy" ] || exit 1\necho "COMMAND PID USER"; cat "%s/port-busy"\n' "$T" "$T" > "$T/bin/lsof"
+  chmod +x "$T/bin/launchctl" "$T/bin/lsof"
+  cp "$ROOT/mac-setup.sh" "$T/mac-setup.sh"
+  newhome() { H="$T/$1"; G="$H/last-light"; mkdir -p "$G" "$H/Library/LaunchAgents"; : > "$G/index.html"; : > "$G/sw.js"; : > "$G/serve.py"
+              PL="$H/Library/LaunchAgents/uk.co.bunkerbot.guide.plist"; rm -f "$T/launchctl.log" "$T/port-busy" "$T/held-by-agent"; }
+  serve() { ( cd "$T" && PATH="$T/bin:$PATH" HOME="$H" BB_TEST=1 BB_TEST_SERVE=1 sh ./mac-setup.sh 2>&1 ); }
+
+  newhome "home fresh"; OUT=$(serve)
+  grep -qF "<string>$G/serve.py</string>" "$PL" && grep -qF "<string>--root</string><string>$G</string>" "$PL" \
+    && grep -qF '<string>--port</string><string>8080</string><string>--bind</string><string>::</string>' "$PL" \
+    && ! grep -q 'http.server' "$PL" && grep -q '^load -w' "$T/launchctl.log" \
+    && ok "serve step: LaunchAgent runs serve.py --root --port 8080 --bind :: and is loaded" || { bad "serve step: LaunchAgent runs serve.py"; echo "$OUT"; cat "$PL"; }
+  cp "$PL" "$T/first.plist"; OUT=$(serve)
+  cmp -s "$PL" "$T/first.plist" && ok "serve step: re-run writes the same agent (idempotent)" || { bad "serve step: re-run writes the same agent"; echo "$OUT"; }
+
+  newhome "home old agent"
+  printf '<plist><dict><key>Label</key><string>uk.co.bunkerbot.guide</string><key>ProgramArguments</key><array><string>/Users/x/.local/bunkerbot/BunkerBotLauncher</string><string>/Volumes/nas/guide.sh</string></array></dict></plist>\n' > "$PL"
+  echo "Python 4242 x" > "$T/port-busy"; : > "$T/held-by-agent"
+  OUT=$(serve)
+  grep -qF "$G/serve.py" "$PL" && ! grep -q BunkerBotLauncher "$PL" && case "$OUT" in *"Replaced the earlier"*) true;; *) false;; esac \
+    && ok "serve step: an old agent with our label pointing elsewhere is replaced" || { bad "serve step: old agent with our label is replaced"; echo "$OUT"; cat "$PL"; }
+
+  newhome "home busy"; echo "nginx 99 x" > "$T/port-busy"; OUT=$(serve)
+  [ ! -e "$PL" ] && case "$OUT" in *"Port 8080 is already in use by: nginx 99"*) true;; *) false;; esac \
+    && ok "serve step: port 8080 held by another program: warns, writes nothing" || { bad "serve step: port in use"; echo "$OUT"; }
+
+  newhome "home busy ours"; printf '<plist><string>uk.co.bunkerbot.guide</string><string>/elsewhere</string></plist>\n' > "$PL"; cp "$PL" "$T/old.plist"
+  echo "nginx 99 x" > "$T/port-busy"; OUT=$(serve)
+  cmp -s "$PL" "$T/old.plist" && tail -1 "$T/launchctl.log" | grep -q '^load -w' && case "$OUT" in *"already in use"*) true;; *) false;; esac \
+    && ok "serve step: port held by another program: our old agent is left as it was and reloaded" || { bad "serve step: old agent left as it was"; echo "$OUT"; }
+
+  newhome "home no serve.py"; rm -f "$G/serve.py"; OUT=$(serve)
+  grep -q '<string>http.server</string>' "$PL" && case "$OUT" in *"no serve.py"*) true;; *) false;; esac \
+    && ok "serve step: an older library without serve.py falls back to http.server" || { bad "serve step: no serve.py fallback"; echo "$OUT"; }
+  rm -rf "$T"
+else
+  bad "mac-setup.sh has no BB_TEST_SERVE hook (serve step not exercised)"
+fi
+check "pi-setup.sh serves with serve.py --root --port --bind ::" "grep -qF 'serve.py --root \$GUIDE_DIR --port \$PORT --bind ::' '$ROOT/pi-setup.sh' && grep -qx 'ExecStart=\$SERVE_CMD' '$ROOT/pi-setup.sh'"
+check "pi-setup.sh restarts the service so a re-run takes the new ExecStart" "grep -q '^sudo systemctl restart lastlight.service' '$ROOT/pi-setup.sh'"
+check "serve.py ships in the packages (not excluded)" "! grep -q \"exclude 'serve.py'\" '$ROOT/build-packages.sh' && ! grep -q \"exclude 'serve.py'\" '$ROOT/make-usb.sh'"
+
 # The server LaunchAgent starts a moment after load: the script must poll it before opening the browser.
 waits_before_open() {
   w=$(grep -nF 'curl -fs -o /dev/null --max-time 1 "http://localhost:$SERVE_PORT/"' "$ROOT/mac-setup.sh" | head -1 | cut -d: -f1)
@@ -86,9 +136,12 @@ check "build-packages.sh and make-usb.sh exclude .superpowers" "grep -q \"exclud
 check "deploy-s3.sh excludes .superpowers from the S3 sync" "grep -qF -- '--exclude .superpowers/*' '$ROOT/deploy-s3.sh'"
 check ".gitignore ignores .superpowers/" "grep -qx '.superpowers/' '$ROOT/.gitignore'"
 
-# windows-setup.ps1 runs under "irm | iex" in the user's own window: no exit (it would close the window),
-# body inside "& { ... }" so $ErrorActionPreference doesn't leak, and it opens via start.bat when Python works.
-check "windows-setup.ps1 has no exit statements" "! grep -nE '^[^#]*\\bexit\\b' '$ROOT/windows-setup.ps1'"
+# windows-setup.ps1 runs under "irm | iex" in the user's own window: an unguarded exit would close the window,
+# so the only exit is Stop-Setup's, taken only when run as a file ($PSCommandPath set), where a failure must
+# give exit code 1. Body inside "& { ... }" so $ErrorActionPreference doesn't leak; opens via start.bat.
+check "windows-setup.ps1: the only exit is Stop-Setup's, guarded by \$PSCommandPath" "[ \"\$(grep -cE '^[^#]*\\bexit\\b' '$ROOT/windows-setup.ps1')\" = 1 ] && grep -qF 'function Stop-Setup { if (\$PSCommandPath) { exit 1 } }' '$ROOT/windows-setup.ps1'"
+check "windows-setup.ps1: every failure calls Stop-Setup before return" "! grep -nE '(^|[;{ ])return *}? *\$' '$ROOT/windows-setup.ps1' | grep -v 'Stop-Setup; return'"
+check "windows-setup.ps1: ten failure paths call Stop-Setup" "[ \"\$(grep -c 'Stop-Setup; return' '$ROOT/windows-setup.ps1')\" -ge 10 ]"
 check "windows-setup.ps1 body is wrapped in & { }" "grep -qx '& {' '$ROOT/windows-setup.ps1' && tail -1 '$ROOT/windows-setup.ps1' | grep -qx '}'"
 check "windows-setup.ps1 opens start.bat when Python is found" "grep -q 'Test-Python' '$ROOT/windows-setup.ps1' && grep -q 'start.bat' '$ROOT/windows-setup.ps1'"
 
