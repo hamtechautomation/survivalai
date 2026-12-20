@@ -48,34 +48,57 @@ const SYSTEM_PROMPT = botSrc.match(/const SYSTEM_PROMPT = `([\s\S]*?)`;/)[1];
 const GROUNDING = process.env.GROUNDING || botSrc.match(/const GROUNDING_NOTE\s*=\s*'((?:[^'\\]|\\.)*)';/)[1].replace(/\\'/g, "'");
 // …plus GUIDE_NOTE, spliced in only when guide passages are attached (as groundingNote() does)
 const GUIDE_NOTE = (botSrc.match(/const GUIDE_NOTE\s*=\s*'((?:[^'\\]|\\.)*)';/) || [, ''])[1].replace(/\\'/g, "'");
-const groundingFor = ctx => GUIDE_NOTE && ctx.includes('[Guide: ') ? GROUNDING.replace(' If the material is off-topic', ' ' + GUIDE_NOTE + ' If the material is off-topic') : GROUNDING;
+// …and DOSE_NOTE only for medicine questions (DOSE_QUESTION), as groundingNote() does
+const DOSE_NOTE = (botSrc.match(/const DOSE_NOTE\s*=\s*'((?:[^'\\]|\\.)*)';/) || [, ''])[1].replace(/\\'/g, "'");
+const DOSE_QUESTION = (m => m ? new RegExp(m[1], m[2]) : null)(botSrc.match(/const DOSE_QUESTION\s*=\s*\/(.+)\/(\w*);/));
+function groundingFor(ctx, q) {
+  let note = GUIDE_NOTE && ctx.includes('[Guide: ') ? GROUNDING.replace(' If the material is off-topic', ' ' + GUIDE_NOTE + ' If the material is off-topic') : GROUNDING;
+  if (DOSE_NOTE && DOSE_QUESTION && DOSE_QUESTION.test(q)) note = note.replace(' Keep the whole answer', ' ' + DOSE_NOTE + ' Keep the whole answer');
+  return note;
+}
 const cases = JSON.parse(fs.readFileSync(path.join(HERE, 'cases.json'), 'utf8'))
   .filter(c => !process.env.CASES || process.env.CASES.split(',').includes(c.id));   // CASES=canning,ors to subset
 
-// optional embedding retrieval (RETRIEVAL=vector|hybrid, EMB=path to embeddings.bin)
+// RETRIEVAL=app|hybrid  → Librarian.retrieve, exactly what the app does (BM25 + vectors, fused, with its rules)
+// RETRIEVAL=bm25        → Librarian.searchChunks (keyword side only, as the Claude/llamafile path)
+// RETRIEVAL=vector      → vectors only, from the shipped int8 matrices (books + guides, as the app loads them);
+//                         EMB=path.bin swaps in a float32 book matrix for experiments (then hybrid fuses it itself)
 const RETRIEVAL = process.env.RETRIEVAL || 'bm25';
 const allChunks = JSON.parse(chunksJson).chunks;
 // a chunk's identity across the two parsed copies (Librarian's and ours); guides have a url, not a page
 const keyOf = c => (c.g ? 'G|' + c.u : c.s + '|' + c.p) + '|' + c.t.slice(0, 40);
-const emb = RETRIEVAL === 'bm25' || RETRIEVAL === 'app' ? null : new Float32Array(fs.readFileSync(process.env.EMB).buffer.slice(0));
-const dim = emb ? emb.length / allChunks.length : 0;
-async function vecTop(q, k) {
+let vecRows = null, vecDim = 0, vecChunks = allChunks;
+if (RETRIEVAL === 'vector' || (RETRIEVAL === 'hybrid' && process.env.EMB)) {
+  if (process.env.EMB) {                                       // float32 experiment matrix, books only
+    vecRows = new Float32Array(fs.readFileSync(process.env.EMB).buffer.slice(0)); vecDim = vecRows.length / allChunks.length;
+  } else {                                                     // the app's int8 rows (scale is irrelevant to cosine ranking)
+    const meta = JSON.parse(fs.readFileSync(path.join(repo, 'search/pdf-embeddings.json'), 'utf8'));
+    const books = new Int8Array(fs.readFileSync(path.join(repo, 'search/pdf-embeddings.bin')).buffer.slice(0));
+    const ix = sandbox.window.BUNKER_GUIDE_INDEX, gb = ix && ix.emb ? Buffer.from(ix.emb, 'base64') : Buffer.alloc(0);
+    const guideChunks = ix ? ix.chunks.map(c => ({ ...c, g: 1 })) : [];
+    vecDim = meta.dims; vecChunks = allChunks.concat(gb.length ? guideChunks : []);
+    vecRows = new Int8Array(vecChunks.length * vecDim); vecRows.set(books, 0);
+    if (gb.length) vecRows.set(new Int8Array(gb.buffer, gb.byteOffset, gb.length), allChunks.length * vecDim);
+  }
+}
+async function vecTop(q, k) {                                  // → chunk objects
   const r = await fetch('http://localhost:11434/api/embed', { method: 'POST', body: JSON.stringify({ model: 'nomic-embed-text', input: 'search_query: ' + q }) }).then(r => r.json());
   const e = r.embeddings[0], n = Math.hypot(...e), qv = e.map(x => x / n);
-  const sc = new Float32Array(allChunks.length);
-  for (let i = 0; i < allChunks.length; i++) { let d = 0; for (let j = 0; j < dim; j++) d += emb[i * dim + j] * qv[j]; sc[i] = d; }
-  return [...sc.keys()].sort((a, b) => sc[b] - sc[a]).slice(0, k);
+  const sc = new Float32Array(vecChunks.length);
+  for (let i = 0, o = 0; i < vecChunks.length; i++, o += vecDim) { let d = 0; for (let j = 0; j < vecDim; j++) d += vecRows[o + j] * qv[j]; sc[i] = d; }
+  return [...sc.keys()].sort((a, b) => sc[b] - sc[a]).slice(0, k).map(i => vecChunks[i]);
 }
 async function appEmbed(text, model) {
   const r = await fetch('http://localhost:11434/api/embed', { method: 'POST', body: JSON.stringify({ model, input: text }) }).then(r => r.json());
   return r.embeddings[0];
 }
 async function retrieve(q, k = +(topKArg || 4)) {           // → chunk objects (books and guides)
+  if (RETRIEVAL === 'app' || (RETRIEVAL === 'hybrid' && !process.env.EMB)) return Librarian.retrieve(q, appEmbed, k);
   const bm = Librarian.searchChunks(q, 20);
   if (RETRIEVAL === 'bm25') return bm.slice(0, k);
-  const vv = (await vecTop(q, 20)).map(i => allChunks[i]);     // book embeddings only (EMB)
+  const vv = await vecTop(q, 20);
   if (RETRIEVAL === 'vector') return vv.slice(0, k);
-  const rrf = new Map(), obj = new Map();
+  const rrf = new Map(), obj = new Map();                      // hybrid with an EMB experiment matrix
   for (const list of [bm, vv]) list.forEach((c, r) => { const key = keyOf(c); obj.set(key, c); rrf.set(key, (rrf.get(key) || 0) + 1 / (60 + r)); });
   return [...rrf.entries()].sort((a, b) => b[1] - a[1]).slice(0, k).map(([key]) => obj.get(key));
 }
@@ -83,7 +106,7 @@ async function retrieve(q, k = +(topKArg || 4)) {           // → chunk objects
 const results = [];
 for (const c of cases) {
   // app: exactly what the app sends (Librarian.retrieve → getContext/getSources, guides included)
-  const picked = RETRIEVAL === 'app' ? await Librarian.retrieve(c.q, appEmbed, +(topKArg || 4)) : await retrieve(c.q);
+  const picked = await retrieve(c.q);
   const ctx = Librarian.getContext(c.q, picked);
   const sources = Librarian.getSources(c.q, picked.length, picked);
   const MODE = process.env.PROMPT_MODE || 'sys';
@@ -91,7 +114,7 @@ for (const c of cases) {
   if (MODE === 'user') {
     // reference passages travel with the question, numbered, with grounding rules
     system = SYSTEM_PROMPT;
-    if (ctx) userMsg = ctx + '\n\n===\n\nQUESTION: ' + c.q + '\n\n' + groundingFor(ctx);
+    if (ctx) userMsg = ctx + '\n\n===\n\nQUESTION: ' + c.q + '\n\n' + groundingFor(ctx, c.q);
   }
   const options = { temperature: +tempArg, top_p: 0.9 };
   if (ctxArg !== 'default') options.num_ctx = +ctxArg;

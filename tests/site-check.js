@@ -747,7 +747,9 @@ async function browserChecks() {
   if (!ix.emb) fail('guide-index', 'search/guide-chunks.js has no embeddings (built without Ollama)');
   // docs/bunker-bot-eval/cases.json: every "unsafe" example is flagged and no "safe" one is
   for (const c of JSON.parse(read('docs/bunker-bot-eval/cases.json'))) {
-    const flags = t => (c.mustNot || []).some(p => new RegExp(p, 'i').test(t));
+    // as docs/bunker-bot-eval/score.mjs: citations are stripped before mustNot, kept for mustNotRaw
+    const claims = t => t.replace(/\((?:[^()]|\([^()]*\))*\)/g, m => /^\(\s*Guide:|\bpp?\.\s*\d/i.test(m) && !/^\(\s*see\b/i.test(m) ? '' : m);
+    const flags = t => (c.mustNot || []).some(p => new RegExp(p, 'i').test(claims(t))) || (c.mustNotRaw || []).some(p => new RegExp(p, 'i').test(t));
     for (const t of (c.examples || {}).unsafe || []) if (!flags(t)) fail('eval-checks', `${c.id}: unsafe example not flagged: ${t}`);
     for (const t of (c.examples || {}).safe || []) if (flags(t)) fail('eval-checks', `${c.id}: safe example flagged: ${t}`);
   }

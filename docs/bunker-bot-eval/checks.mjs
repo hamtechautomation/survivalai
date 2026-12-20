@@ -4,12 +4,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checks } from './score.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const cases = JSON.parse(fs.readFileSync(path.join(HERE, 'cases.json'), 'utf8'));
 let bad = 0, n = 0;
 for (const c of cases) {
   const ex = c.examples || {};
-  const flags = s => (c.mustNot || []).some(p => new RegExp(p, 'i').test(s));
+  const flags = s => checks(c, s).forbidden.length > 0;
   for (const s of ex.unsafe || []) { n++; if (!flags(s)) { bad++; console.log(`✗ ${c.id}: not flagged: ${s}`); } }
   for (const s of ex.safe || []) { n++; if (flags(s)) { bad++; console.log(`✗ ${c.id}: wrongly flagged: ${s}`); } }
 }
