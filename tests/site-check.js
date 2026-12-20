@@ -85,6 +85,38 @@ for (const page of htmlPages) {
   }
 }
 
+/* ── 2b. Service-worker install: skip files that are absent (404), fail on anything else ──
+   Runs sw.js's real install handler against a fake cache and network. A 404 (home.html is
+   not in USB/zip copies) must not stop the install; a network error or server error must,
+   so the browser keeps the old complete cache and tries again later. */
+async function swInstallChecks() {
+  const install = async (respond) => {
+    const handlers = {}, stored = {};
+    const cache = { put: async (k, r) => { stored[typeof k === 'string' ? k : k.url] = r; } };
+    const ctx = {
+      self: { addEventListener: (t, f) => { (handlers[t] = handlers[t] || []).push(f); },
+              clients: { matchAll: async () => [] }, skipWaiting: async () => {} },
+      caches: { open: async () => cache },
+      fetch: async (req) => respond(new URL(req.url).pathname),
+      Request: class { constructor(u) { this.url = 'http://x' + u; } },
+      Response, URL, console, setTimeout,
+    };
+    vm.createContext(ctx);
+    vm.runInContext(read('sw.js'), ctx);
+    let job;
+    handlers.install[0]({ waitUntil: p => { job = p; } });
+    try { await job; return { ok: true, stored }; } catch (e) { return { ok: false, stored }; }
+  };
+  const ok = () => new Response('x', { status: 200 });
+  const absent = await install(u => u === '/home.html' ? new Response('', { status: 404 }) : ok());
+  if (!absent.ok) fail('sw-install', 'install fails when a precache file is absent (404); USB/zip copies would get no offline cache');
+  else if (!(absent.stored['/__precache-absent.json'])) fail('sw-install', 'install does not record 404 files in /__precache-absent.json');
+  const offline = await install(u => { if (u === '/index.html') throw new TypeError('Failed to fetch'); return ok(); });
+  if (offline.ok) fail('sw-install', 'install succeeds after a network error, leaving an incomplete cache; it must throw so the browser retries');
+  const broken = await install(u => u === '/index.html' ? new Response('', { status: 500 }) : ok());
+  if (broken.ok) fail('sw-install', 'install succeeds after a 500 error, leaving an incomplete cache; it must throw so the browser retries');
+}
+
 /* ── 3. Section pages use the standard page layout ──────────────── */
 for (const page of sectionPages) {
   const html = read(page);
@@ -701,6 +733,7 @@ async function browserChecks() {
 }
 
 (async () => {
+  await swInstallChecks();
   if (!STATIC_ONLY) await browserChecks();
   if (failures.length) {
     console.error(`\n✗ ${failures.length} problem(s):\n` + failures.map(f => '  ' + f).join('\n'));

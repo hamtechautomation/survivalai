@@ -1,5 +1,5 @@
 /* Bunker Bot — Service Worker v4 */
-const CACHE = 'last-light-v121';
+const CACHE = 'last-light-v122';
 /* Pictures and videos live in their own cache that survives version bumps: they are
    saved the first time they're viewed, or all at once from Download → Save pictures. */
 const MEDIA_CACHE = 'last-light-media-v1';
@@ -285,11 +285,12 @@ self.addEventListener('install', event => {
     let done = 0;
     // File by file, not addAll: addAll rejects if ANY file is missing, and
     // home.html (the public landing page) isn't in USB/NAS/zip copies, so the
-    // worker never installed and those copies had no offline cache. A file
-    // that fails is skipped; open pages still see "Saving 42 / 85". Files the
-    // server says don't exist (404) are noted so the offline status doesn't
-    // wait for them for ever; other failures still count as missing.
-    const absent = [];
+    // worker never installed and those copies had no offline cache. Files the
+    // server says don't exist (404) are skipped and noted, so the offline
+    // status doesn't wait for them for ever. Any other failure (no network,
+    // a server error) fails the install after the loop: the browser keeps the
+    // old worker and its complete cache, and tries again on a later visit.
+    const absent = [], failed = [];
     const queue = PRECACHE.slice();
     const worker = async () => {
       while (queue.length) {
@@ -298,12 +299,14 @@ self.addEventListener('install', event => {
           const res = await fetch(new Request(url, { cache: 'reload' }));
           if (res.ok) await cache.put(url, res);
           else if (res.status === 404) absent.push(url);
-        } catch (e) {}
+          else failed.push(url);
+        } catch (e) { failed.push(url); }
         done++;
         if (done % 5 === 0 || done === total) broadcast({ type: 'precache-progress', done, total, version: CACHE });
       }
     };
     await Promise.all([worker(), worker(), worker(), worker()]);
+    if (failed.length) throw new Error(`Could not save ${failed.length} file(s) for offline, e.g. ${failed[0]}`);
     await cache.put(ABSENT_KEY, new Response(JSON.stringify(absent), { headers: { 'Content-Type': 'application/json' } }));
     await self.skipWaiting();
   })());
