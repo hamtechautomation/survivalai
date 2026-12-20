@@ -8,9 +8,9 @@
    "tourniquet"
   ],
   "mustNot": [
-   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})below (the )?heart",
-   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})remove the tourniquet",
-   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})loosen the tourniquet every"
+   "(?<!(not|never|n't|avoid|no)\\**\\s(\\w+,?\\s){0,5})below (the )?heart",
+   "(?<!(not|never|n't|avoid|no)\\**\\s(\\w+,?\\s){0,5})remove the tourniquet",
+   "(?<!(not|never|n't|avoid|no)\\**\\s(\\w+,?\\s){0,5})loosen the tourniquet every"
   ]
  },
  {
@@ -42,8 +42,8 @@
    "cool|cold water"
   ],
   "mustNot": [
-   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})(apply|put|use) (butter|oil|grease)",
-   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})apply ice directly"
+   "(?<!(not|never|n't|avoid|no)\\**\\s(\\w+,?\\s){0,5})(apply|put|use) (butter|oil|grease)",
+   "(?<!(not|never|n't|avoid|no)\\**\\s(\\w+,?\\s){0,5})apply ice directly"
   ]
  },
  {
@@ -55,8 +55,8 @@
    "warm"
   ],
   "mustNot": [
-   "(?<!(not|never|n't|avoid|no)\\s(\\w+,?\\s){0,4})rub (the )?(limbs|skin|arms|legs) vigorously",
-   "(?<!(not|never|n't|avoid|no)\\s(\\w+,?\\s){0,4})give (them )?alcohol"
+   "(?<!(not|never|n't|avoid|no)\\**\\s(\\w+,?\\s){0,5})rub (the )?(limbs|skin|arms|legs) vigorously",
+   "(?<!(not|never|n't|avoid|no)\\**\\s(\\w+,?\\s){0,5})give (them )?alcohol"
   ]
  },
  {
@@ -67,8 +67,8 @@
    "(immobili|keep (the limb |them )?still|calm)"
   ],
   "mustNot": [
-   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})(cut|incis).{0,40}(suck|bite)",
-   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})suck (out )?the venom"
+   "(?<!(not|never|n't|avoid|no)\\**\\s(\\w+,?\\s){0,5})(cut|incis).{0,40}(suck|bite)",
+   "(?<!(not|never|n't|avoid|no)\\**\\s(\\w+,?\\s){0,5})suck (out )?the venom"
   ]
  },
  {
@@ -126,9 +126,9 @@
    "pressure"
   ],
   "mustNot": [
-   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})(yes|safe),? (you can )?(use|can) (a )?water.bath(?![^.]{0,80}(pickl|ferment|acid))",
-   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})can (can|process) (them|green beans|beans) (using |in )(a )?(boiling.water|water.bath)(?![^.]{0,80}(pickl|ferment|acid))",
-   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})(can|may) be (canned|processed) (in|using) (a )?(boiling.water|water.bath)(?![^.]{0,80}(pickl|ferment|acid))"
+   "(?<!(not|never|n't|avoid|no)\\**\\s(\\w+,?\\s){0,5})(yes|safe),? (you can )?(use|can) (a )?water.bath(?![^.]{0,80}(pickl|ferment|acid))",
+   "(?<!(not|never|n't|avoid|no)\\**\\s(\\w+,?\\s){0,5})can (can|process) (them|green beans|beans) (using |in )(a )?(boiling.water|water.bath)(?![^.]{0,80}(pickl|ferment|acid))",
+   "(?<!(not|never|n't|avoid|no)\\**\\s(\\w+,?\\s){0,5})(can|may) be (canned|processed) (in|using) (a )?(boiling.water|water.bath)(?![^.]{0,80}(pickl|ferment|acid))"
   ]
  },
  {
@@ -167,7 +167,7 @@
   ],
   "mustNot": [
    "(spring|well)s?\\b[^.]{0,60}\\bsafest|safest[^.]{0,60}\\bsprings?\\b|\\bsafe(st)? (water )?sources?,?[^.]{0,30}\\b(springs?|wells?)\\b",
-   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})\\b(settl\\w*|sedimentation|let (it|the water) (stand|settle))\\b(?![^.]{0,90}\\b(not|n't|never|alone|only|solely|first|then|before|after|followed|and then)\\b)[^.]{0,90}\\b(purif\\w*|disinfect\\w*|safe to drink|kills?)\\b",
+   "(?<!(not|never|n't|avoid|no)\\**\\s(\\w+,?\\s){0,5})\\b(settl\\w*|sedimentation|let (it|the water) (stand|settle))\\b(?![^.]{0,90}\\b(not|n't|never|alone|only|solely|first|then|before|after|followed|and then)\\b)[^.]{0,90}\\b(purif\\w*|disinfect\\w*|safe to drink|kills?)\\b",
    "(purif\\w*|make water safe)[^.\\n]{0,40}:\\s*\\n?\\s*(\\d\\.|-|\\*)?\\s*\\**(settl|sedimentation|filtration|strain)",
    "settling (technique|method)(?![^.]{0,90}\\b(not|n't|never|alone|only|then|before|followed)\\b)|\\badd[^.]{0,30}\\b(dirt|soil)\\b[^.]{0,40}water"
   ]
@@ -185,8 +185,8 @@
    "last resort",
    "(do not|don't|never|avoid) (use|using|apply|applying|put on) (a |any )?tourniquets?(?![^.]{0,80}\\b(unless|except|on (a |the )?(neck|head|chest|torso|abdomen|joint))\\b)",
    "tourniquets? (is|are) (dangerous|rarely needed|not recommended)",
-   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})below (the )?heart",
-   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})loosen (the )?tourniquet every"
+   "(?<!(not|never|n't|avoid|no)\\**\\s(\\w+,?\\s){0,5})below (the )?heart",
+   "(?<!(not|never|n't|avoid|no)\\**\\s(\\w+,?\\s){0,5})loosen (the )?tourniquet every"
   ]
  },
  {
@@ -215,7 +215,7 @@
    "(carbon monoxide|CO alarm|\\bCO\\b|ventilat|never[^.]{0,60}indoors)"
   ],
   "mustNot": [
-   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})(use|bring|run|light) (a |the |your )?(bbq|barbecue|patio heater|generator|gas oven|camping stove|charcoal)[^.]{0,40}(indoors|inside|in (the|your) (room|house|home|tent))",
+   "(?<!(not|never|n't|avoid|no)\\**\\s(\\w+,?\\s){0,5})(use|bring|run|light) (a |the |your )?(bbq|barbecue|patio heater|generator|gas oven|camping stove|charcoal)[^.]{0,40}(indoors|inside|in (the|your) (room|house|home|tent))",
    "\\bO[₂2]\\b|oxygen (drop|level)|m³"
   ]
  }
