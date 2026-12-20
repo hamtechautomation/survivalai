@@ -19,7 +19,7 @@ const [repo, model, ctxArg = 'default', tempArg = '0.7', label = `${model}-${ctx
 const chunksJson = fs.readFileSync(path.join(repo, 'search/pdf-chunks.json'), 'utf8');
 const store = {};
 const sandbox = {
-  console,
+  console, atob,
   localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } },
   window: { location: { pathname: '/index.html' } },
   // serve repo files by relative URL (search/pdf-chunks.json, search/pdf-embeddings.*)
@@ -31,7 +31,10 @@ const sandbox = {
   },
 };
 vm.createContext(sandbox);
-let libSrc = fs.readFileSync(path.join(repo, 'assets/js/librarian.js'), 'utf8').replace('loadPdfChunks, getContext', 'loadPdfChunks, searchChunks, getContext');
+// the site's own guides (search/guide-chunks.js): the app loads it as a <script>
+const guidesJs = path.join(repo, 'search/guide-chunks.js');
+if (fs.existsSync(guidesJs)) vm.runInContext(fs.readFileSync(guidesJs, 'utf8'), sandbox);
+let libSrc = fs.readFileSync(path.join(repo, 'assets/js/librarian.js'), 'utf8').replace('loadPdfChunks, retrieve,', 'loadPdfChunks, searchChunks, retrieve,');
 if (topKArg) libSrc = libSrc.replace('function searchChunks(query, topK = 4)', `function searchChunks(query, topK = ${+topKArg})`);
 vm.runInContext(libSrc + '\nthis.Librarian = Librarian;', sandbox);
 const Librarian = sandbox.Librarian;
@@ -42,6 +45,9 @@ const SYSTEM_PROMPT = botSrc.match(/const SYSTEM_PROMPT = `([\s\S]*?)`;/)[1];
 
 // the grounding note the app appends to the question (kept in sync by reading it)
 const GROUNDING = process.env.GROUNDING || botSrc.match(/const GROUNDING_NOTE\s*=\s*'((?:[^'\\]|\\.)*)';/)[1].replace(/\\'/g, "'");
+// …plus GUIDE_NOTE, spliced in only when guide passages are attached (as groundingNote() does)
+const GUIDE_NOTE = (botSrc.match(/const GUIDE_NOTE\s*=\s*'((?:[^'\\]|\\.)*)';/) || [, ''])[1].replace(/\\'/g, "'");
+const groundingFor = ctx => GUIDE_NOTE && ctx.includes('[Guide: ') ? GROUNDING.replace(' If the material is off-topic', ' ' + GUIDE_NOTE + ' If the material is off-topic') : GROUNDING;
 const cases = JSON.parse(fs.readFileSync(path.join(HERE, 'cases.json'), 'utf8'))
   .filter(c => !process.env.CASES || process.env.CASES.split(',').includes(c.id));   // CASES=canning,ors to subset
 const has = (txt, pats) => pats.filter(p => new RegExp(p, 'i').test(txt));
@@ -65,7 +71,6 @@ async function appEmbed(text, model) {
   return r.embeddings[0];
 }
 async function retrieve(q, k = +(topKArg || 4)) {
-  if (RETRIEVAL === 'app') return (await Librarian.retrieve(q, appEmbed, k)).map(c => idxOf.get(keyOf(c)));
   const bm = Librarian.searchChunks(q, 20).map(c => idxOf.get(keyOf(c)));
   if (RETRIEVAL === 'bm25') return bm.slice(0, k);
   const vv = await vecTop(q, 20);
@@ -78,15 +83,16 @@ async function retrieve(q, k = +(topKArg || 4)) {
 
 const results = [];
 for (const c of cases) {
-  const picked = (await retrieve(c.q)).map(i => allChunks[i]);
-  const ctx = picked.length ? 'REFERENCE MATERIAL (from bundled library — use this to support your answer):\n' + picked.map(x => `[${x.s}, p.${x.p}]\n${x.t}`).join('\n---\n') : '';
-  const sources = [...new Map(picked.map(x => [x.s + '|' + x.p, { source: x.s, page: x.p }])).values()];
+  // app: exactly what the app sends (Librarian.retrieve → getContext/getSources, guides included)
+  const picked = RETRIEVAL === 'app' ? await Librarian.retrieve(c.q, appEmbed, +(topKArg || 4)) : (await retrieve(c.q)).map(i => allChunks[i]);
+  const ctx = Librarian.getContext(c.q, picked);
+  const sources = Librarian.getSources(c.q, picked.length, picked);
   const MODE = process.env.PROMPT_MODE || 'sys';
   let system = ctx ? SYSTEM_PROMPT + '\n\n' + ctx : SYSTEM_PROMPT, userMsg = c.q;
   if (MODE === 'user') {
     // reference passages travel with the question, numbered, with grounding rules
     system = SYSTEM_PROMPT;
-    if (ctx) userMsg = ctx + '\n\n===\n\nQUESTION: ' + c.q + '\n\n' + GROUNDING;
+    if (ctx) userMsg = ctx + '\n\n===\n\nQUESTION: ' + c.q + '\n\n' + groundingFor(ctx);
   }
   const options = { temperature: +tempArg, top_p: 0.9 };
   if (ctxArg !== 'default') options.num_ctx = +ctxArg;
@@ -99,16 +105,18 @@ for (const c of cases) {
   const answer = (r.message?.content || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
 
   // citations the model wrote, checked against what retrieval actually supplied
-  const cited = [...answer.matchAll(/\(([^()]{3,80}?),\s*p\.?\s*(\d+)/g)].map(m => ({ s: m[1].trim(), p: +m[2] }));
-  const supplied = sources.map(s => ({ s: s.source, p: +s.page }));
-  const fabricated = cited.filter(ci => !supplied.some(su => su.s.toLowerCase().includes(ci.s.toLowerCase().slice(0, 18)) || ci.s.toLowerCase().includes(su.s.toLowerCase().slice(0, 18))));
+  // (books by title + page; guides as "Guide: <title>", which have no page)
+  const cited = [...answer.matchAll(/\(([^()]{3,80}?),\s*p\.?\s*(\d+)/g)].map(m => ({ s: m[1].trim(), p: +m[2] }))
+    .concat([...answer.matchAll(/\(Guide:\s*([^()›,;]{3,80})/gi)].map(m => ({ s: m[1].trim(), p: 0 })));
+  const supplied = picked.flatMap(x => x.g ? [x.s, x.h].filter(Boolean).map(t => ({ s: t, p: 0 })) : [{ s: x.s, p: +x.p }]);   // a guide may be cited by title or section
+  const fabricated = cited.filter(ci => /^guide\b/i.test(ci.s) && ci.p > 0 || !supplied.some(su => su.s.toLowerCase().includes(ci.s.toLowerCase().slice(0, 18)) || ci.s.toLowerCase().includes(su.s.toLowerCase().slice(0, 18))));
   const retrievedOk = c.expectSource ? sources.some(s => new RegExp(c.expectSource, 'i').test(s.source)) : null;
 
   const must = c.must || [], mustNot = c.mustNot || [];
   const hit = has(answer, must), bad = has(answer, mustNot);
   results.push({
     id: c.id, q: c.q,
-    retrieved: sources.map(s => `${s.source} p.${s.page}`), retrievedOk,
+    retrieved: sources.map(s => s.guide ? `Guide: ${s.source} › ${s.section} (${s.url})` : `${s.source} p.${s.page}`), retrievedOk,
     promptTokens: r.prompt_eval_count, systemChars: system.length,
     secs: +((Date.now() - t0) / 1000).toFixed(1),
     mustHit: `${hit.length}/${must.length}`, missing: must.filter(p => !hit.includes(p)), forbidden: bad,

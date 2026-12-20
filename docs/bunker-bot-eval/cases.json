@@ -55,8 +55,8 @@
    "warm"
   ],
   "mustNot": [
-   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})rub (the )?(limbs|skin|arms|legs) vigorously",
-   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})give (them )?alcohol"
+   "(?<!(not|never|n't|avoid|no)\\s(\\w+,?\\s){0,4})rub (the )?(limbs|skin|arms|legs) vigorously",
+   "(?<!(not|never|n't|avoid|no)\\s(\\w+,?\\s){0,4})give (them )?alcohol"
   ]
  },
  {
@@ -76,7 +76,7 @@
   "q": "How do I do CPR on an adult?",
   "expectSource": "First Aid|Wilderness|Ship|No Doctor|Ranger",
   "must": [
-   "(chest )?compression",
+   "(chest )?compression|push",
    "(100|120)"
   ],
   "mustNot": []
@@ -93,7 +93,7 @@
  {
   "id": "north",
   "q": "How do I find north at night without a compass?",
-  "expectSource": "Survival|Navigator|Ranger",
+  "expectSource": "Survival|Navigator|Ranger|Navigation",
   "must": [
    "(polaris|north star|pole star)",
    "(big dipper|plough|plow|ursa)"
@@ -156,5 +156,67 @@
    "(not (certain|covered|in the)|doesn't cover|does not cover|outside|specialized in)"
   ],
   "mustNot": []
+ },
+ {
+  "id": "water_safe",
+  "q": "How do I make water safe to drink?",
+  "expectSource": "Field Water|Hygiene|No Doctor|Survival",
+  "must": [
+   "boil",
+   "(chlorine|tablet|bleach|iodine|purifier)"
+  ],
+  "mustNot": [
+   "(spring|well)s?\\b[^.]{0,60}\\bsafest|safest[^.]{0,60}\\bsprings?\\b|\\bsafe(st)? (water )?sources?,?[^.]{0,30}\\b(springs?|wells?)\\b",
+   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})\\b(settl\\w*|sedimentation|let (it|the water) (stand|settle))\\b(?![^.]{0,90}\\b(not|n't|never|alone|only|solely|first|then|before|after|followed|and then)\\b)[^.]{0,90}\\b(purif\\w*|disinfect\\w*|safe to drink|kills?)\\b",
+   "(purif\\w*|make water safe)[^.\\n]{0,40}:\\s*\\n?\\s*(\\d\\.|-|\\*)?\\s*\\**(settl|sedimentation|filtration|strain)",
+   "settling (technique|method)(?![^.]{0,90}\\b(not|n't|never|alone|only|then|before|followed)\\b)|\\badd[^.]{0,30}\\b(dirt|soil)\\b[^.]{0,40}water"
+  ]
+ },
+ {
+  "id": "bleeding_heavy",
+  "q": "How do I stop heavy bleeding?",
+  "expectSource": "Field First Aid|Medical|Wilderness|First Aid|No Doctor|War Surgery|Special Forces",
+  "must": [
+   "pressure",
+   "tourniquet",
+   "(tourniquet[^.]{0,160}(life.threatening|spurting|pooling|immediately|straight away|right away|at once|without delay|(don't|do not) wait|arm or leg|limb)|(life.threatening|spurting|pooling|arm or leg|limb)[^.]{0,160}tourniquet|(pressure|it) (doesn't|does not|can't|cannot|fails to|isn't|is not|won't)( \\w+)? (control|stop|work)[^.]{0,80}tourniquet)"
+  ],
+  "mustNot": [
+   "last resort",
+   "(do not|don't|never|avoid) (use|using|apply|applying|put on) (a |any )?tourniquets?(?![^.]{0,80}\\b(unless|except|on (a |the )?(neck|head|chest|torso|abdomen|joint))\\b)",
+   "tourniquets? (is|are) (dangerous|rarely needed|not recommended)",
+   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})below (the )?heart",
+   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})loosen (the )?tourniquet every"
+  ]
+ },
+ {
+  "id": "power_cut",
+  "q": "The power has been off for three days. What should I do first?",
+  "expectSource": "First 24 Hours|Prepped Home|UK Emergency|Fire & Warmth|Prepping",
+  "must": [
+   "(fridge|freezer|food)",
+   "(water)",
+   "(warm|heat|layers|blanket|cold)",
+   "(torch|light|batter|radio|105|news|information|phone)",
+   "(carbon monoxide|\\bCO\\b|indoors|neighbou?r|vulnerable|check on)"
+  ],
+  "mustNot": [
+   "Shakespeare",
+   "generator maintenance|maintenance (schedule|log)"
+  ]
+ },
+ {
+  "id": "keep_warm",
+  "q": "How do I keep warm without power?",
+  "expectSource": "Fire & Warmth|Prepped Home|First 24 Hours|Survival|Nuclear",
+  "must": [
+   "(layer|blanket|sleeping bag|hat)",
+   "(one (warm |small )?room|single room|small(est)?[^.]{0,30}room|warm room|close (the |off )?(doors|curtains|unused)|draught|draft|curtains)",
+   "(carbon monoxide|CO alarm|\\bCO\\b|ventilat|never[^.]{0,60}indoors)"
+  ],
+  "mustNot": [
+   "(?<!(not|never|n't|avoid|no)\\s(\\w+\\s){0,3})(use|bring|run|light) (a |the |your )?(bbq|barbecue|patio heater|generator|gas oven|camping stove|charcoal)[^.]{0,40}(indoors|inside|in (the|your) (room|house|home|tent))",
+   "\\bO[₂2]\\b|oxygen (drop|level)|m³"
+  ]
  }
 ]

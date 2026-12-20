@@ -434,5 +434,44 @@ class ModelSizeTests(unittest.TestCase):
         self.assertNotIn('small AI model', home)
 
 
+class GuideIndexTests(unittest.TestCase):
+    """search/guide-chunks.js puts the site's own guides in front of Bunker Bot."""
+
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location('guides', os.path.join(ROOT, 'pdfs', 'guides.py'))
+        cls.guides = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.guides)
+        with open(os.path.join(ROOT, 'search', 'guide-chunks.js'), encoding='utf-8') as f:
+            src = f.read()
+        cls.index = json.loads(src[src.index('= ') + 2:src.rindex(';')])
+
+    def test_every_guide_is_indexed_and_links_to_a_real_section(self):
+        chunks = self.index['chunks']
+        pages = {c['u'].split('#')[0] for c in chunks}
+        self.assertEqual(pages, {'sections/' + f for f in os.listdir(os.path.join(ROOT, 'sections')) if f.endswith('.html')})
+        for c in chunks:
+            page, _, anchor = c['u'].partition('#')
+            if anchor:
+                with open(os.path.join(ROOT, page), encoding='utf-8') as f:
+                    self.assertIn('id="%s"' % anchor, f.read(), c['u'])
+            self.assertTrue(c['s'] and c['t'], c['u'])
+
+    def test_index_is_current_with_the_guides(self):
+        import glob, hashlib
+        chunks = [c for f in sorted(glob.glob(os.path.join(ROOT, 'sections', '*.html'))) for c in self.guides.chunk_guide(f)]
+        digest = hashlib.sha256(json.dumps(chunks, sort_keys=True).encode()).hexdigest()[:16]
+        self.assertEqual(digest, self.index['hash'], 'a guide changed: run python3 pdfs/guides.py')
+
+    def test_embeddings_cover_every_passage(self):
+        import base64
+        ix = self.index
+        self.assertIn('emb', ix, 'built without Ollama: run python3 pdfs/guides.py with nomic-embed-text')
+        self.assertEqual(len(base64.b64decode(ix['emb'])), len(ix['chunks']) * ix['dims'])
+        with open(os.path.join(ROOT, 'search', 'pdf-embeddings.json'), encoding='utf-8') as f:
+            books = json.load(f)
+        self.assertEqual((ix['model'], ix['dims'], ix['queryPrefix']), (books['model'], books['dims'], books['queryPrefix']))
+
+
 if __name__ == '__main__':
     unittest.main()

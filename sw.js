@@ -1,5 +1,5 @@
 /* Bunker Bot — Service Worker v4 */
-const CACHE = 'last-light-v122';
+const CACHE = 'last-light-v123';
 /* Pictures and videos live in their own cache that survives version bumps: they are
    saved the first time they're viewed, or all at once from Download → Save pictures. */
 const MEDIA_CACHE = 'last-light-media-v1';
@@ -8,7 +8,8 @@ const ABSENT_KEY = '/__precache-absent.json';
 
 /* Pre-cache: all HTML, CSS, JS, icons, manifest.
    pdf-chunks.json (~30MB) is intentionally excluded from pre-cache to avoid
-   iOS storage quota failures — it's cached on first access instead. */
+   iOS storage quota failures — it's cached on first access instead.
+   search/guide-chunks.js (~3 MB, the guides Bunker Bot searches) IS pre-cached. */
 const PRECACHE = [
   '/',
   '/home.html',
@@ -164,6 +165,7 @@ const PRECACHE = [
   '/assets/vendor/maps/protomaps-leaflet.js',
   '/maps/regions.json',
   '/search/search-index.json',
+  '/search/guide-chunks.js',
   '/manifest.json',
   '/assets/icons/icon.svg',
   '/assets/icons/icon-192.png',

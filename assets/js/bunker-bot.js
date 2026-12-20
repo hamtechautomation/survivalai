@@ -645,10 +645,12 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
     badge.style.cssText = 'font-size:0.68rem;color:#3498db;margin:0.2rem 0 0.5rem;padding-left:0.5rem;display:flex;flex-wrap:wrap;gap:0.3rem;align-items:center;';
     const chipStyle = 'background:rgba(52,152,219,0.12);border:1px solid rgba(52,152,219,0.3);border-radius:10px;padding:1px 7px;white-space:nowrap;color:inherit;text-decoration:none;';
     const chips = sources.map(s => {
-      const label = `${escapeHtml(s.source)} · p.${s.page}`;
-      const href = Librarian.sourceLink ? Librarian.sourceLink(s.source, s.page) : '';
+      /* a guide passage has no page: name the guide and link to its section */
+      const label = s.guide ? `Guide: ${escapeHtml(s.source)}` : `${escapeHtml(s.source)} · p.${s.page}`;
+      const href = Librarian.sourceLink ? Librarian.sourceLink(s.source, s.page, s.url) : '';
+      const tip = s.guide ? `Open this guide at “${escapeHtml(s.section || s.source)}”` : 'Open this page of the book';
       return href
-        ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener" title="Open this page of the book" style="${chipStyle}">${label}</a>`
+        ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener" title="${tip}" style="${chipStyle}">${label}</a>`
         : `<span style="${chipStyle}">${label}</span>`;
     }).join('');
     badge.innerHTML = '<span title="Bunker Bot is grounding its answer in these bundled sources">Sources:</span>' + chips;

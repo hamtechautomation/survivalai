@@ -91,12 +91,47 @@ const Librarian = (() => {
   let pdfPageNumbers = false;   // chunk .p is a real PDF page (index built after 2026-11)
   let pdfLoaded  = false;
   let pdfLoading = false;
+  let corpus = [];              // what retrieval searches: book chunks + guide passages
+
+  // ── The site's own guides (search/guide-chunks.js, built by pdfs/guides.py) ──
+  // Current UK advice, written for this site, so it should be in front of the
+  // model next to the older books it overrules where they disagree. Loaded as
+  // a <script> rather than fetched so it works from file:// too. A guide
+  // passage has no page: .u is its section link and .g marks it as a guide.
+  let guideChunks = [], guideEmb = null, guideMeta = null, guidesPromise = null;
+  function rootPrefix() {
+    return window.location.pathname.match(/\/(sections|pdfs)\//) ? '../' : '';
+  }
+  function loadGuides() {
+    if (guidesPromise) return guidesPromise;
+    guidesPromise = new Promise(resolve => {
+      if (window.BUNKER_GUIDE_INDEX || typeof document === 'undefined') return resolve();
+      const s = document.createElement('script');
+      s.src = rootPrefix() + 'search/guide-chunks.js';
+      s.onload = s.onerror = () => resolve();
+      document.head.appendChild(s);
+    }).then(() => {
+      const ix = window.BUNKER_GUIDE_INDEX;
+      if (!ix || !Array.isArray(ix.chunks)) return false;
+      guideChunks = ix.chunks.map(c => ({ ...c, g: 1 }));
+      if (ix.emb && ix.dims) {
+        try {
+          const bin = atob(ix.emb), m = new Int8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) m[i] = bin.charCodeAt(i);
+          if (m.length === guideChunks.length * ix.dims) { guideEmb = m; guideMeta = ix; }
+        } catch { guideEmb = null; }
+      }
+      return true;
+    }).catch(() => false);
+    return guidesPromise;
+  }
 
   async function loadPdfChunks(onProgress) {
     if (pdfLoaded || pdfLoading) return pdfLoaded;
     pdfLoading = true;
     try {
       onProgress?.('Loading the book index…');
+      const guides = loadGuides();
       const inSub = window.location.pathname.match(/\/(sections|pdfs)\//);
       /* no-cache = revalidate (a cheap 304 when unchanged). The site is served
          with a 1-year max-age, so a plain fetch would keep a stale index —
@@ -115,6 +150,9 @@ const Librarian = (() => {
       pdfLoaded = false;
       onProgress?.('This copy has no book index, so Bunker Bot answers from the guides only.');
     }
+    await loadGuides();
+    corpus = pdfChunks.concat(guideChunks);
+    _idf = null;
     pdfLoading = false;
     return pdfLoaded;
   }
@@ -189,6 +227,14 @@ const Librarian = (() => {
     { name:'trauma', triggers:['bleed','hemorrhag','haemorrhag','wound','fractur','tourniquet','gunshot','lacerat','splint','sprain','burn','suture','stitch'],
       boost:{ 'War Surgery':1.3, 'Special Forces':1.3, 'Wilderness Medicine':1.3, 'First Aid':1.3, 'No Doctor':1.15 },
       demote:{ 'Midwives':['obstetric',0.7], 'Dentist':['dental',0.7] } },
+    // Bleeding control changed after these books were written: Where There Is No
+    // Doctor (2010 text) says "do not use a tourniquet"; FM 4-25.11 (2002) and the
+    // Army survival manuals (2002, 1957) make it a last resort after 30 minutes of
+    // pressure. The guides, Aerie (15th ed.) and current UK first aid say a
+    // tourniquet straight away for life-threatening limb bleeding.
+    { name:'haemorrhage', triggers:['bleed','hemorrhag','haemorrhag','tourniquet'],
+      demote:{ 'No Doctor':['obstetric',0.5], 'FM 4-25.11':['obstetric',0.5],
+               'Survival FM 3-05.70':['obstetric',0.5], 'FM 21-76 (1957)':['obstetric',0.5] } },
     { name:'water', triggers:['purif','disinfect','potable','chlorin','iodin','filtrat'],
       boost:{ 'Hygiene':1.4, 'Survival FM':1.2, 'No Doctor':1.1 } },
     { name:'navigation', triggers:['navigat','latitude','longitude','sextant','celestial','bearing','compass','chart','polaris'],
@@ -199,14 +245,33 @@ const Librarian = (() => {
       boost:{ 'Nuclear War':1.5, 'Survival FM':1.15 } },
   ];
   // Literary/scripture sources are ~40% of the corpus and pure noise for how-to
-  // queries; cool them whenever any practical rule fires. Queries ABOUT these
-  // works fire no rule, so they stay fully searchable.
+  // queries ("The power has been off for three days…" ranked King John first),
+  // so they are cooled unless the question names one of these works.
   const LITERARY = ['Shakespeare','Bible','Aesop','Meditations','Art of War'];
   const LITERARY_DEMOTE = 0.5;
+  const LITERARY_CUES = ['shakespeare','hamlet','macbeth','sonnet','romeo','juliet','othello','lear','bible','biblical',
+    'scripture','psalm','gospel','testament','jesus','god','prayer','verse','aesop','fable','meditations','aurelius',
+    'marcus','stoic','tzu','literature','poem','poetry','quote'];
+  // The site's own guides are current UK advice; where a 1950s–2000s manual
+  // disagrees (tourniquets, spring water) the guide should be in front of the
+  // model. Applied to the fused rank, so a guide still has to match.
+  const GUIDE_WEIGHT = 1.5;
+  // Question words that only add noise to BM25 ("what should I do first" matched
+  // Shakespeare). Dropped from the query only; the index keeps every word.
+  const STOP = new Set(('the and for are was were has have had been being how what when where which who whom why '
+    + 'can could would should will shall may might must does did doing done this that these those there their they them '
+    + 'then than from into onto about with without you your yours our ours its his her hers she him any all some just '
+    + 'also very much many more most other such only own same too not nor yet out off get got let lets one ive dont im').split(' '));
+
+  // A trauma question that isn't about birth: cool postpartum passages wherever
+  // they sit (Where There Is No Doctor's "HEMORRHAGING (HEAVY BLEEDING)" after
+  // childbirth was the top vector match for "How do I stop heavy bleeding?").
+  const OBSTETRIC_TEXT = /\b(placenta|womb|uterus|postpartum|afterbirth|miscarriage)\b/i;
+  const OBSTETRIC_TEXT_DEMOTE = 0.5;
 
   // tokens → [ [term, weight] ] with synonyms + naive singular/plural variants
   function expandQuery(query) {
-    const base = [...new Set(tokenise(query))];
+    const base = [...new Set(tokenise(query))].filter(t => !STOP.has(t));
     const weights = {};
     for (const t of base) weights[t] = 1.0;
     for (const t of base) {
@@ -225,7 +290,9 @@ const Librarian = (() => {
       if (terms.some(([t]) => rule.triggers.some(trig => t.startsWith(trig))))
         fired.add(rule.name);
     const mult = {};
-    if (!fired.size) return mult;
+    if (fired.has('trauma') && !fired.has('obstetric')) mult.offObstetric = OBSTETRIC_TEXT_DEMOTE;
+    if (!terms.some(([t]) => LITERARY_CUES.includes(t)))
+      for (const src of LITERARY) mult[src] = LITERARY_DEMOTE;
     for (const rule of DOMAIN_RULES) {
       if (!fired.has(rule.name)) continue;
       for (const src in (rule.boost || {})) mult[src] = (mult[src] || 1) * rule.boost[src];
@@ -234,7 +301,6 @@ const Librarian = (() => {
         if (!fired.has(unless)) mult[src] = (mult[src] || 1) * f;
       }
     }
-    for (const src of LITERARY) mult[src] = (mult[src] || 1) * LITERARY_DEMOTE;
     return mult;
   }
 
@@ -245,12 +311,13 @@ const Librarian = (() => {
   // discriminative terms so a medical query surfaces the medical books.
   let _idf = null, _avgdl = 1, _docTokens = null;
   function buildStats() {
-    const N = pdfChunks.length;
+    const N = corpus.length;
     const df = {};
     _docTokens = new Array(N);
     let total = 0;
     for (let i = 0; i < N; i++) {
-      const words = tokenise(pdfChunks[i].t);
+      const c = corpus[i];
+      const words = tokenise(c.g ? `${c.s} ${c.h} ${c.t}` : c.t);
       _docTokens[i] = words;
       total += words.length;
       for (const w of new Set(words)) df[w] = (df[w] || 0) + 1;
@@ -263,15 +330,15 @@ const Librarian = (() => {
   // BM25 ranking over the chunk corpus — with weighted query expansion and
   // domain-aware source routing (see expandQuery / sourceMultipliers above)
   function searchChunks(query, topK = 4) {
-    if (!pdfLoaded || !pdfChunks.length) return [];
+    if (!corpus.length) return [];
     if (!_idf) buildStats();
     const qTerms = expandQuery(query);
     if (!qTerms.length) return [];
     const mult = sourceMultipliers(qTerms);
 
     const k1 = 1.5, b = 0.75;
-    const scored = pdfChunks.map((chunk, i) => {
-      const words = _docTokens[i] || tokenise(chunk.t);
+    const scored = corpus.map((chunk, i) => {
+      const words = _docTokens[i];
       const dl = words.length || 1;
       const freq = {};
       for (const w of words) freq[w] = (freq[w] || 0) + 1;
@@ -284,6 +351,8 @@ const Librarian = (() => {
       if (score > 0) for (const key in mult) {
         if (chunk.s.includes(key)) score *= mult[key];
       }
+      if (mult.offObstetric && OBSTETRIC_TEXT.test(chunk.t)) score *= mult.offObstetric;
+      if (chunk.g) score *= GUIDE_WEIGHT;
       return { i, score };
     });
 
@@ -291,7 +360,7 @@ const Librarian = (() => {
       .filter(s => s.score > 0)
       .sort((a, b) => b.score - a.score)
       .slice(0, topK)
-      .map(s => pdfChunks[s.i]);
+      .map(s => corpus[s.i]);
   }
 
   // ── Semantic index (optional — built by pdfs/embed.py) ──
@@ -305,20 +374,25 @@ const Librarian = (() => {
   async function loadEmbeddings() {
     if (embTried) return !!emb;
     embTried = true;
-    if (!pdfLoaded) return false;
-    try {
-      const inSub = window.location.pathname.match(/\/(sections|pdfs)\//);
-      const base = (inSub ? '../' : '') + 'search/pdf-embeddings';
-      const meta = await (await fetch(base + '.json', { cache: 'no-cache' })).json();
+    if (!corpus.length) return false;
+    let pdfEmb = null, meta = null;
+    if (pdfLoaded) try {
+      const base = rootPrefix() + 'search/pdf-embeddings';
+      const m0 = await (await fetch(base + '.json', { cache: 'no-cache' })).json();
       const fp = `${pdfChunks.length}:` + pdfChunks.filter((_, i) => i % 1000 === 0).map(c => `${c.s}|${c.p}`).join(',');
-      if (meta.fingerprint !== fp) return false;   // stale: chunks rebuilt since embed.py ran
-      const r = await fetch(base + '.bin', { cache: 'no-cache' });
-      if (!r.ok) return false;
-      const m = new Int8Array(await r.arrayBuffer());
-      if (m.length !== meta.count * meta.dims) return false;
-      emb = m; embMeta = meta;
-    } catch { emb = null; }
-    return !!emb;
+      const r = m0.fingerprint === fp && await fetch(base + '.bin', { cache: 'no-cache' });   // stale if chunks rebuilt since embed.py ran
+      const m = r && r.ok ? new Int8Array(await r.arrayBuffer()) : null;
+      if (m && m.length === m0.count * m0.dims) { pdfEmb = m; meta = m0; }
+    } catch { pdfEmb = null; }
+    const gOk = guideEmb && (!meta || (guideMeta.model === meta.model && guideMeta.dims === meta.dims));
+    if (!pdfEmb && !gOk) return false;
+    meta = meta || guideMeta;
+    // one matrix in corpus order; rows without a vector stay zero (never match)
+    emb = new Int8Array(corpus.length * meta.dims);
+    if (pdfEmb) emb.set(pdfEmb, 0);
+    if (gOk) emb.set(guideEmb, pdfChunks.length * meta.dims);
+    embMeta = { model: meta.model, dims: meta.dims, queryPrefix: meta.queryPrefix, count: corpus.length };
+    return true;
   }
 
   function vectorSearch(qv, topK) {
@@ -345,11 +419,28 @@ const Librarian = (() => {
     let vec;
     try { vec = vectorSearch(await embedFn(embMeta.queryPrefix + query, embMeta.model), 20); }
     catch { return bm.slice(0, topK); }
-    const pos = new Map(pdfChunks.map((c, i) => [c, i]));
+    const pos = new Map(corpus.map((c, i) => [c, i]));
     const rrf = new Map();
     bm.forEach((c, r) => { const i = pos.get(c); rrf.set(i, (rrf.get(i) || 0) + 1 / (60 + r)); });
     vec.forEach((i, r) => { rrf.set(i, (rrf.get(i) || 0) + 1 / (60 + r)); });
-    return [...rrf.entries()].sort((a, b) => b[1] - a[1]).slice(0, topK).map(([i]) => pdfChunks[i]);
+    // the vector list knows nothing of sources: apply the demotions (literature,
+    // outdated or off-topic books, birth passages) here too
+    const lit = sourceMultipliers(expandQuery(query));
+    for (const [i, sc] of rrf) {
+      const c = corpus[i];
+      let f = 1;
+      for (const src in lit) if (lit[src] < 1 && c.s.includes(src)) f *= lit[src];   // demotions only
+      if (lit.offObstetric && OBSTETRIC_TEXT.test(c.t)) f *= lit.offObstetric;
+      rrf.set(i, sc * f);
+    }
+    return [...rrf.entries()].sort((a, b) => b[1] - a[1]).slice(0, topK).map(([i]) => corpus[i]);
+  }
+
+  // A passage's [label]: the book and page, or "Guide: <title> › <heading>".
+  // Heading numbers are dropped: "12. Blackout Power Plan" came back as "p. 12".
+  function label(c) {
+    const h = (c.h || '').replace(/^\d+[a-z]?\.\s*/, '');
+    return c.g ? `Guide: ${c.s}${h ? ' › ' + h : ''}` : `${c.s}, p.${c.p}`;
   }
 
   // Returns formatted context string for injection into Bunker Bot system prompt
@@ -357,7 +448,7 @@ const Librarian = (() => {
     const parts = [];
 
     if (chunks.length) {
-      const block = chunks.map(c => `[${c.s}, p.${c.p}]\n${c.t}`).join('\n---\n');
+      const block = chunks.map(c => `[${label(c)}]\n${c.t}`).join('\n---\n');
       parts.push('REFERENCE MATERIAL (from bundled library — use this to support your answer):\n' + block);
     }
 
@@ -387,21 +478,22 @@ const Librarian = (() => {
     const seen = new Set();
     const out = [];
     for (const c of chunks) {
-      const key = c.s + '|' + c.p;
+      const key = c.g ? c.u : c.s + '|' + c.p;
       if (seen.has(key)) continue;
       seen.add(key);
-      out.push({ source: c.s, page: c.p });
+      out.push(c.g ? { source: c.s, section: c.h, url: c.u, guide: true } : { source: c.s, page: c.p });
     }
     return out;
   }
 
   // Link for a citation chip: the bundled PDF opened at the cited page.
   // Older indexes numbered chunks, not pages, so they link to the book only.
-  function sourceLink(source, page) {
+  // A guide passage links to its section (pass the getSources() entry's url).
+  function sourceLink(source, page, url) {
+    if (url) return rootPrefix() + url;
     const file = pdfSources[source];
     if (!file) return '';
-    const inSub = window.location.pathname.match(/\/(sections|pdfs)\//);
-    return `${inSub ? '../' : ''}pdfs/${encodeURIComponent(file)}${pdfPageNumbers ? '#page=' + page : ''}`;
+    return `${rootPrefix()}pdfs/${encodeURIComponent(file)}${pdfPageNumbers ? '#page=' + page : ''}`;
   }
 
   function isPdfIndexed() { return pdfLoaded && pdfChunks.length > 0; }
