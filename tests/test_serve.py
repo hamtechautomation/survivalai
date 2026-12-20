@@ -34,9 +34,17 @@ def start(bind, port):
     raise RuntimeError('serve.py did not start: ' + p.stdout.read().decode())
 
 
-def get(port, path, host_header, addr='127.0.0.1'):
+def get(port, path, host_header, addr='127.0.0.1', method='GET', headers=None, body=None):
     c = http.client.HTTPConnection(addr, port, timeout=5)
-    c.request('GET', path, headers={'Host': host_header} if host_header is not None else {})
+    h = dict(headers or {})
+    if host_header is None:                      # no Host header at all
+        c.putrequest(method, path, skip_host=True, skip_accept_encoding=True)
+        for k, v in h.items():
+            c.putheader(k, v)
+        c.endheaders(body)
+    else:
+        h['Host'] = host_header
+        c.request(method, path, body=body, headers=h)
     r = c.getresponse()
     r.read()
     c.close()
@@ -54,6 +62,33 @@ class HostRules(unittest.TestCase):
         for h in ('', 'evil.example.com', 'evil.example.com:8080', '8.8.8.8', '[2606:4700::1111]:80',
                   'localhost.evil.com', 'ts.net.evil.com', '172.32.0.1', '0.0.0.0:8080'):
             self.assertFalse(serve.host_allowed(h), h)
+
+    def test_client_must_be_local_or_tailnet(self):
+        good = {'Host': 'localhost:8080'}
+        for ip in ('127.0.0.1', '::1', '192.168.1.20', '10.0.0.5', '172.31.2.2', '169.254.1.1',
+                   'fe80::1%en0', 'fd7a:115c:a1e0::1', '100.101.1.2', '::ffff:192.168.1.20'):
+            self.assertIsNone(serve.api_refusal(ip, good), ip)
+        for ip in ('8.8.8.8', '81.2.69.160', '2a00:1450:4009::200e', '::ffff:8.8.8.8', '172.32.0.1',
+                   '100.128.0.1', '0.0.0.0'):
+            self.assertIn('own network', serve.api_refusal(ip, good), ip)
+
+    def test_origin_rules(self):
+        ok = lambda o, h='localhost:8080', c='127.0.0.1': serve.origin_allowed(o, h, c)
+        self.assertTrue(ok(None))
+        self.assertTrue(ok('http://localhost:8080'))
+        self.assertTrue(ok('http://[::1]:8080', '[::1]:8080', '::1'))
+        self.assertTrue(ok('http://pi.local', 'pi.local', '192.168.1.9'))
+        self.assertFalse(ok('http://evil.example.com'))
+        self.assertFalse(ok('null'))
+        self.assertFalse(ok('http://localhost:3000'))            # another local site, different port
+        self.assertFalse(ok('http://192.168.1.50', '192.168.1.10:8080', '192.168.1.50'))
+        # tailscale serve: https on the tailnet name, proxied from loopback with any Host
+        self.assertTrue(ok('https://box.tail1234.ts.net', '127.0.0.1:8080', '127.0.0.1'))
+        self.assertFalse(ok('https://box.tail1234.ts.net', '127.0.0.1:8080', '192.168.1.5'))
+        self.assertFalse(ok('https://evil.example.com', '127.0.0.1:8080', '127.0.0.1'))
+
+    def test_own_hostnames_worked_out_once(self):
+        self.assertIs(serve.own_hostnames(), serve.own_hostnames())
 
     def test_allow_host_flag(self):
         self.assertFalse(serve.host_allowed('bunker.example.org'))
@@ -81,6 +116,27 @@ class LiveServer(unittest.TestCase):
                   'phone-box.tail1234.ts.net'):
             # 502: passed the Host check, then found no Ollama on the dead upstream port
             self.assertEqual(get(self.port, '/api/tags', h), 502, h)
+
+    def test_absent_host_refused(self):
+        self.assertEqual(get(self.port, '/api/tags', None), 403)
+
+    def test_post_chat_passes_the_checks(self):
+        body = b'{"model":"x","messages":[]}'
+        hdrs = {'Content-Type': 'application/json', 'Origin': f'http://localhost:{self.port}'}
+        # 502: allowed through, then no Ollama behind it
+        self.assertEqual(get(self.port, '/api/chat', f'localhost:{self.port}', method='POST', headers=hdrs, body=body), 502)
+
+    def test_foreign_origin_refused(self):
+        body = b'{}'
+        for origin in ('http://evil.example.com', 'null', f'http://localhost:{self.port + 1}'):
+            self.assertEqual(get(self.port, '/api/chat', f'localhost:{self.port}', method='POST',
+                                 headers={'Origin': origin, 'Content-Type': 'text/plain'}, body=body), 403, origin)
+
+    def test_x_forwarded_host_ignored(self):
+        self.assertEqual(get(self.port, '/api/tags', 'evil.example.com',
+                             headers={'X-Forwarded-Host': f'localhost:{self.port}'}), 403)
+        self.assertEqual(get(self.port, '/api/tags', f'localhost:{self.port}',
+                             headers={'X-Forwarded-Host': 'evil.example.com'}), 502)
 
     def test_unlisted_api_still_403(self):
         self.assertEqual(get(self.port, '/api/pull', f'localhost:{self.port}'), 403)

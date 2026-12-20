@@ -13,19 +13,26 @@ server forwards the few Ollama endpoints Bunker Bot needs (/api/tags,
 tries that origin first. Nothing else under /api/ is exposed, so a device that
 can reach the guide can't pull, copy or delete models.
 
-/api/ requests must also carry a Host header naming this machine, so a web page
-on another site can't reach Ollama through DNS rebinding (pointing its own name
-at your LAN address). Allowed: localhost and loopback IPs, private and link-local
-LAN IPs, Tailscale's 100.64.0.0/10 range, this machine's own hostnames, names
-with no dot or ending in .local, .lan, .home.arpa or .internal, *.ts.net tailnet
-names, and any names given with --allow-host.
+/api/ is limited to your own network and tailnet, and to pages from this
+guide, by three checks (403 otherwise):
+  1. the client is on loopback, a private LAN (10/8, 172.16/12, 192.168/16),
+     link-local, IPv6 ULA (fc00::/7) or Tailscale (100.64.0.0/10);
+  2. the Host header names this machine: localhost or a local/Tailscale IP as
+     above, this machine's own hostnames, a name with no dot or ending in
+     .local, .lan, .home.arpa or .internal, a *.ts.net name, or a name given
+     with --allow-host. This stops DNS rebinding (another website pointing its
+     own name at your LAN address); X-Forwarded-Host is never trusted;
+  3. an Origin header, if sent, names an allowed host and matches Host, so
+     another website can't send blind cross-site POSTs. An https Origin from a
+     loopback client is a TLS proxy in front of this server (tailscale serve),
+     so only the host check applies there.
 
 For Kiwix, start kiwix-serve with --urlRootLocation=/kiwix so its links line
 up with the /kiwix/ prefix used here.
 
 Zero dependencies — Python 3 standard library only.
 """
-import argparse, http.client, http.server, ipaddress, os, socket, sys, urllib.parse
+import argparse, functools, http.client, http.server, ipaddress, os, socket, sys, urllib.parse
 
 OLLAMA_ALLOWED = {('GET', '/api/tags'), ('GET', '/api/version'),
                   ('POST', '/api/chat'), ('POST', '/api/embed')}
@@ -34,47 +41,107 @@ HOP_HEADERS = {'connection', 'keep-alive', 'transfer-encoding', 'upgrade',
 
 
 LOCAL_SUFFIXES = ('.local', '.lan', '.home.arpa', '.internal', '.ts.net')
-TAILSCALE_NET = ipaddress.ip_network('100.64.0.0/10')
+LOCAL_NETS = [ipaddress.ip_network(n) for n in (
+    '127.0.0.0/8', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16',   # loopback, RFC 1918
+    '169.254.0.0/16', '100.64.0.0/10',                               # link-local, Tailscale
+    '::1/128', 'fe80::/10', 'fc00::/7')]                             # v6 loopback, link-local, ULA
 
 
+def local_ip(addr):
+    """True for an address on this machine, the LAN or the tailnet."""
+    try:
+        ip = ipaddress.ip_address(str(addr).split('%')[0])
+    except ValueError:
+        return False
+    if getattr(ip, 'ipv4_mapped', None):
+        ip = ip.ipv4_mapped
+    return any(ip.version == n.version and ip in n for n in LOCAL_NETS)
+
+
+def loopback_ip(addr):
+    try:
+        ip = ipaddress.ip_address(str(addr).split('%')[0])
+    except ValueError:
+        return False
+    return (ip.ipv4_mapped or ip).is_loopback if ip.version == 6 else ip.is_loopback
+
+
+@functools.lru_cache(maxsize=None)
 def own_hostnames():
+    """This machine's names, worked out once (getfqdn can do a DNS lookup)."""
     names = {'localhost'}
     for n in (socket.gethostname(), socket.getfqdn()):
         n = (n or '').lower().rstrip('.')
         if n:
             names.update({n, n.split('.')[0], n.split('.')[0] + '.local'})
-    return names
+    return frozenset(names)
+
+
+def split_host(host_header):
+    """'Name:port' or '[v6]:port' -> lower-case host without port or brackets."""
+    h = (host_header or '').strip().lower()
+    if h.startswith('['):
+        h = h[1:h.find(']')] if ']' in h else ''
+    elif h.count(':') == 1:
+        h = h.split(':')[0]
+    return h.rstrip('.')
 
 
 def host_allowed(host_header, extra=()):
     """True if a Host header names this machine or the local network."""
-    h = (host_header or '').strip().lower()
-    if not h:
-        return False
-    if h.startswith('['):                       # [v6]:port
-        h = h[1:h.find(']')] if ']' in h else ''
-    elif h.count(':') == 1:                     # name:port or v4:port
-        h = h.split(':')[0]
-    h = h.rstrip('.')
+    h = split_host(host_header)
     if not h:
         return False
     try:
-        ip = ipaddress.ip_address(h.split('%')[0])
+        ipaddress.ip_address(h.split('%')[0])
+        return local_ip(h)
     except ValueError:
-        ip = None
-    if ip is not None:
-        if getattr(ip, 'ipv4_mapped', None):
-            ip = ip.ipv4_mapped
-        if ip.is_unspecified:
-            return False
-        return (ip.is_loopback or ip.is_private or ip.is_link_local
-                or (ip.version == 4 and ip in TAILSCALE_NET))
+        pass
     if h in extra or h in own_hostnames():
         return True
     return '.' not in h or h.endswith(LOCAL_SUFFIXES)
 
 
+def origin_allowed(origin, host_header, client, extra=()):
+    """No Origin (same-origin GETs, curl) is fine; otherwise it must be allowed and match Host."""
+    if origin is None:
+        return True
+    u = urllib.parse.urlsplit(origin.strip().lower())
+    if u.scheme not in ('http', 'https') or not u.hostname or not host_allowed(u.netloc, extra):
+        return False                       # includes Origin: null (sandboxed or file pages)
+    if u.scheme == 'https' and loopback_ip(client):
+        return True                        # a TLS proxy on this machine, e.g. tailscale serve
+    default = {'http': '80', 'https': '443'}[u.scheme]
+    return host_port(u.netloc, default) == host_port(host_header, '80')
+
+
+def host_port(netloc, default):
+    """'name:port' / '[v6]:port' / 'name' -> (host, port), port defaulted."""
+    n = (netloc or '').strip().lower()
+    if n.startswith('['):
+        end = n.find(']')
+        host, rest = n[1:end], n[end + 1:]
+        port = rest[1:] if rest.startswith(':') else ''
+    elif n.count(':') == 1:
+        host, port = n.split(':')
+    else:
+        host, port = n, ''
+    return host.rstrip('.'), port or default
+
+
+def api_refusal(client, headers, extra=()):
+    """Why an /api/ request is refused, or None if it may go to Ollama."""
+    if not local_ip(client):
+        return 'Bunker Bot only answers your own network and tailnet'
+    if not host_allowed(headers.get('Host'), extra):
+        return "Host not allowed: open the guide by this machine's name or address"
+    if not origin_allowed(headers.get('Origin'), headers.get('Host'), client, extra):
+        return 'Requests from other websites are not forwarded'
+    return None
+
+
 def make_handler(root, ollama, kiwix, allow_hosts=()):
+    own_hostnames()                        # once, at startup
     class Handler(http.server.SimpleHTTPRequestHandler):
         def __init__(self, *a, **kw):
             super().__init__(*a, directory=root, **kw)
@@ -86,8 +153,9 @@ def make_handler(root, ollama, kiwix, allow_hosts=()):
         def _route(self):
             path = urllib.parse.urlsplit(self.path).path
             if path.startswith('/api/'):
-                if not host_allowed(self.headers.get('Host'), allow_hosts):
-                    self.send_error(403, 'Host not allowed: open the guide by this machine\'s name or address')
+                why = api_refusal(self.client_address[0], self.headers, allow_hosts)
+                if why:
+                    self.send_error(403, why)
                     return None, None
                 if (self.command, path) in OLLAMA_ALLOWED:
                     return ollama, self.path
