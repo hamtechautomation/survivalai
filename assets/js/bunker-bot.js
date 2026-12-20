@@ -29,16 +29,21 @@
      away", or turned the guides' "never run a generator indoors" into "be
      cautious when using generators indoors"; GUIDE_NOTE asks for the Guide's
      own strength, and keeps its safety conditions (docs/bunker-bot-eval). */
-  const GROUNDING_NOTE    = 'Answer the QUESTION using the REFERENCE MATERIAL above. Copy exact quantities, times, temperatures and warnings from it rather than from memory, and cite each fact inline with the book title and page from its [label], e.g. (Where There Is No Doctor (Hesperian), p.166). If the material is off-topic or does not answer the question, say "The bundled library doesn\'t cover this directly" and then give brief general guidance without a citation. If your general knowledge conflicts with the material on a safety point, follow the material. For a medicine dose, also say to check it with the Antibiotic Dosing Calculator or a doctor. Keep the whole answer under 250 words unless the user asks for more detail.';
-  /* The dose sentence (Dec 2026): when retrieval stopped including a 1907
-     "dose for children" rule, llama3.1 copied the book's dose table without
-     ever saying to check it (the system prompt's calculator rule was ignored). */
+  const GROUNDING_NOTE    = 'Answer the QUESTION using the REFERENCE MATERIAL above. Copy exact quantities, times, temperatures and warnings from it rather than from memory, and cite each fact inline with the book title and page from its [label], e.g. (Where There Is No Doctor (Hesperian), p.166). If the material is off-topic or does not answer the question, say "The bundled library doesn\'t cover this directly" and then give brief general guidance without a citation. If your general knowledge conflicts with the material on a safety point, follow the material. Keep the whole answer under 250 words unless the user asks for more detail.';
+  /* Added only for medicine questions (DOSE_QUESTION): when retrieval stopped
+     including a 1907 "dose for children" rule, llama3.1 copied the book's dose
+     table without ever saying to check it (the system prompt's calculator rule
+     was ignored). In every note it leaked the calculator into CPR answers. */
+  const DOSE_NOTE         = 'For a medicine dose, also say to check it with the Antibiotic Dosing Calculator or a doctor.';
+  const DOSE_QUESTION     = /\b(doses?|dosage|dosing|mg|milligrams?|tablets?|capsules?|medicines?|medications?|drugs?|antibiotics?|amoxicillin|penicillin|paracetamol|acetaminophen|ibuprofen|aspirin|antihistamines?)\b/i;
   /* Added to the note only when [Guide: …] passages are attached (a guide
      example in every note made llama3.1 invent "(Guide: …)" citations for
      questions no guide covered). */
   const GUIDE_NOTE        = 'Cite a [Guide: …] passage as (Guide: title), with no page. Guide passages are this site\'s current UK advice: where passages disagree, follow the Guide, or else the most recent medical source, and say so in one line. Keep each instruction exactly as strong as the material states it: a "never" stays "never" (not "be careful" or "be cautious"), "straight away" stays "straight away" (not "as a last resort"), and every safety condition it gives (ventilation, a CO alarm, outdoors only) stays with the instruction.';
-  function groundingNote(ctx) {
-    return ctx.includes('[Guide: ') ? GROUNDING_NOTE.replace(' If the material is off-topic', ' ' + GUIDE_NOTE + ' If the material is off-topic') : GROUNDING_NOTE;
+  function groundingNote(ctx, question = '') {
+    let note = ctx.includes('[Guide: ') ? GROUNDING_NOTE.replace(' If the material is off-topic', ' ' + GUIDE_NOTE + ' If the material is off-topic') : GROUNDING_NOTE;
+    if (DOSE_QUESTION.test(question)) note = note.replace(' Keep the whole answer', ' ' + DOSE_NOTE + ' Keep the whole answer');
+    return note;
   }
   const LLAMAFILE_URL     = 'http://localhost:8080';   /* OpenAI-compatible server */
   const CLAUDE_API_URL    = 'https://api.anthropic.com/v1/messages';
@@ -639,7 +644,7 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
     if (ctx && history.length && history[history.length - 1].role === 'user') {
       history[history.length - 1] = {
         role: 'user',
-        content: `${ctx}\n\n===\n\nQUESTION: ${userText}\n\n${groundingNote(ctx)}`
+        content: `${ctx}\n\n===\n\nQUESTION: ${userText}\n\n${groundingNote(ctx, userText)}`
       };
     }
     return [{ role: 'system', content: buildSystemPrompt(userText, false) }, ...history];
