@@ -195,7 +195,7 @@ else {
   const tink = t('tinkerers');
   if (!tink) fail('about', 'about.html has no #tinkerers section');
   for (const f of ['changelog.html', 'bunker-bot-prompt.html']) if (!tink.includes(`href="${f}"`)) fail('about', `#tinkerers does not link ${f}`);
-  if (!h.includes('TRADETRACKHQ')) fail('about', 'about.html does not explain TRADETRACKHQ');
+  if (!h.includes('HAMTECHAUTOMATION')) fail('about', 'about.html does not explain HAMTECHAUTOMATION');
   const body = h.slice(h.indexOf('<main'));
   const h2 = body.indexOf('<h2'), med = body.search(/999/);
   if (med < 0 || h2 < 0 || med > h2) fail('about', 'the medical caveat (999 / 111, not clinician-reviewed) must come before the first <h2>');

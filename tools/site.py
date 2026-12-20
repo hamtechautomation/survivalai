@@ -99,7 +99,7 @@ def footer_html(page, facts):
         '      <a href="%s">Source on GitHub</a>' % REPO,
         '      <a href="%s">Support the project</a>' % SUPPORT,
         '    </nav>',
-        '    <p class="footer-note">Payments show as TRADETRACKHQ, the company behind Bunker Bot.</p>',
+        '    <p class="footer-note">Payments show as HAMTECHAUTOMATION, the company behind Bunker Bot.</p>',
         '    <p class="footer-meta"><a href="%s">Licence CC BY-SA 4.0</a>, except the book&rsquo;s images '
         '(&copy; the author, all rights reserved) &middot; v<span data-fact="version"></span> &middot; '
         '<span data-fact="release_date"></span></p>' % LICENCE,
