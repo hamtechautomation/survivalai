@@ -66,10 +66,18 @@ class ToolsAreUK(unittest.TestCase):
         self.assertNotIn('Midwest', self.html)
         sel = self.html[self.html.index('<select id="pl-zone"'):]
         sel = sel[:sel.index('</select>')]
-        self.assertEqual(re.findall(r'value="(\d+)"[^>]*>(H\w+):', sel),
-                         [('11', 'H1c'), ('10', 'H2'), ('9', 'H3'), ('8', 'H4'), ('7', 'H5'), ('6', 'H6'), ('5', 'H7')])
+        self.assertEqual(re.findall(r'<option value="(H\d)"', sel), ['H3', 'H4', 'H5', 'H6', 'H7'])
+        self.assertIn('<option value="H4" selected>', sel)
         self.assertIn('rhs-hardiness-rating', self.html)
+        # frost timing is a UK last-frost month per rating, not a US zone table
+        self.assertIn('const FROST_LAST = {H3:4.25,H4:4.5,H5:4.75,H6:5,H7:5.25};', self.html)
+        self.assertNotIn('FROST_FIRST', self.html)
         self.assertIn('Check your last frost date', self.html)
+        self.assertIn("note:'Perennial (RHS H4); slow from seed'", self.html)
+        # behaviour is checked by tests/test_planting.py
+
+    def test_radio_listening_wording(self):
+        self.assertIn('Listening to these is legal', self.html)
 
 
 class BatchFilesAreCRLF(unittest.TestCase):

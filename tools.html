@@ -310,26 +310,19 @@
   <div class="tool-row">
     <div class="field">
       <label for="pl-zone">Coldest winter (RHS rating)</label>
-      <!-- RHS hardiness ratings (absolute winter minimum), mapped to the frost table's
-           USDA zones with the RHS's own table: RHS, "RHS hardiness rating",
+      <!-- RHS hardiness ratings: RHS, "RHS hardiness rating",
            rhs.org.uk/plants/trials-awards/award-of-garden-merit/rhs-hardiness-rating
-             H1c 5 to 10 °C = USDA 11      -> 11
-             H2  1 to 5 °C  = 10b          -> 10
-             H3 -5 to 1 °C  = 9b/10a       -> 9
-             H4 -10 to -5   = 8b/9a        -> 8
-             H5 -15 to -10  = 7b/8a        -> 7
-             H6 -20 to -15  = 6b/7a        -> 6
-             H7 below -20   = 6a and lower -> 5
-           Where the RHS gives two zones the colder one is used, so frost dates err
-           on the safe side. H1a and H1b (heated glass) are frost-free like H1c. -->
+           (H3 -5 to 1 °C, H4 -10 to -5, H5 -15 to -10, H6 -20 to -15, H7 below -20).
+           H1a-H2 describe glasshouse conditions, not UK gardens, so they are not offered.
+           The rating sets an approximate UK LAST FROST month (FROST_LAST below), not a
+           USDA zone: UK winters are mild for their latitude but frosts come late, so US
+           zone frost dates put the last frost in February. -->
       <select id="pl-zone" onchange="calcPlanting();renderYearTable()" style="max-width:100%">
-        <option value="11">H1c: frost-free (above 5 °C)</option>
-        <option value="10">H2: 1 to 5 °C, no frost</option>
-        <option value="9">H3: −5 to 1 °C, mild coasts</option>
-        <option value="8" selected>H4: −10 to −5 °C, average winter</option>
-        <option value="7">H5: −15 to −10 °C, cold winter</option>
-        <option value="6">H6: −20 to −15 °C, very cold</option>
-        <option value="5">H7: below −20 °C</option>
+        <option value="H3">H3: −5 to 1 °C, mild coasts</option>
+        <option value="H4" selected>H4: −10 to −5 °C, most of the UK</option>
+        <option value="H5">H5: −15 to −10 °C, cold inland</option>
+        <option value="H6">H6: −20 to −15 °C, upland and far north</option>
+        <option value="H7">H7: below −20 °C</option>
       </select>
     </div>
     <div class="field">
@@ -338,7 +331,7 @@
     </div>
   </div>
 
-  <div class="alert-box" style="margin-top:1rem;font-size:.85rem"><strong>Check your last frost date.</strong> Frost months here follow the rating's winter low, but UK springs can still bring frost into May. Keep tender crops (beans, sweetcorn, squash, tomatoes) under cover until your local last frost has passed.</div>
+  <div class="alert-box" style="margin-top:1rem;font-size:.85rem"><strong>Check your last frost date.</strong> Timings assume a typical UK last frost: mid to late April on mild coasts, late April to early May for most gardens, mid May in cold, high or northern ones. A late frost can still come, so harden plants off slowly.</div>
 
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;margin-top:1rem">
     <div class="results-box">
@@ -400,7 +393,7 @@
 <!-- TOOL 8: RADIO FREQUENCIES -->
 <section id="tool-8" class="tool-section">
   <h2><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V10a1 1 0 011-1zM7 9l10-5M15 13a2 2 0 100 4 2 2 0 000-4zM7 13h4M7 17h4"/></svg> Emergency Radio Frequencies</h2>
-  <p class="tool-subtitle">UK frequencies from the <a href="sections/signals-radio.html">Signals &amp; radio</a> guide. Listening is legal; only PMR446, CB and LoRa mesh are licence-free to transmit. Add your local repeaters and community channels.</p>
+  <p class="tool-subtitle">UK frequencies from the <a href="sections/signals-radio.html">Signals &amp; radio</a> guide. Listening to these is legal; only PMR446, CB and LoRa mesh are licence-free to transmit. Add your local repeaters and community channels.</p>
 
   <div class="tool-row" style="margin-bottom:.75rem">
     <input type="text" id="rf-search" placeholder="Search frequencies…" oninput="filterFreqs()" style="background:var(--bg-3);border:1px solid var(--border-hi);color:var(--text-0);padding:.4rem .6rem;border-radius:4px;font-size:.9rem;flex:1">
@@ -590,8 +583,13 @@
 <script>
 /* ===== TOOL 6: PLANTING CALENDAR ===== */
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const FROST_LAST = {3:5,4:4.83,5:4.5,6:4,7:3.5,8:2.5,9:2,10:1,11:0};
-const FROST_FIRST = {3:9,4:9.5,5:10,6:10.5,7:11,8:11.5,9:12,10:12.5,11:13};
+/* Approximate UK last-frost month for each RHS rating (4 = April, 4.5 = end of
+   April, 5 = May). Basis: the guide's UK seasons (sections/climate.html: "Frost
+   still possible until May: harden plants off slowly") and the long-standing
+   default of this tool (4.5), which sows tender crops outdoors in May and starts
+   tomatoes indoors in February-March. Colder ratings are usually inland, higher
+   or further north, where the last frost comes later. Not a forecast. */
+const FROST_LAST = {H3:4.25,H4:4.5,H5:4.75,H6:5,H7:5.25};
 
 const CROPS = [
   {name:'Tomatoes',direct:null,indoor:-8,harvest:75,note:'Frost-sensitive; transplant 2wk after last frost'},
@@ -614,7 +612,7 @@ const CROPS = [
   {name:'Broccoli',direct:-8,indoor:-10,harvest:70,note:'Cool season; bolt in heat'},
   {name:'Radishes',direct:-4,indoor:null,harvest:28,note:'Fastest crop; succession plant'},
   {name:'Basil',direct:3,indoor:-6,harvest:60,note:'Frost-sensitive; loves heat'},
-  {name:'Rosemary',direct:null,indoor:-10,harvest:90,note:'Perennial in RHS H5 and milder; slow from seed'},
+  {name:'Rosemary',direct:null,indoor:-10,harvest:90,note:'Perennial (RHS H4); slow from seed'},
   {name:'Oregano',direct:null,indoor:-10,harvest:80,note:'Perennial; transplant after frost'},
 ];
 
@@ -625,13 +623,12 @@ window.addEventListener('DOMContentLoaded',()=>{
   calcPlanting();
 });
 
-function getFrostDate(zone,which){const t=which==='last'?FROST_LAST:FROST_FIRST;return zone in t?t[zone]:(which==='last'?4.5:10);}
+function getFrostDate(zone){return zone in FROST_LAST?FROST_LAST[zone]:4.5;}
 
 function calcPlanting(){
-  const zone=parseInt(document.getElementById('pl-zone')?.value||8);
+  const zone=document.getElementById('pl-zone')?.value||'H4';
   const month=parseInt(document.getElementById('pl-month')?.value||new Date().getMonth()+1);
-  const lastFrost=getFrostDate(zone,'last');
-  const firstFrost=getFrostDate(zone,'first');
+  const lastFrost=getFrostDate(zone);
 
   const direct=[],indoor=[],harvest=[],soon=[];
 
@@ -656,12 +653,12 @@ function calcPlanting(){
 }
 
 function renderYearTable(){
-  const zone=parseInt(document.getElementById('pl-zone')?.value||8);
+  const zone=document.getElementById('pl-zone')?.value||'H4';
   const head=document.getElementById('pl-year-head');
   const body=document.getElementById('pl-year-body');
   if(!head||!body)return;
   head.innerHTML='<th>Crop</th>'+MONTHS.map(m=>`<th style="font-size:.7rem;padding:.25rem .3rem">${m.slice(0,3)}</th>`).join('');
-  const lastFrost=getFrostDate(zone,'last');
+  const lastFrost=getFrostDate(zone);
   body.innerHTML=CROPS.map(c=>{
     const cells=MONTHS.map((_,mi)=>{
       const m=mi+1;
