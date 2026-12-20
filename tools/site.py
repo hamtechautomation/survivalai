@@ -160,13 +160,23 @@ def _inline(s):
 
 
 def answer_markup(text):
-    """Bunker Bot's reply (Markdown, as the model wrote it) as HTML: paragraphs, lists, bold. The words are not changed."""
-    out, items, kind = [], [], None
+    """Bunker Bot's reply (Markdown, as the model wrote it) as HTML: paragraphs, lists, bold. The words are not changed.
+    Indented items nest inside the item above them, so a numbered list keeps its numbers around a sub-list."""
+    out, items, kind, start = [], [], None, 1
+    sub, sub_kind = [], None
+
+    def end_sub():
+        nonlocal sub, sub_kind
+        if sub:
+            items[-1] += '<%s>%s</%s>' % (sub_kind, ''.join('<li>%s</li>' % i for i in sub), sub_kind)
+        sub, sub_kind = [], None
 
     def flush():
         nonlocal items, kind
+        end_sub()
         if items:
-            out.append('<%s>%s</%s>' % (kind, ''.join('<li>%s</li>' % i for i in items), kind))
+            attr = ' start="%d"' % start if kind == 'ol' and start != 1 else ''
+            out.append('<%s%s>%s</%s>' % (kind, attr, ''.join('<li>%s</li>' % i for i in items), kind))
         items, kind = [], None
 
     para = []
@@ -178,15 +188,26 @@ def answer_markup(text):
 
     for line in text.split('\n'):
         s = line.strip()
-        m_ol = re.match(r'^\d+[.)]\s+(.*)', s)
+        indented = len(line) - len(line.lstrip()) >= 2
+        m_ol = re.match(r'^(\d+)[.)]\s+(.*)', s)
         m_ul = re.match(r'^[-*•]\s+(.*)', s)
         if m_ol or m_ul:
             end_para()
             k = 'ol' if m_ol else 'ul'
+            body = _inline(m_ol.group(2) if m_ol else m_ul.group(1))
+            if indented and items:
+                if sub_kind and sub_kind != k:
+                    end_sub()
+                sub_kind = k
+                sub.append(body)
+                continue
+            end_sub()
             if kind and kind != k:
                 flush()
+            if not kind:
+                start = int(m_ol.group(1)) if m_ol else 1
             kind = k
-            items.append(_inline((m_ol or m_ul).group(1)))
+            items.append(body)
         elif not s:
             end_para()
             flush()
@@ -206,6 +227,10 @@ MONTHS = ('January February March April May June July August September October N
 ANSWER_NOTES = {'How do I treat hypothermia?': 'In an emergency call 999.'}
 
 
+def cite_label(c):
+    return '%s &middot; p.%d' % (_esc(c['book']), c['page'])
+
+
 def answers_html(page, facts, answers=None):
     """The home page's "Ask it something": one chip and one recorded answer per item in assets/home-answers.json."""
     if answers is None:
@@ -216,7 +241,8 @@ def answers_html(page, facts, answers=None):
         chips.append('  <button type="button" class="ask-chip" aria-pressed="%s" aria-controls="ans-%d">%s</button>'
                      % ('true' if i == 1 else 'false', i, _esc(a['q'])))
         y, m, d = (int(n) for n in a['recorded'].split('-'))
-        cites = ''.join('<li>%s &middot; p.%d</li>' % (_esc(c['book']), c['page']) for c in a['cites'])
+        cites = ''.join(('<li><a href="pdfs/%s#page=%d">%s</a></li>' % (_esc(c['file']), c['page'], cite_label(c))
+                         if c.get('file') else '<li>%s</li>' % cite_label(c)) for c in a['cites'])
         panels += [
             '<article class="ask-answer" id="ans-%d"%s aria-label="Bunker Bot&rsquo;s answer">' % (i, '' if i == 1 else ' hidden'),
             '  <p class="ask-q">%s</p>' % _esc(a['q']),

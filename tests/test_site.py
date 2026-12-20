@@ -293,6 +293,31 @@ class AnswersBlockTests(unittest.TestCase):
         self.assertIn('qwen3.8:27b', h)
         self.assertIn('18 December 2026', h)
 
+    def test_indented_items_nest_inside_the_numbered_item_above(self):
+        h = site.answer_markup('1.  **One**\n2.  **Two**:\n    *   a\n    *   b\n3.  **Three**')
+        self.assertEqual(h, '<ol><li><strong>One</strong></li><li><strong>Two</strong>:<ul><li>a</li><li>b</li></ul></li>'
+                            '<li><strong>Three</strong></li></ol>')
+
+    def test_a_numbered_list_keeps_the_number_it_starts_at(self):
+        self.assertEqual(site.answer_markup('Intro\n\n3. Third'), '<p>Intro</p><ol start="3"><li>Third</li></ol>')
+
+    def test_a_citation_with_a_file_links_to_that_page_of_the_pdf(self):
+        a = [{'q': 'Q?', 'answer': 'A.', 'model': 'gemma4:12b', 'recorded': '2026-12-20',
+              'cites': [{'book': 'US Army Survival FM 3-05.70', 'page': 100, 'file': 'fm-3-05-70-survival.pdf'},
+                        {'book': 'Book B', 'page': 9}]}]
+        h = site.answers_html('home.html', {}, a)
+        self.assertIn('<li><a href="pdfs/fm-3-05-70-survival.pdf#page=100">US Army Survival FM 3-05.70 &middot; p.100</a></li>', h)
+        self.assertIn('<li>Book B &middot; p.9</li>', h)
+
+    def test_recorded_citations_name_real_pdfs(self):
+        with open(os.path.join(ROOT, 'assets', 'home-answers.json'), encoding='utf-8') as f:
+            answers = json.load(f)
+        with open(os.path.join(ROOT, 'search', 'pdf-chunks.json'), encoding='utf-8') as f:
+            files = json.load(f)['sources']          # book title -> PDF file name, as the app links them
+        for a in answers:
+            for c in a['cites']:
+                self.assertEqual(c.get('file'), files[c['book']], c)
+
     def test_reads_the_json_file_by_default(self):
         with open(os.path.join(ROOT, 'assets', 'home-answers.json')) as f:
             first = __import__('json').load(f)[0]['q']
