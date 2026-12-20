@@ -259,7 +259,7 @@ class AnswersBlockTests(unittest.TestCase):
         a = [{'q': 'How do I treat hypothermia?', 'answer': 'Warm them slowly.', 'cites': [],
               'model': 'gemma4:12b', 'recorded': '2026-12-18'}]
         h = site.answers_html('home.html', {}, a)
-        self.assertIn('<div class="ask-text"><p>Warm them slowly.</p></div>\n  <p class="ask-after">In an emergency call 999.</p>', h)
+        self.assertIn('<div class="ask-text"><p>Warm them slowly.</p></div>\n  <p class="ask-after">In an emergency call 999. If they are not breathing, start CPR.</p>', h)
         self.assertNotIn('999', site.answers_html('home.html', {}, ANSWERS))   # only under that answer
 
     def test_home_note_names_the_recording_model(self):

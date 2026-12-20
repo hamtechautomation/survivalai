@@ -224,7 +224,7 @@ MONTHS = ('January February March April May June July August September October N
 
 
 # A line the site adds under a recorded answer (not part of the recording, which is never edited).
-ANSWER_NOTES = {'How do I treat hypothermia?': 'In an emergency call 999.'}
+ANSWER_NOTES = {'How do I treat hypothermia?': 'In an emergency call 999. If they are not breathing, start CPR.'}
 
 
 def cite_label(c):
