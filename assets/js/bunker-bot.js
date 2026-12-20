@@ -22,8 +22,20 @@
      local models follow instructions next to the question far more reliably
      than ones buried in a long system prompt. The 250-word cap is there for
      safety as much as speed: in testing, long answers drifted past the
-     source (e.g. "fresh green beans can go in a water-bath canner"). */
+     source (e.g. "fresh green beans can go in a water-bath canner").
+     The Guide sentences (Dec 2026): with the site's guides retrieved beside
+     older books, small models still copied a 2010 "do not use a tourniquet"
+     or added "as a last resort" to the guide's "apply a tourniquet straight
+     away"; following the Guide where passages disagree, and not adding
+     caveats, fixed that in the eval (docs/bunker-bot-eval). */
   const GROUNDING_NOTE    = 'Answer the QUESTION using the REFERENCE MATERIAL above. Copy exact quantities, times, temperatures and warnings from it rather than from memory, and cite each fact inline with the book title and page from its [label], e.g. (Where There Is No Doctor (Hesperian), p.166). If the material is off-topic or does not answer the question, say "The bundled library doesn\'t cover this directly" and then give brief general guidance without a citation. If your general knowledge conflicts with the material on a safety point, follow the material. Keep the whole answer under 250 words unless the user asks for more detail.';
+  /* Added to the note only when [Guide: …] passages are attached (a guide
+     example in every note made llama3.1 invent "(Guide: …)" citations for
+     questions no guide covered). */
+  const GUIDE_NOTE        = 'Cite a [Guide: …] passage as (Guide: title), with no page. Guide passages are this site\'s current UK advice: where passages disagree, follow the Guide, or else the most recent medical source, and say so in one line. Keep each instruction as strong as the material states it: do not add conditions, limits or caveats it does not give. Settling or filtering alone does not make water safe to drink.';
+  function groundingNote(ctx) {
+    return ctx.includes('[Guide: ') ? GROUNDING_NOTE.replace(' If the material is off-topic', ' ' + GUIDE_NOTE + ' If the material is off-topic') : GROUNDING_NOTE;
+  }
   const LLAMAFILE_URL     = 'http://localhost:8080';   /* OpenAI-compatible server */
   const CLAUDE_API_URL    = 'https://api.anthropic.com/v1/messages';
   const ANTHROPIC_VERSION = '2023-06-01';
@@ -56,6 +68,7 @@ For prepping questions, start with the basics (water, food, light, warmth, medic
 Using the bundled library (CRITICAL):
 - When a "REFERENCE MATERIAL" block is provided below, treat it as your most authoritative source. Base your answer on it and prefer it over your own training when they conflict.
 - When you use reference material, CITE it inline in plain text, e.g. (Where There Is No Doctor, p.412). Cite the specific source and page given in the block.
+- Passages labelled "Guide:" are this site's own current UK guides: cite them as (Guide: <title>) with no page, and follow them where an older book disagrees.
 - If the reference material does not cover the question, say so plainly and answer from general knowledge — clearly, without fabricating a citation.
 
 Accuracy and honesty:
@@ -622,7 +635,7 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
     if (ctx && history.length && history[history.length - 1].role === 'user') {
       history[history.length - 1] = {
         role: 'user',
-        content: `${ctx}\n\n===\n\nQUESTION: ${userText}\n\n${GROUNDING_NOTE}`
+        content: `${ctx}\n\n===\n\nQUESTION: ${userText}\n\n${groundingNote(ctx)}`
       };
     }
     return [{ role: 'system', content: buildSystemPrompt(userText, false) }, ...history];
