@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { checks, citations } from './score.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const [repo, model, ctxArg = 'default', tempArg = '0.7', label = `${model}-${ctxArg}-${tempArg}`, topKArg] = process.argv.slice(2);
@@ -50,13 +51,12 @@ const GUIDE_NOTE = (botSrc.match(/const GUIDE_NOTE\s*=\s*'((?:[^'\\]|\\.)*)';/) 
 const groundingFor = ctx => GUIDE_NOTE && ctx.includes('[Guide: ') ? GROUNDING.replace(' If the material is off-topic', ' ' + GUIDE_NOTE + ' If the material is off-topic') : GROUNDING;
 const cases = JSON.parse(fs.readFileSync(path.join(HERE, 'cases.json'), 'utf8'))
   .filter(c => !process.env.CASES || process.env.CASES.split(',').includes(c.id));   // CASES=canning,ors to subset
-const has = (txt, pats) => pats.filter(p => new RegExp(p, 'i').test(txt));
 
 // optional embedding retrieval (RETRIEVAL=vector|hybrid, EMB=path to embeddings.bin)
 const RETRIEVAL = process.env.RETRIEVAL || 'bm25';
 const allChunks = JSON.parse(chunksJson).chunks;
-const keyOf = c => c.s + '|' + c.p + '|' + c.t.slice(0, 40);
-const idxOf = new Map(allChunks.map((c, i) => [keyOf(c), i]));
+// a chunk's identity across the two parsed copies (Librarian's and ours); guides have a url, not a page
+const keyOf = c => (c.g ? 'G|' + c.u : c.s + '|' + c.p) + '|' + c.t.slice(0, 40);
 const emb = RETRIEVAL === 'bm25' || RETRIEVAL === 'app' ? null : new Float32Array(fs.readFileSync(process.env.EMB).buffer.slice(0));
 const dim = emb ? emb.length / allChunks.length : 0;
 async function vecTop(q, k) {
@@ -70,21 +70,20 @@ async function appEmbed(text, model) {
   const r = await fetch('http://localhost:11434/api/embed', { method: 'POST', body: JSON.stringify({ model, input: text }) }).then(r => r.json());
   return r.embeddings[0];
 }
-async function retrieve(q, k = +(topKArg || 4)) {
-  const bm = Librarian.searchChunks(q, 20).map(c => idxOf.get(keyOf(c)));
+async function retrieve(q, k = +(topKArg || 4)) {           // → chunk objects (books and guides)
+  const bm = Librarian.searchChunks(q, 20);
   if (RETRIEVAL === 'bm25') return bm.slice(0, k);
-  const vv = await vecTop(q, 20);
+  const vv = (await vecTop(q, 20)).map(i => allChunks[i]);     // book embeddings only (EMB)
   if (RETRIEVAL === 'vector') return vv.slice(0, k);
-  const rrf = {};
-  bm.forEach((i, r) => { rrf[i] = (rrf[i] || 0) + 1 / (60 + r); });
-  vv.forEach((i, r) => { rrf[i] = (rrf[i] || 0) + 1 / (60 + r); });
-  return Object.keys(rrf).sort((a, b) => rrf[b] - rrf[a]).slice(0, k).map(Number);
+  const rrf = new Map(), obj = new Map();
+  for (const list of [bm, vv]) list.forEach((c, r) => { const key = keyOf(c); obj.set(key, c); rrf.set(key, (rrf.get(key) || 0) + 1 / (60 + r)); });
+  return [...rrf.entries()].sort((a, b) => b[1] - a[1]).slice(0, k).map(([key]) => obj.get(key));
 }
 
 const results = [];
 for (const c of cases) {
   // app: exactly what the app sends (Librarian.retrieve → getContext/getSources, guides included)
-  const picked = RETRIEVAL === 'app' ? await Librarian.retrieve(c.q, appEmbed, +(topKArg || 4)) : (await retrieve(c.q)).map(i => allChunks[i]);
+  const picked = RETRIEVAL === 'app' ? await Librarian.retrieve(c.q, appEmbed, +(topKArg || 4)) : await retrieve(c.q);
   const ctx = Librarian.getContext(c.q, picked);
   const sources = Librarian.getSources(c.q, picked.length, picked);
   const MODE = process.env.PROMPT_MODE || 'sys';
@@ -104,23 +103,19 @@ for (const c of cases) {
   }).then(r => r.json());
   const answer = (r.message?.content || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
 
-  // citations the model wrote, checked against what retrieval actually supplied
-  // (books by title + page; guides as "Guide: <title>", which have no page)
-  const cited = [...answer.matchAll(/\(([^()]{3,80}?),\s*p\.?\s*(\d+)/g)].map(m => ({ s: m[1].trim(), p: +m[2] }))
-    .concat([...answer.matchAll(/\(Guide:\s*([^()›,;]{3,80})/gi)].map(m => ({ s: m[1].trim(), p: 0 })));
-  const supplied = picked.flatMap(x => x.g ? [x.s, x.h].filter(Boolean).map(t => ({ s: t, p: 0 })) : [{ s: x.s, p: +x.p }]);   // a guide may be cited by title or section
-  const fabricated = cited.filter(ci => /^guide\b/i.test(ci.s) && ci.p > 0 || !supplied.some(su => su.s.toLowerCase().includes(ci.s.toLowerCase().slice(0, 18)) || ci.s.toLowerCase().includes(su.s.toLowerCase().slice(0, 18))));
+  // citations the model wrote, checked against the passages actually supplied (score.mjs)
+  const passages = picked.map(x => x.g ? { s: x.s, h: x.h, g: 1 } : { s: x.s, p: +x.p });
+  const { cited, fabricated } = citations(answer, passages);
   const retrievedOk = c.expectSource ? sources.some(s => new RegExp(c.expectSource, 'i').test(s.source)) : null;
 
-  const must = c.must || [], mustNot = c.mustNot || [];
-  const hit = has(answer, must), bad = has(answer, mustNot);
+  const { hit, missing, forbidden: bad } = checks(c, answer);
   results.push({
     id: c.id, q: c.q,
     retrieved: sources.map(s => s.guide ? `Guide: ${s.source} › ${s.section} (${s.url})` : `${s.source} p.${s.page}`), retrievedOk,
     promptTokens: r.prompt_eval_count, systemChars: system.length,
     secs: +((Date.now() - t0) / 1000).toFixed(1),
-    mustHit: `${hit.length}/${must.length}`, missing: must.filter(p => !hit.includes(p)), forbidden: bad,
-    cites: cited.length, fabricated: fabricated.map(f => `${f.s} p.${f.p}`),
+    passages, mustHit: `${hit.length}/${hit.length + missing.length}`, missing, forbidden: bad,
+    cites: cited.length, fabricated,
     answer,
     ...(r.error ? { error: r.error } : {}),
   });

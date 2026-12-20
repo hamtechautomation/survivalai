@@ -1,6 +1,6 @@
 # Bunker Bot eval
 
-Scores Bunker Bot's answers on 19 questions (`cases.json`) using the web app's
+Scores Bunker Bot's answers on 20 questions (`cases.json`) using the web app's
 real retrieval (`assets/js/librarian.js`, books plus the site's own guides from
 `search/guide-chunks.js`), context formatting and system prompt, against a
 local Ollama. Each case lists regexes the answer **must** contain and dangerous
@@ -17,6 +17,13 @@ never does.)
 Results land in `docs/bunker-bot-eval/results/<label>.json` (gitignored) with
 the full answers, retrieved sources and `prompt_eval_count` — if that number
 sits at your context limit, Ollama is truncating.
+
+Scoring lives in `score.mjs` (shared by `eval.mjs` and `rescore.mjs`). Citations
+are stripped before the regexes run, a guide cited with a page counts as
+fabricated, and the negation guard ignores a "not/no" inside an if/when/unless
+clause ("If you have no cold water, apply butter" is flagged). Each case can
+list `examples.unsafe` / `examples.safe` sentences; `node checks.mjs` (and
+`tests/site-check.js --static`) fails if a check stops catching them.
 
 Options (environment variables): `THINK=true|false` for thinking-capable
 models, `CASES=canning,ors` to run a subset, `GROUNDING='…'` to try a different
