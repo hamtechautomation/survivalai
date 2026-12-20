@@ -1,0 +1,4 @@
+# Windows batch files must have CRLF line endings: cmd.exe misreads labels and
+# blocks in LF-only files. The repo stores LF; checkouts, git archive and the
+# packages (built from a checkout) get CRLF.
+*.bat text eol=crlf
