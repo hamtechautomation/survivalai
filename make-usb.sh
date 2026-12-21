@@ -45,6 +45,10 @@ rsync -a --delete \
   --exclude 'marketing' --exclude 'home.html' --exclude 'docs' --exclude 'BunkerBot_Local_Kit' --exclude 'book' \
   --exclude 'TESTING.md' --exclude 'MANIFEST.sha256' --exclude '__pycache__' \
   ./ "$DEST"/
+# Windows needs CRLF in start.bat; a checkout made before .gitattributes may
+# still have LF, so write the copy with CRLF whatever the source has.
+crlf() { awk '{ sub(/\r$/, ""); printf "%s\r\n", $0 }' "$1"; }
+[ -f start.bat ] && crlf start.bat > "$DEST/start.bat"
 if [ -n "$LITE" ]; then
   echo "     (lite: removing PDFs, maps and the AI chunk index)"
   rm -f "$DEST"/pdfs/*.pdf "$DEST"/pdfs/*.ocr.json "$DEST"/maps/*.pmtiles "$DEST"/search/pdf-chunks.json "$DEST"/search/pdf-embeddings.* 2>/dev/null || true
@@ -55,7 +59,11 @@ echo "2/3  Hashing source files (this is what makes the copy trustworthy)…"
 # the SOURCE copy — verify then re-reads the stick, proving the two match.
 ( cd "$DEST" && find . -type f ! -name 'MANIFEST.sha256' ! -name '.DS_Store' \
     | sed 's|^\./||' | LC_ALL=C sort ) | while IFS= read -r f; do
-  ( $SHA "$f" )
+  if [ "$f" = start.bat ]; then
+    echo "$(crlf start.bat | $SHA | cut -d' ' -f1)  start.bat"   # the CRLF copy written above
+  else
+    ( $SHA "$f" )
+  fi
 done > "$DEST/MANIFEST.sha256"
 
 echo "3/3  Verifying every byte on the drive…"

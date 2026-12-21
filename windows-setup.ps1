@@ -23,10 +23,16 @@ param(
 
 # Everything runs inside "& { ... }" so that under "irm | iex" the settings below
 # ($ErrorActionPreference) stay inside this script and don't leak into your
-# PowerShell window, and a problem ends the script with "return", which leaves
-# the window open so you can read the message (exit would close it).
+# PowerShell window, and a problem ends the script with "Stop-Setup; return",
+# which leaves the window open so you can read the message.
 & {
   $ErrorActionPreference = "Stop"
+
+  # Run as a file (-File, or .\windows-setup.ps1), $PSCommandPath is the script's
+  # path and a failure exits with code 1 so whatever ran it can tell. Under
+  # "irm | iex" it is empty: exit would close your window, so this does nothing
+  # and the "return" after it ends the script instead.
+  function Stop-Setup { if ($PSCommandPath) { exit 1 } }
 
   Write-Host "==============================================================="
   Write-Host "  Step 0 - What are we working with?"
@@ -52,14 +58,14 @@ param(
     Write-Host "  so it can't run here. The guide itself still works fine in any"
     Write-Host "  browser; for cited answers with no AI, see bunkerbot.py's"
     Write-Host "  search-only mode (needs Python, run via Git Bash/WSL or python.org)."
-    return
+    Stop-Setup; return
   }
   if ($osVer.Major -lt 10) {
     Write-Host "X This looks like Windows $($osVer.Major) - Ollama's installer targets"
     Write-Host "  Windows 10/11 and likely won't run here. The guide itself still works"
     Write-Host "  fine in any browser; for cited answers with no AI, see bunkerbot.py's"
     Write-Host "  search-only mode (needs Python)."
-    return
+    Stop-Setup; return
   }
 
   Write-Host "==============================================================="
@@ -76,7 +82,7 @@ param(
       Write-Host "winget not found. Download and run the installer manually:"
       Write-Host "  https://ollama.com/download/OllamaSetup.exe"
       Write-Host "Then re-run this script."
-      return
+      Stop-Setup; return
     }
   } else {
     Write-Host "Ollama already installed ($(ollama --version))."
@@ -84,7 +90,7 @@ param(
 
   if (-not (Get-Command ollama -ErrorAction SilentlyContinue)) {
     Write-Host "X Ollama installed but not yet on PATH in this session - open a new PowerShell window and re-run this script."
-    return
+    Stop-Setup; return
   }
 
   # The Windows installer registers Ollama to start automatically (system tray),
@@ -123,7 +129,7 @@ param(
   }
   if (-not $running) {
     Write-Host "X Ollama didn't come up after 30s."
-    return
+    Stop-Setup; return
   }
   Write-Host "OK - Ollama is running."
   if (-not (Test-OllamaFromFile)) {
@@ -151,7 +157,7 @@ param(
   } else {
     Write-Host "Pulling $Model (sized to ${ramGB}GB RAM$(if ($hasNvidia) { ', NVIDIA GPU' }))..."
     ollama pull $Model
-    if ($LASTEXITCODE -ne 0) { Write-Host "X ollama pull $Model failed."; return }
+    if ($LASTEXITCODE -ne 0) { Write-Host "X ollama pull $Model failed."; Stop-Setup; return }
   }
 
   Write-Host "Testing that $Model actually answers..."
@@ -160,13 +166,13 @@ param(
     $resp = Invoke-RestMethod -Uri "http://localhost:11434/api/generate" -Method Post -Body $body -ContentType "application/json" -TimeoutSec 120
   } catch {
     Write-Host "X Request to Ollama failed: $($_.Exception.Message)"
-    return
+    Stop-Setup; return
   }
   if ($resp.response -and $resp.response.Trim().Length -gt 0) {
     Write-Host "OK - $Model is working. Sample reply: $($resp.response.Trim())"
   } else {
     Write-Host "X $Model didn't return a usable reply. Try 'ollama run $Model' directly to see the error."
-    return
+    Stop-Setup; return
   }
 
   Write-Host ""
@@ -180,7 +186,7 @@ param(
   } elseif (Test-Path $guideDir) {
     Write-Host "X $guideDir exists but has no index.html (an earlier install was interrupted?)."
     Write-Host "  Remove it (Remove-Item -Recurse -Force '$guideDir') and re-run this script."
-    return
+    Stop-Setup; return
   } else {
     $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ("bunkerbot-" + [guid]::NewGuid().ToString("N"))
     New-Item -ItemType Directory -Path $tmp | Out-Null
@@ -196,7 +202,7 @@ param(
     } catch {
       Write-Host "X Could not download or install the library: $($_.Exception.Message)"
       Write-Host "  Check your connection and re-run this script."
-      return
+      Stop-Setup; return
     } finally {
       $ProgressPreference = $oldProgress
       Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue

@@ -50,7 +50,7 @@ SKIP = {'pdfs/index.html'}
 # Pages that had no meta description of their own.
 DESCRIPTIONS = {
     'index.html': 'Open the full offline survival guide: 59 sections on medical care, water, food, shelter, power, fuel, navigation and rebuilding, emergency cards, calculators, maps and an AI that cites its sources.',
-    'cards.html': 'Printable wallet-size emergency cards — CPR, bleeding control, water purification, signals and key numbers. Print on cardstock, cut out, laminate and keep in a wallet or go-bag.',
+    'cards.html': 'Printable wallet-size emergency cards — CPR, bleeding control, water purification, signals and key numbers. Print on card, cut out, laminate and keep in a wallet or go-bag.',
     'literature.html': 'The reference library: 33 public-domain survival, medical and engineering books bundled as searchable PDFs, plus 60 curated titles worth owning, with acquisition tracking.',
     'tools.html': 'Offline survival calculators: food and water needs for a group, off-grid power sizing, supply tracker, planting calendar, stay-or-go decision, radio frequencies, antibiotic dosing and firewood estimates.',
     'sections/chemistry.html': 'Making essentials from raw materials: soap, alcohol, charcoal and activated charcoal, candles and oil lamps, tanned hides, lime mortar, glues — and which chemicals must never be mixed.',

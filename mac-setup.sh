@@ -11,10 +11,11 @@
 #   2. Bunker Bot: installs & starts Ollama (as a persistent background
 #      service — survives reboots), picks a model sized to THIS machine's real
 #      RAM/CPU, pulls it, and proves it actually answers a prompt.
-#   3. Serves the library to your network on boot, port 8080 — the macOS
-#      equivalent of pi-setup.sh's systemd service — and opens it in your
-#      browser. Turns an old Mac mini into a backup server other devices on
-#      your network can reach.
+#   3. Serves the library to your network on boot, port 8080, with serve.py,
+#      which also passes Bunker Bot's questions on to Ollama, so phones and
+#      tablets on your Wi-Fi get the AI too — the macOS equivalent of
+#      pi-setup.sh's systemd service — and opens it in your browser. Turns an
+#      old Mac mini into a backup server other devices on your network can reach.
 #   4. Only with --expansion: downloads the full Project Gutenberg library and
 #      full Wikipedia (maxi, with images) into ./zim — the two biggest
 #      Expansion Library archives (~300 GB) — using get-knowledge.sh's
@@ -40,6 +41,105 @@
 ZIP_URL="https://bunkerbot.co.uk/downloads/last-light-survival-guide-standard.zip"
 # Test hook (tests/test_installers.sh only): needs BB_TEST=1 as well.
 [ "${BB_TEST:-}" = "1" ] && [ -n "${BB_ZIP_URL:-}" ] && ZIP_URL="$BB_ZIP_URL"
+
+SERVE_PORT=8080
+SERVE_LABEL="uk.co.bunkerbot.guide"
+
+# Step 3 — serve the library to your network (the "backup server" part).
+# A function so tests can run it on its own (BB_TEST=1 BB_TEST_SERVE=1).
+serve_step() {
+SERVED=0
+if [ "$NO_SERVE" -eq 1 ]; then
+  echo "--no-serve requested — skipping."
+  return 0
+fi
+if [ ! -f "$GUIDE_DIR/index.html" ] || [ ! -f "$GUIDE_DIR/sw.js" ]; then
+  echo "No library at $GUIDE_DIR (no index.html) — skipping."
+  return 0
+fi
+SERVE_PLIST="$HOME/Library/LaunchAgents/$SERVE_LABEL.plist"
+SERVE_BAK="$HOME/Library/Logs/bunkerbot-guide.plist.bak"
+# An existing agent at this path is ours only if it runs Python with http.server
+# or serve.py directly (an older install, perhaps pointing at another folder):
+# that one is backed up and replaced. Anything else (a wrapper, a launcher, a
+# NAS setup) was made by hand, so it is left alone and serving is skipped.
+OLD_AGENT=0
+if [ -f "$SERVE_PLIST" ]; then
+  FIRST_ARG=$(tr -d '\n' < "$SERVE_PLIST" | sed 's/.*<key>ProgramArguments<\/key>//' \
+    | grep -o '<string>[^<]*</string>' | head -1 | sed 's/<[^>]*>//g')
+  if grep -q "<string>$SERVE_LABEL</string>" "$SERVE_PLIST" 2>/dev/null \
+     && printf '%s' "${FIRST_ARG##*/}" | grep -qE '^python[0-9.]*$' \
+     && grep -qE '<string>http\.server</string>|<string>[^<]*/serve\.py</string>' "$SERVE_PLIST"; then
+    OLD_AGENT=1
+  else
+    echo "$SERVE_LABEL exists and runs something custom; leaving it alone."
+    echo "  Serving skipped. To let this script manage it, remove $SERVE_PLIST and re-run."
+    return 0
+  fi
+fi
+if [ "$OLD_AGENT" -eq 1 ]; then
+  launchctl unload "$SERVE_PLIST" >/dev/null 2>&1
+  i=0
+  while [ "$i" -lt 6 ] && lsof -nP -iTCP:"$SERVE_PORT" -sTCP:LISTEN >/dev/null 2>&1; do
+    sleep 0.5; i=$((i + 1))
+  done
+fi
+PORT_OWNER=$(lsof -nP -iTCP:"$SERVE_PORT" -sTCP:LISTEN 2>/dev/null | awk 'NR==2{print $1, $2}')
+if [ -n "$PORT_OWNER" ]; then
+  echo "⚠ Port $SERVE_PORT is already in use by: $PORT_OWNER"
+  echo "  Skipping — free the port or edit SERVE_PORT in this script and re-run."
+  # leave an existing agent of ours as it was
+  [ "$OLD_AGENT" -eq 1 ] && launchctl load -w "$SERVE_PLIST" >/dev/null 2>&1
+  return 0
+fi
+PY3=$(command -v python3)
+if [ -z "$PY3" ]; then
+  echo "✗ python3 not found — needed to serve the guide. Skipping."
+  [ "$OLD_AGENT" -eq 1 ] && launchctl load -w "$SERVE_PLIST" >/dev/null 2>&1
+  return 0
+fi
+# serve.py (guide + Bunker Bot for phones) on every address, IPv4 and IPv6,
+# as `python3 -m http.server` did before. An older library without serve.py
+# gets the plain server: the guide works on phones, Bunker Bot only on this Mac.
+if [ -f "$GUIDE_DIR/serve.py" ]; then
+  SERVE_ARGS="<string>$PY3</string><string>$GUIDE_DIR/serve.py</string>
+    <string>--root</string><string>$GUIDE_DIR</string>
+    <string>--port</string><string>$SERVE_PORT</string><string>--bind</string><string>::</string>"
+else
+  echo "! $GUIDE_DIR has no serve.py (an older copy): phones get the guide but not Bunker Bot."
+  SERVE_ARGS="<string>$PY3</string><string>-m</string><string>http.server</string><string>$SERVE_PORT</string>
+    <string>--directory</string><string>$GUIDE_DIR</string>"
+fi
+mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
+# The backup lives outside LaunchAgents so launchd never loads it as a second agent.
+[ "$OLD_AGENT" -eq 1 ] && cp "$SERVE_PLIST" "$SERVE_BAK"
+cat > "$SERVE_PLIST" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>$SERVE_LABEL</string>
+  <key>ProgramArguments</key>
+  <array>
+    $SERVE_ARGS
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>$HOME/Library/Logs/bunkerbot-guide.log</string>
+  <key>StandardErrorPath</key><string>$HOME/Library/Logs/bunkerbot-guide.err.log</string>
+</dict>
+</plist>
+EOF
+launchctl unload "$SERVE_PLIST" >/dev/null 2>&1
+launchctl load -w "$SERVE_PLIST" 2>&1 | grep -v '^$'
+LAN_IP=$(ifconfig 2>/dev/null | awk '/inet /{print $2}' | grep -v '^127\.' | head -1)
+SERVED=1
+[ "$OLD_AGENT" -eq 1 ] && echo "Replaced the earlier $SERVE_LABEL service (old copy: $SERVE_BAK)."
+echo "✓ Serving $GUIDE_DIR on boot ($SERVE_LABEL), restarts if it crashes."
+echo "  On this Mac:         http://localhost:$SERVE_PORT"
+[ -n "$LAN_IP" ] && echo "  From other devices:   http://$LAN_IP:$SERVE_PORT (guide and Bunker Bot)"
+return 0
+}
 
 # Everything runs inside main() so that when this is piped from curl the shell
 # has read the whole script before anything (brew, ollama...) can touch stdin.
@@ -87,9 +187,14 @@ if [ "${DRY_RUN:-0}" = "1" ]; then
   fi
   echo "library folder: $GUIDE_DIR"
   echo "bunker bot: ollama + model sized to this machine"
-  [ "$AI_ONLY" -eq 0 ] && [ "$NO_SERVE" -eq 0 ] && echo "serve: http://localhost:8080"
+  [ "$AI_ONLY" -eq 0 ] && [ "$NO_SERVE" -eq 0 ] && echo "serve: http://localhost:8080 (serve.py: guide + Bunker Bot for your network)"
   [ "$EXPANSION" -eq 1 ] && echo "expansion: wikipedia + gutenberg"
   exit 0
+fi
+
+# Test hook (tests/test_installers.sh only): just the serve step, with fake launchctl/lsof.
+if [ "${BB_TEST:-}" = "1" ] && [ "${BB_TEST_SERVE:-}" = "1" ]; then
+  serve_step; exit 0
 fi
 
 if [ "$(uname)" != "Darwin" ]; then
@@ -336,55 +441,7 @@ fi
 echo "══════════════════════════════════════════════════════════"
 echo "  Step 3 — Serve the library to your network"
 echo "══════════════════════════════════════════════════════════"
-SERVE_PORT=8080
-SERVED=0
-if [ "$NO_SERVE" -eq 1 ]; then
-  echo "--no-serve requested — skipping."
-elif [ ! -f "$GUIDE_DIR/index.html" ] || [ ! -f "$GUIDE_DIR/sw.js" ]; then
-  echo "No library at $GUIDE_DIR (no index.html) — skipping."
-else
-  PORT_OWNER=$(lsof -nP -iTCP:"$SERVE_PORT" -sTCP:LISTEN 2>/dev/null | awk 'NR==2{print $1, $2}')
-  SERVE_PLIST="$HOME/Library/LaunchAgents/uk.co.bunkerbot.guide.plist"
-  ALREADY_OURS=0
-  [ -f "$SERVE_PLIST" ] && grep -q "$GUIDE_DIR" "$SERVE_PLIST" 2>/dev/null && ALREADY_OURS=1
-
-  if [ -n "$PORT_OWNER" ] && [ "$ALREADY_OURS" -ne 1 ]; then
-    echo "⚠ Port $SERVE_PORT is already in use by: $PORT_OWNER"
-    echo "  Skipping — free the port or edit SERVE_PORT in this script and re-run."
-  else
-    PY3=$(command -v python3)
-    if [ -z "$PY3" ]; then
-      echo "✗ python3 not found — needed to serve the guide. Skipping."
-    else
-      mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
-      cat > "$SERVE_PLIST" <<EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>Label</key><string>uk.co.bunkerbot.guide</string>
-  <key>ProgramArguments</key>
-  <array>
-    <string>$PY3</string><string>-m</string><string>http.server</string><string>$SERVE_PORT</string>
-    <string>--directory</string><string>$GUIDE_DIR</string>
-  </array>
-  <key>RunAtLoad</key><true/>
-  <key>KeepAlive</key><true/>
-  <key>StandardOutPath</key><string>$HOME/Library/Logs/bunkerbot-guide.log</string>
-  <key>StandardErrorPath</key><string>$HOME/Library/Logs/bunkerbot-guide.err.log</string>
-</dict>
-</plist>
-EOF
-      launchctl unload "$SERVE_PLIST" >/dev/null 2>&1
-      launchctl load -w "$SERVE_PLIST" 2>&1 | grep -v '^$'
-      LAN_IP=$(ifconfig 2>/dev/null | awk '/inet /{print $2}' | grep -v '^127\.' | head -1)
-      SERVED=1
-      echo "✓ Serving $GUIDE_DIR on boot (uk.co.bunkerbot.guide), restarts if it crashes."
-      echo "  On this Mac:         http://localhost:$SERVE_PORT"
-      [ -n "$LAN_IP" ] && echo "  From other devices:   http://$LAN_IP:$SERVE_PORT"
-    fi
-  fi
-fi
+serve_step
 echo ""
 
 # ---------------------------------------------------------------------------

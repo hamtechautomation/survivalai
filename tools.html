@@ -100,7 +100,7 @@
   <div class="main-content">
 
     <nav class="tool-nav no-print">
-      <a href="#tool-1">Calories</a>
+      <a href="#tool-1">Food</a>
       <a href="#tool-2"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C9 7 5 11 5 15a7 7 0 0014 0c0-4-4-8-7-13z"/></svg> Water</a>
       <a href="#tool-3"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg> Solar</a>
       <a href="#tool-4">Supplies</a>
@@ -138,23 +138,23 @@
         </div>
 
         <div class="results-box" id="calorie-results">
-          <div class="result-row"><span class="result-label">Daily Calories (group)</span><span class="result-value" id="res-cal">—</span></div>
+          <div class="result-row"><span class="result-label">Daily kcal (group)</span><span class="result-value" id="res-cal">—</span></div>
           <div class="result-row"><span class="result-label">Daily Protein</span><span class="result-value" id="res-prot">—</span></div>
           <div class="result-row"><span class="result-label">Daily Fat</span><span class="result-value" id="res-fat">—</span></div>
-          <div class="result-row"><span class="result-label">Food Weight/Day</span><span class="result-value" id="res-wt">—</span></div>
+          <div class="result-row"><span class="result-label">Dry food weight per day</span><span class="result-value" id="res-wt">—</span></div>
           <div class="result-row"><span class="result-label">Total for Duration</span><span class="result-value" id="res-total">—</span></div>
         </div>
 
-        <h3 style="margin-top:1.5rem;color:var(--amber);font-size:1rem">Calorie Density Reference</h3>
+        <h3 style="margin-top:1.5rem;color:var(--amber);font-size:1rem">Energy density reference</h3>
         <table class="ref-table">
-          <thead><tr><th>Food</th><th>Cal/lb</th><th>1 day feeds</th></tr></thead>
+          <thead><tr><th>Food</th><th>kcal/kg</th><th>Group needs per day</th></tr></thead>
           <tbody id="cal-ref-table"></tbody>
         </table>
 
         <h3 style="margin-top:1.5rem;color:var(--amber);font-size:1rem">Reverse: How Long Does My Supply Last?</h3>
         <div class="tool-row">
           <div class="field"><label>Food Item</label><select id="rev-food" onchange="calcReverse()"></select></div>
-          <div class="field"><label>Pounds on Hand</label><input type="number" id="rev-lbs" min="0" value="50" oninput="calcReverse()"></div>
+          <div class="field"><label>Kilograms on hand</label><input type="number" id="rev-kg" min="0" step="0.5" value="25" oninput="calcReverse()"></div>
           <div class="results-box" style="flex:1"><div class="result-row"><span class="result-label">Days This Feeds Group</span><span class="result-value" id="res-reverse">—</span></div></div>
         </div>
       </section>
@@ -176,7 +176,7 @@
           <div class="field"><label>Season</label>
             <select id="w-season" onchange="calcWater()">
               <option value="1.3">Summer</option>
-              <option value="1.0" selected>Spring/Fall</option>
+              <option value="1.0" selected>Spring/autumn</option>
               <option value="0.8">Winter</option>
             </select>
           </div>
@@ -191,11 +191,11 @@
           <div class="field"><label>Chickens</label><input type="number" id="w-chickens" min="0" value="0" oninput="calcWater()"></div>
         </div>
         <div class="tool-row">
-          <div class="field"><label>Garden (sq ft)</label><input type="number" id="w-garden" min="0" value="0" oninput="calcWater()"></div>
+          <div class="field"><label>Garden (m²)</label><input type="number" id="w-garden" min="0" value="0" oninput="calcWater()"></div>
         </div>
 
         <div class="results-box" id="water-results">
-          <div class="result-row"><span class="result-label">Total Daily (gallons)</span><span class="result-value" id="w-total">—</span></div>
+          <div class="result-row"><span class="result-label">Total daily (litres)</span><span class="result-value" id="w-total">—</span></div>
           <div class="result-row"><span class="result-label">Drinking</span><span class="result-value" id="w-drink">—</span></div>
           <div class="result-row"><span class="result-label">Cooking &amp; Hygiene</span><span class="result-value" id="w-hygiene">—</span></div>
           <div class="result-row"><span class="result-label">Livestock</span><span class="result-value" id="w-livestock">—</span></div>
@@ -203,16 +203,16 @@
         </div>
 
         <h3 style="margin-top:1.5rem;color:var(--amber);font-size:1rem">Roof Catchment Calculator</h3>
-        <p style="font-size:.82rem;color:var(--text-2)">Formula: roof area (sq ft) × rainfall (inches) × 0.623 = gallons harvested</p>
+        <p style="font-size:.82rem;color:var(--text-2)">Formula: roof area (m²) × rainfall (mm) = litres harvested (1 mm of rain on 1 m² is 1 litre)</p>
         <div class="tool-row">
-          <div class="field"><label>Roof Area (sq ft)</label><input type="number" id="w-roof" min="0" value="1000" oninput="calcCatchment()"></div>
-          <div class="field"><label>Rainfall (inches)</label><input type="number" id="w-rain" min="0" step="0.1" value="1" oninput="calcCatchment()"></div>
-          <div class="results-box" style="flex:1"><div class="result-row"><span class="result-label">Gallons Harvested</span><span class="result-value" id="w-catch">—</span></div></div>
+          <div class="field"><label>Roof area (m²)</label><input type="number" id="w-roof" min="0" value="90" oninput="calcCatchment()"></div>
+          <div class="field"><label>Rainfall (mm)</label><input type="number" id="w-rain" min="0" step="1" value="25" oninput="calcCatchment()"></div>
+          <div class="results-box" style="flex:1"><div class="result-row"><span class="result-label">Litres harvested</span><span class="result-value" id="w-catch">—</span></div></div>
         </div>
 
         <h3 style="margin-top:1rem;color:var(--amber);font-size:1rem">Tank Reserve</h3>
         <div class="tool-row">
-          <div class="field"><label>Tank Size (gallons)</label><input type="number" id="w-tank" min="0" value="500" oninput="calcTank()"></div>
+          <div class="field"><label>Tank size (litres)</label><input type="number" id="w-tank" min="0" value="2000" oninput="calcTank()"></div>
           <div class="results-box" style="flex:1"><div class="result-row"><span class="result-label">Days of Reserve</span><span class="result-value" id="w-reserve">—</span></div></div>
         </div>
       </section>
@@ -256,7 +256,7 @@
             <option>Fuel</option><option>Comms</option><option>Power</option><option>Security</option>
           </select>
           <input type="number" id="sup-qty" placeholder="Qty" min="0" style="background:var(--bg-3);border:1px solid var(--border-hi);color:var(--text-0);padding:.4rem .6rem;border-radius:4px;font-size:.85rem;width:80px">
-          <input type="text" id="sup-unit" placeholder="Unit (lbs, gal…)" style="background:var(--bg-3);border:1px solid var(--border-hi);color:var(--text-0);padding:.4rem .6rem;border-radius:4px;font-size:.85rem;width:100px">
+          <input type="text" id="sup-unit" placeholder="Unit (kg, litres…)" style="background:var(--bg-3);border:1px solid var(--border-hi);color:var(--text-0);padding:.4rem .6rem;border-radius:4px;font-size:.85rem;width:100px">
           <input type="number" id="sup-rate" placeholder="Use/day" min="0" step="any" style="background:var(--bg-3);border:1px solid var(--border-hi);color:var(--text-0);padding:.4rem .6rem;border-radius:4px;font-size:.85rem;width:90px">
           <input type="date" id="sup-exp" style="background:var(--bg-3);border:1px solid var(--border-hi);color:var(--text-0);padding:.4rem .6rem;border-radius:4px;font-size:.85rem">
           <button onclick="addSupplyItem()" class="btn btn-sm btn-amber">Add</button>
@@ -305,21 +305,24 @@
       <!-- TOOL 6: PLANTING CALENDAR -->
 <section id="tool-6" class="tool-section">
   <h2>What to Plant This Month</h2>
-  <p class="tool-subtitle">Enter your USDA hardiness zone and current month to get planting guidance.</p>
+  <p class="tool-subtitle">Pick how cold your winters get (as an RHS hardiness rating) and the month to get planting guidance.</p>
 
   <div class="tool-row">
     <div class="field">
-      <label>USDA Zone</label>
-      <select id="pl-zone" onchange="calcPlanting()">
-        <option value="3">Zone 3 (Alaska/N. Canada)</option>
-        <option value="4">Zone 4 (N. Midwest)</option>
-        <option value="5" selected>Zone 5 (Midwest/NE)</option>
-        <option value="6">Zone 6 (Mid-Atlantic)</option>
-        <option value="7">Zone 7 (Southeast/PNW)</option>
-        <option value="8">Zone 8 (Deep South/PNW)</option>
-        <option value="9">Zone 9 (California/TX)</option>
-        <option value="10">Zone 10 (S. Florida/S. CA)</option>
-        <option value="11">Zone 11 (Tropical)</option>
+      <label for="pl-zone">Coldest winter (RHS rating)</label>
+      <!-- RHS hardiness ratings: RHS, "RHS hardiness rating",
+           rhs.org.uk/plants/trials-awards/award-of-garden-merit/rhs-hardiness-rating
+           (H3 -5 to 1 °C, H4 -10 to -5, H5 -15 to -10, H6 -20 to -15, H7 below -20).
+           H1a-H2 describe glasshouse conditions, not UK gardens, so they are not offered.
+           The rating sets an approximate UK LAST FROST month (FROST_LAST below), not a
+           USDA zone: UK winters are mild for their latitude but frosts come late, so US
+           zone frost dates put the last frost in February. -->
+      <select id="pl-zone" onchange="calcPlanting();renderYearTable()" style="max-width:100%">
+        <option value="H3">H3: −5 to 1 °C, mild coasts</option>
+        <option value="H4" selected>H4: −10 to −5 °C, most of the UK</option>
+        <option value="H5">H5: −15 to −10 °C, cold inland</option>
+        <option value="H6">H6: −20 to −15 °C, upland and far north</option>
+        <option value="H7">H7: below −20 °C</option>
       </select>
     </div>
     <div class="field">
@@ -327,6 +330,8 @@
       <select id="pl-month" onchange="calcPlanting()"></select>
     </div>
   </div>
+
+  <div class="alert-box" style="margin-top:1rem;font-size:.85rem"><strong>Check your last frost date.</strong> Timings assume a typical UK last frost: mid to late April on mild coasts, late April to early May for most gardens, mid May in cold, high or northern ones. A late frost can still come, so harden plants off slowly.</div>
 
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;margin-top:1rem">
     <div class="results-box">
@@ -388,15 +393,15 @@
 <!-- TOOL 8: RADIO FREQUENCIES -->
 <section id="tool-8" class="tool-section">
   <h2><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V10a1 1 0 011-1zM7 9l10-5M15 13a2 2 0 100 4 2 2 0 000-4zM7 13h4M7 17h4"/></svg> Emergency Radio Frequencies</h2>
-  <p class="tool-subtitle">Searchable reference. Add your local repeaters and community frequencies.</p>
+  <p class="tool-subtitle">UK frequencies from the <a href="sections/signals-radio.html">Signals &amp; radio</a> guide. Listening to these is legal; only PMR446, CB and LoRa mesh are licence-free to transmit. Add your local repeaters and community channels.</p>
 
   <div class="tool-row" style="margin-bottom:.75rem">
     <input type="text" id="rf-search" placeholder="Search frequencies…" oninput="filterFreqs()" style="background:var(--bg-3);border:1px solid var(--border-hi);color:var(--text-0);padding:.4rem .6rem;border-radius:4px;font-size:.9rem;flex:1">
     <select id="rf-type" onchange="filterFreqs()" style="background:var(--bg-3);border:1px solid var(--border-hi);color:var(--text-0);padding:.4rem .6rem;border-radius:4px;font-size:.9rem">
-      <option value="">All Types</option>
-      <option>Weather</option><option>HAM</option><option>CB</option>
-      <option>Marine</option><option>Aviation</option><option>FRS</option>
-      <option>MURS</option><option>GMRS</option><option>Mesh</option><option>Custom</option>
+      <option value="">All types</option>
+      <option>PMR446</option><option>CB</option><option>Mesh</option>
+      <option>Broadcast</option><option>Amateur</option><option>Marine</option>
+      <option>Aviation</option><option>Custom</option>
     </select>
   </div>
 
@@ -410,7 +415,7 @@
     <input type="text" id="rf-name" placeholder="Name" style="background:var(--bg-3);border:1px solid var(--border-hi);color:var(--text-0);padding:.4rem .6rem;border-radius:4px;font-size:.85rem;flex:1;min-width:120px">
     <input type="text" id="rf-freq" placeholder="Frequency" style="background:var(--bg-3);border:1px solid var(--border-hi);color:var(--text-0);padding:.4rem .6rem;border-radius:4px;font-size:.85rem;width:130px">
     <select id="rf-newtype" style="background:var(--bg-3);border:1px solid var(--border-hi);color:var(--text-0);padding:.4rem .6rem;border-radius:4px;font-size:.85rem">
-      <option>Custom</option><option>HAM</option><option>FRS</option><option>GMRS</option><option>CB</option><option>Marine</option>
+      <option>Custom</option><option>PMR446</option><option>CB</option><option>Mesh</option><option>Amateur</option><option>Marine</option>
     </select>
     <input type="text" id="rf-notes" placeholder="Notes" style="background:var(--bg-3);border:1px solid var(--border-hi);color:var(--text-0);padding:.4rem .6rem;border-radius:4px;font-size:.85rem;flex:2;min-width:120px">
     <button class="btn btn-sm btn-amber" onclick="addFreq()">Add</button>
@@ -536,24 +541,25 @@
   <h2><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 007-7c0-4-3-6-4-9-1 2-2 3-3 3 0-2-1-4-3-7-1 4-4 7-4 13a7 7 0 007 7zM12 22a3 3 0 003-3c0-2-1.5-3-3-5-1.5 2-3 3-3 5a3 3 0 003 3z"/></svg> Firewood &amp; Heating Estimator</h2>
   <p class="tool-subtitle">Roughly how much firewood you need to heat a space. Planning estimate — real use varies with stove, wood, and draughts.</p>
   <div class="tool-row">
-    <div class="field"><label>Area to heat (sq ft)</label><input type="number" id="fw-area" min="0" value="400" oninput="calcFirewood()"></div>
+    <div class="field"><label>Area to heat (m²)</label><input type="number" id="fw-area" min="0" value="37" oninput="calcFirewood()"></div>
     <div class="field"><label>Insulation</label>
       <select id="fw-insul" onchange="calcFirewood()">
-        <option value="0.5">Poor (cabin, draughty)</option>
-        <option value="0.35" selected>Average</option>
-        <option value="0.2">Good (well-sealed)</option>
+        <!-- W per m² per °C = the old BTU/h per sq ft per °F factors (0.5, 0.35, 0.2) × 5.678 -->
+        <option value="2.84">Poor (cabin, draughty)</option>
+        <option value="1.99" selected>Average</option>
+        <option value="1.14">Good (well-sealed)</option>
       </select>
     </div>
-    <div class="field"><label>Temperature difference inside vs out (°F)</label><input type="number" id="fw-dt" min="0" value="40" oninput="calcFirewood()"></div>
+    <div class="field"><label>Temperature difference inside vs out (°C)</label><input type="number" id="fw-dt" min="0" value="22" oninput="calcFirewood()"></div>
     <div class="field"><label>Days</label><input type="number" id="fw-days" min="1" value="30" oninput="calcFirewood()"></div>
   </div>
   <div class="results-box">
     <div class="result-row"><span class="result-label">Heat needed</span><span class="result-value" id="fw-btu">—</span></div>
     <div class="result-row"><span class="result-label">Seasoned hardwood / day</span><span class="result-value" id="fw-perday">—</span></div>
     <div class="result-row"><span class="result-label">Total for period</span><span class="result-value" id="fw-total">—</span></div>
-    <div class="result-row"><span class="result-label">Cords (approx)</span><span class="result-value" id="fw-cords">—</span></div>
+    <div class="result-row"><span class="result-label">Stacked volume (approx)</span><span class="result-value" id="fw-vol">—</span></div>
   </div>
-  <p style="font-size:.78rem;color:var(--text-3);margin-top:.5rem">Assumes seasoned hardwood (~7,000 BTU/lb usable) at ~60% stove efficiency · 1 cord ≈ 4,000 lb. Softwood: ~⅔ the heat per cord.</p>
+  <p style="font-size:.78rem;color:var(--text-3);margin-top:.5rem">Assumes seasoned hardwood (~4.5 kWh/kg usable) at ~60% stove efficiency · a stacked cubic metre weighs ≈ 500 kg (a US cord is 3.62 m³, about 1,800 kg). Softwood: ~⅔ the heat per cubic metre.</p>
 </section>
 
 <!-- ===== TOOL 14: CROP SPACING & SEED PLANNER ===== -->
@@ -561,8 +567,8 @@
   <h2>Crop Spacing &amp; Seed Planner</h2>
   <p class="tool-subtitle">How many plants fit a bed, and how many seeds to sow allowing for germination.</p>
   <div class="tool-row">
-    <div class="field"><label>Bed length (ft)</label><input type="number" id="cs-len" min="0" value="8" oninput="calcCrop()"></div>
-    <div class="field"><label>Bed width (ft)</label><input type="number" id="cs-wid" min="0" value="4" oninput="calcCrop()"></div>
+    <div class="field"><label>Bed length (m)</label><input type="number" id="cs-len" min="0" step="0.1" value="2.4" oninput="calcCrop()"></div>
+    <div class="field"><label>Bed width (m)</label><input type="number" id="cs-wid" min="0" step="0.1" value="1.2" oninput="calcCrop()"></div>
     <div class="field" style="flex:2"><label>Crop</label><select id="cs-crop" onchange="calcCrop()"></select></div>
   </div>
   <div class="results-box">
@@ -577,8 +583,13 @@
 <script>
 /* ===== TOOL 6: PLANTING CALENDAR ===== */
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const FROST_LAST = {3:5,4:4.83,5:4.5,6:4,7:3.5,8:2.5,9:2,10:1,11:0};
-const FROST_FIRST = {3:9,4:9.5,5:10,6:10.5,7:11,8:11.5,9:12,10:12.5,11:13};
+/* Approximate UK last-frost month for each RHS rating (4 = April, 4.5 = end of
+   April, 5 = May). Basis: the guide's UK seasons (sections/climate.html: "Frost
+   still possible until May: harden plants off slowly") and the long-standing
+   default of this tool (4.5), which sows tender crops outdoors in May and starts
+   tomatoes indoors in February-March. Colder ratings are usually inland, higher
+   or further north, where the last frost comes later. Not a forecast. */
+const FROST_LAST = {H3:4.25,H4:4.5,H5:4.75,H6:5,H7:5.25};
 
 const CROPS = [
   {name:'Tomatoes',direct:null,indoor:-8,harvest:75,note:'Frost-sensitive; transplant 2wk after last frost'},
@@ -586,22 +597,22 @@ const CROPS = [
   {name:'Bush Beans',direct:2,indoor:null,harvest:55,note:'Direct sow after last frost'},
   {name:'Pole Beans',direct:2,indoor:null,harvest:65,note:'Need trellis; frost-sensitive'},
   {name:'Peas',direct:-6,indoor:null,harvest:65,note:'Frost tolerant; plant early'},
-  {name:'Corn',direct:2,indoor:null,harvest:80,note:'Needs warm soil (60°F+)'},
+  {name:'Sweetcorn',direct:2,indoor:null,harvest:80,note:'Needs warm soil (16 °C+)'},
   {name:'Potatoes',direct:-3,indoor:null,harvest:90,note:'Plant pieces with eyes'},
-  {name:'Carrots',direct:-4,indoor:null,harvest:75,note:'Direct sow; thin to 2"'},
+  {name:'Carrots',direct:-4,indoor:null,harvest:75,note:'Direct sow; thin to 5 cm'},
   {name:'Lettuce',direct:-5,indoor:-7,harvest:50,note:'Frost tolerant; bolt in heat'},
   {name:'Spinach',direct:-6,indoor:null,harvest:45,note:'Very frost tolerant'},
   {name:'Kale',direct:-6,indoor:-8,harvest:55,note:'Frost tolerant; improves after frost'},
-  {name:'Garlic',direct:-16,indoor:null,harvest:240,note:'Plant fall; harvest early summer'},
+  {name:'Garlic',direct:-16,indoor:null,harvest:240,note:'Plant in autumn; harvest early summer'},
   {name:'Onions',direct:null,indoor:-12,harvest:110,note:'Long season; start early'},
-  {name:'Squash/Zucchini',direct:2,indoor:-3,harvest:55,note:'Prolific; frost-sensitive'},
+  {name:'Squash/courgette',direct:2,indoor:-3,harvest:55,note:'Prolific; frost-sensitive'},
   {name:'Cucumber',direct:2,indoor:-3,harvest:60,note:'Frost-sensitive; loves heat'},
   {name:'Melons',direct:3,indoor:-4,harvest:90,note:'Long season; warm climate best'},
   {name:'Sweet Potatoes',direct:4,indoor:null,harvest:100,note:'Needs long warm season'},
   {name:'Broccoli',direct:-8,indoor:-10,harvest:70,note:'Cool season; bolt in heat'},
   {name:'Radishes',direct:-4,indoor:null,harvest:28,note:'Fastest crop; succession plant'},
   {name:'Basil',direct:3,indoor:-6,harvest:60,note:'Frost-sensitive; loves heat'},
-  {name:'Rosemary',direct:null,indoor:-10,harvest:90,note:'Perennial Z7+; slow from seed'},
+  {name:'Rosemary',direct:null,indoor:-10,harvest:90,note:'Perennial (RHS H4); slow from seed'},
   {name:'Oregano',direct:null,indoor:-10,harvest:80,note:'Perennial; transplant after frost'},
 ];
 
@@ -612,13 +623,12 @@ window.addEventListener('DOMContentLoaded',()=>{
   calcPlanting();
 });
 
-function getFrostDate(zone,which){return which==='last'?FROST_LAST[zone]||4.5:FROST_FIRST[zone]||10;}
+function getFrostDate(zone){return zone in FROST_LAST?FROST_LAST[zone]:4.5;}
 
 function calcPlanting(){
-  const zone=parseInt(document.getElementById('pl-zone')?.value||5);
+  const zone=document.getElementById('pl-zone')?.value||'H4';
   const month=parseInt(document.getElementById('pl-month')?.value||new Date().getMonth()+1);
-  const lastFrost=getFrostDate(zone,'last');
-  const firstFrost=getFrostDate(zone,'first');
+  const lastFrost=getFrostDate(zone);
 
   const direct=[],indoor=[],harvest=[],soon=[];
 
@@ -643,12 +653,12 @@ function calcPlanting(){
 }
 
 function renderYearTable(){
-  const zone=parseInt(document.getElementById('pl-zone')?.value||5);
+  const zone=document.getElementById('pl-zone')?.value||'H4';
   const head=document.getElementById('pl-year-head');
   const body=document.getElementById('pl-year-body');
   if(!head||!body)return;
   head.innerHTML='<th>Crop</th>'+MONTHS.map(m=>`<th style="font-size:.7rem;padding:.25rem .3rem">${m.slice(0,3)}</th>`).join('');
-  const lastFrost=getFrostDate(zone,'last');
+  const lastFrost=getFrostDate(zone);
   body.innerHTML=CROPS.map(c=>{
     const cells=MONTHS.map((_,mi)=>{
       const m=mi+1;
@@ -727,19 +737,21 @@ window.addEventListener('DOMContentLoaded',()=>renderBQ());
 
 /* ===== TOOL 8: RADIO FREQUENCIES ===== */
 const RF_KEY='radio-freqs';
+/* Every preset is from sections/signals-radio.html (UK, Ofcom rules). */
 const DEFAULT_FREQS=[
-  {name:'NOAA Weather Radio',freq:'162.400–162.550 MHz',type:'Weather',notes:'Continuous; SAME alerts',custom:false},
-  {name:'National Simplex VHF',freq:'146.520 MHz',type:'HAM',notes:'National calling; move off after contact',custom:false},
-  {name:'National Simplex UHF',freq:'446.000 MHz',type:'HAM',notes:'UHF calling frequency',custom:false},
-  {name:'Marine Ch 16 (Distress)',freq:'156.800 MHz',type:'Marine',notes:'Monitor always; distress and calling',custom:false},
-  {name:'CB Ch 9 (Emergency)',freq:'27.065 MHz',type:'CB',notes:'Emergency; REACT teams monitor',custom:false},
-  {name:'CB Ch 19 (Highway)',freq:'27.185 MHz',type:'CB',notes:'Truckers; road conditions',custom:false},
-  {name:'Aircraft Emergency',freq:'121.500 MHz',type:'Aviation',notes:'Guard; all aircraft monitor',custom:false},
-  {name:'Military Air Distress',freq:'243.000 MHz',type:'Military',notes:'Military UHF guard',custom:false},
-  {name:'Meshtastic Default US',freq:'906.875 MHz',type:'Mesh',notes:'LoRa mesh default channel',custom:false},
-  {name:'FRS Ch 1',freq:'462.5625 MHz',type:'FRS',notes:'No license at FRS power levels',custom:false},
-  {name:'MURS Ch 1',freq:'151.820 MHz',type:'MURS',notes:'License-free business band',custom:false},
-  {name:'GMRS Emergency',freq:'462.675 MHz',type:'GMRS',notes:'GMRS calling/emergency; license required',custom:false},
+  {name:'PMR446 ch 1–8',freq:'446.00625–446.09375 MHz',type:'PMR446',notes:'Licence-free walkie-talkies (0.5 W, fixed antenna). Agree a primary and a backup channel, plus a CTCSS tone',custom:false},
+  {name:'PMR446 ch 9–16',freq:'446.10625–446.19375 MHz',type:'PMR446',notes:'Licence-free. Added in 2018; older 8-channel sets can’t use them',custom:false},
+  {name:'CB UK FM ch 9',freq:'27.68125 MHz',type:'CB',notes:'Licence-free. Traditional emergency channel (lightly monitored today)',custom:false},
+  {name:'CB UK FM ch 19',freq:'27.78125 MHz',type:'CB',notes:'Licence-free. Traditional road/“breaker” channel',custom:false},
+  {name:'CB CEPT ch 9 / 19',freq:'27.065 / 27.185 MHz',type:'CB',notes:'Licence-free. Same customs on EU/CEPT channels (FM, AM or SSB)',custom:false},
+  {name:'Meshtastic EU_868',freq:'869.525 MHz',type:'Mesh',notes:'Licence-free LoRa text mesh (default channel). Keep the region set to EU_868',custom:false},
+  {name:'BBC Radio 4 FM',freq:'92.4–94.6 MHz',type:'Broadcast',notes:'National news. Varies by area: note your local frequency',custom:false},
+  {name:'Amateur 2 m FM calling',freq:'145.500 MHz',type:'Amateur',notes:'Licence needed to transmit. Hams monitor it; in a disaster someone may be relaying news',custom:false},
+  {name:'Amateur 70 cm FM calling',freq:'433.500 MHz',type:'Amateur',notes:'Licence needed to transmit. 433.700 MHz is an emergency-comms priority channel',custom:false},
+  {name:'Amateur HF emergency centres of activity (IARU Region 1)',freq:'3.760, 7.110, 14.300, 18.160, 21.360 MHz (SSB)',type:'Amateur',notes:'Licence needed to transmit. Where emergency traffic is heard when a region is cut off',custom:false},
+  {name:'APRS',freq:'144.800 MHz',type:'Amateur',notes:'Licence needed to transmit. Position and short messages',custom:false},
+  {name:'Marine VHF ch 16',freq:'156.800 MHz',type:'Marine',notes:'Coastal distress and Coastguard calls. Licence and SRC certificate needed to transmit',custom:false},
+  {name:'Air distress (airband)',freq:'121.5 MHz',type:'Aviation',notes:'Listen only: don’t transmit on airband',custom:false},
 ];
 let rfData=[];
 
@@ -955,24 +967,28 @@ function sunDeclination(date){const start=new Date(date.getFullYear(),0,0);const
 function calcLatSun(){const alt=parseFloat(document.getElementById('lat-sun-alt').value);const dStr=document.getElementById('lat-sun-date').value;const dir=document.getElementById('lat-sun-dir').value;const decEl=document.getElementById('lat-sun-dec');const out=document.getElementById('lat-sun-out');if(isNaN(alt)||!dStr){decEl.textContent='—';out.textContent='—';return;}const dec=sunDeclination(new Date(dStr+'T12:00'));decEl.textContent=`${dec>=0?'+':''}${dec.toFixed(1)}°`;let lat;if(dir==='S'){lat=90-alt+dec;}else{lat=-(90-alt-dec);}out.textContent=`${Math.abs(lat).toFixed(1)}° ${lat>=0?'N':'S'}`;}
 
 /* ===== TOOL 13: FIREWOOD ===== */
-function calcFirewood(){const area=parseFloat(document.getElementById('fw-area').value)||0;const f=parseFloat(document.getElementById('fw-insul').value);const dt=parseFloat(document.getElementById('fw-dt').value)||0;const days=parseFloat(document.getElementById('fw-days').value)||0;const btuHr=area*dt*f;const btuDay=btuHr*24;const lbDay=btuDay/(7000*0.6);const totalLb=lbDay*days;const cords=totalLb/4000;const set=(id,v)=>document.getElementById(id).textContent=v;set('fw-btu',`${Math.round(btuHr).toLocaleString()} BTU/hr · ${(btuDay/1e6).toFixed(2)}M BTU/day`);set('fw-perday',`${Math.round(lbDay)} lb/day`);set('fw-total',`${Math.round(totalLb).toLocaleString()} lb`);set('fw-cords',`${cords.toFixed(2)} cord${cords>=1.5?'s':''}`);}
+/* Same model as before in metric: 7,000 BTU/lb = 4.52 kWh/kg (1 lb = 0.4536 kg);
+   1 cord = 3.62 m³ ≈ 4,000 lb = 1,814 kg, so ≈ 501 kg per stacked m³. */
+const WOOD_KWH_PER_KG=4.523, STOVE_EFF=0.6, KG_PER_STACKED_M3=501;
+function calcFirewood(){const area=parseFloat(document.getElementById('fw-area').value)||0;const f=parseFloat(document.getElementById('fw-insul').value);const dt=parseFloat(document.getElementById('fw-dt').value)||0;const days=parseFloat(document.getElementById('fw-days').value)||0;const watts=area*dt*f;const kwhDay=watts*24/1000;const kgDay=kwhDay/(WOOD_KWH_PER_KG*STOVE_EFF);const totalKg=kgDay*days;const m3=totalKg/KG_PER_STACKED_M3;const set=(id,v)=>document.getElementById(id).textContent=v;set('fw-btu',`${Math.round(watts).toLocaleString()} W · ${kwhDay.toFixed(1)} kWh/day`);set('fw-perday',`${kgDay.toFixed(1)} kg/day`);set('fw-total',`${Math.round(totalKg).toLocaleString()} kg`);set('fw-vol',`${m3.toFixed(2)} m³ stacked`);}
 
 /* ===== TOOL 14: CROP SPACING ===== */
+/* Spacing in cm and yields in kg: the old inch and lb figures × 2.54 and × 0.4536 */
 const BED_CROPS=[
- {name:'Tomato',sp:24,germ:1.3,yield:'8–10 lb/plant',days:75},
- {name:'Potato',sp:12,germ:1.1,yield:'2–3 lb/plant',days:90},
- {name:'Bush bean',sp:4,germ:1.3,yield:'½ lb/plant',days:55},
- {name:'Carrot',sp:3,germ:1.6,yield:'1 root/plant',days:70},
- {name:'Lettuce',sp:8,germ:1.4,yield:'1 head/plant',days:50},
- {name:'Onion',sp:4,germ:1.4,yield:'1 bulb/plant',days:100},
- {name:'Cabbage',sp:18,germ:1.3,yield:'1 head (2–4 lb)',days:80},
- {name:'Squash/Zucchini',sp:36,germ:1.4,yield:'5–10 lb/plant',days:55},
- {name:'Corn',sp:12,germ:1.4,yield:'1–2 ears/plant',days:80},
- {name:'Beetroot',sp:4,germ:1.5,yield:'1 root/plant',days:60},
- {name:'Pea',sp:3,germ:1.4,yield:'¼ lb/plant',days:65},
- {name:'Kale',sp:18,germ:1.3,yield:'cut-and-come',days:60},
+ {name:'Tomato',sp:61,germ:1.3,yield:'3.6–4.5 kg/plant',days:75},
+ {name:'Potato',sp:30,germ:1.1,yield:'0.9–1.4 kg/plant',days:90},
+ {name:'Bush bean',sp:10,germ:1.3,yield:'about 225 g/plant',days:55},
+ {name:'Carrot',sp:7.5,germ:1.6,yield:'1 root/plant',days:70},
+ {name:'Lettuce',sp:20,germ:1.4,yield:'1 head/plant',days:50},
+ {name:'Onion',sp:10,germ:1.4,yield:'1 bulb/plant',days:100},
+ {name:'Cabbage',sp:46,germ:1.3,yield:'1 head (0.9–1.8 kg)',days:80},
+ {name:'Squash/courgette',sp:91,germ:1.4,yield:'2.3–4.5 kg/plant',days:55},
+ {name:'Sweetcorn',sp:30,germ:1.4,yield:'1–2 cobs/plant',days:80},
+ {name:'Beetroot',sp:10,germ:1.5,yield:'1 root/plant',days:60},
+ {name:'Pea',sp:7.5,germ:1.4,yield:'about 115 g/plant',days:65},
+ {name:'Kale',sp:46,germ:1.3,yield:'cut-and-come',days:60},
 ];
-function calcCrop(){const L=parseFloat(document.getElementById('cs-len').value)||0;const W=parseFloat(document.getElementById('cs-wid').value)||0;const c=BED_CROPS[+document.getElementById('cs-crop').value||0];const set=(id,v)=>document.getElementById(id).textContent=v;const areaIn=L*12*W*12;const perPlant=c.sp*c.sp;const plants=areaIn>0?Math.floor(areaIn/perPlant):0;set('cs-spacing',`${c.sp}" between plants`);set('cs-plants',`${plants.toLocaleString()} plants`);set('cs-seeds',`${Math.ceil(plants*c.germ).toLocaleString()} seeds`);set('cs-yield',`${plants?c.yield:'—'}`);set('cs-days',`~${c.days} days`);}
+function calcCrop(){const L=parseFloat(document.getElementById('cs-len').value)||0;const W=parseFloat(document.getElementById('cs-wid').value)||0;const c=BED_CROPS[+document.getElementById('cs-crop').value||0];const set=(id,v)=>document.getElementById(id).textContent=v;const areaCm=L*100*W*100;const perPlant=c.sp*c.sp;const plants=areaCm>0?Math.floor(areaCm/perPlant):0;set('cs-spacing',`${c.sp} cm between plants`);set('cs-plants',`${plants.toLocaleString()} plants`);set('cs-seeds',`${Math.ceil(plants*c.germ).toLocaleString()} seeds`);set('cs-yield',`${plants?c.yield:'—'}`);set('cs-days',`~${c.days} days`);}
 
 window.addEventListener('DOMContentLoaded',()=>{
   filterMeds();
@@ -1053,18 +1069,21 @@ window.addEventListener('DOMContentLoaded',()=>{
     adult:   { sed:2000, light:2400, mod:2800, heavy:3500 },
     elderly: { sed:1600, light:1900, mod:2200, heavy:2600 }
   };
+  /* kcal per kg = the old kcal-per-lb figures × 2.2046 (1 kg = 2.2046 lb) */
   const FOODS = [
-    {name:'White Rice',    cpl:1633},
-    {name:'Pinto Beans',   cpl:671},
-    {name:'Flour',         cpl:1651},
-    {name:'Rolled Oats',   cpl:1718},
-    {name:'Sugar',         cpl:1748},
-    {name:'Vegetable Oil', cpl:3527},
-    {name:'Pasta',         cpl:1664},
-    {name:'Cornmeal',      cpl:1598},
-    {name:'Honey',         cpl:1360},
-    {name:'Lard/Tallow',   cpl:4082}
+    {name:'White Rice',    kpk:3600},
+    {name:'Pinto Beans',   kpk:1479},
+    {name:'Flour',         kpk:3640},
+    {name:'Rolled Oats',   kpk:3788},
+    {name:'Sugar',         kpk:3854},
+    {name:'Vegetable Oil', kpk:7776},
+    {name:'Pasta',         kpk:3668},
+    {name:'Cornmeal',      kpk:3523},
+    {name:'Honey',         kpk:2998},
+    {name:'Lard/Tallow',   kpk:8999}
   ];
+  /* A typical dry-store mix: 1,650 kcal per lb = 3,638 kcal per kg */
+  const MIX_KCAL_PER_KG = 3638;
   let persons = [];
   let personId = 0;
 
@@ -1113,18 +1132,18 @@ window.addEventListener('DOMContentLoaded',()=>{
     }, 0);
     const dur = parseInt(document.querySelector('input[name=duration]:checked')?.value || 7);
 
-    document.getElementById('res-cal').textContent   = totalCal ? totalCal.toLocaleString() + ' cal' : '—';
+    document.getElementById('res-cal').textContent   = totalCal ? totalCal.toLocaleString() + ' kcal' : '—';
     document.getElementById('res-prot').textContent  = totalCal ? Math.round(totalCal * 0.15 / 4) + ' g' : '—';
     document.getElementById('res-fat').textContent   = totalCal ? Math.round(totalCal * 0.30 / 9) + ' g' : '—';
-    document.getElementById('res-wt').textContent    = totalCal ? (totalCal / 1650).toFixed(1) + ' lbs' : '—';
-    document.getElementById('res-total').textContent = totalCal ? Math.round(totalCal * dur / 1650).toLocaleString() + ' lbs total' : '—';
+    document.getElementById('res-wt').textContent    = totalCal ? (totalCal / MIX_KCAL_PER_KG).toFixed(1) + ' kg' : '—';
+    document.getElementById('res-total').textContent = totalCal ? Math.round(totalCal * dur / MIX_KCAL_PER_KG).toLocaleString() + ' kg total' : '—';
 
     // Update ref table with current group calorie total
     const perCal = totalCal || 2400;
     const tbody = document.getElementById('cal-ref-table');
     if (tbody) {
       tbody.innerHTML = FOODS.map(f =>
-        `<tr><td>${f.name}</td><td>${f.cpl.toLocaleString()}</td><td>${(f.cpl / perCal).toFixed(1)} lbs</td></tr>`
+        `<tr><td>${f.name}</td><td>${f.kpk.toLocaleString()}</td><td>${(perCal / f.kpk).toFixed(1)} kg</td></tr>`
       ).join('');
     }
 
@@ -1135,14 +1154,14 @@ window.addEventListener('DOMContentLoaded',()=>{
 
   function calcReverse() {
     const food     = FOODS.find(f => f.name === document.getElementById('rev-food')?.value);
-    const lbs      = parseFloat(document.getElementById('rev-lbs')?.value) || 0;
+    const kg       = parseFloat(document.getElementById('rev-kg')?.value) || 0;
     const totalCal = persons.reduce((s, p) => {
       const row = CALORIES[p.age] || CALORIES.adult;
       return s + (row[p.activity] || row.mod);
     }, 0);
     const el = document.getElementById('res-reverse');
-    if (!food || !lbs || !totalCal) { if (el) el.textContent = '—'; return; }
-    el.textContent = (food.cpl * lbs / totalCal).toFixed(1) + ' days';
+    if (!food || !kg || !totalCal) { if (el) el.textContent = '—'; return; }
+    el.textContent = (food.kpk * kg / totalCal).toFixed(1) + ' days';
   }
 
   // ===== TOOL 2: WATER BUDGET =====
@@ -1151,22 +1170,25 @@ window.addEventListener('DOMContentLoaded',()=>{
     const climate  = parseFloat(document.getElementById('w-climate').value) || 1;
     const season   = parseFloat(document.getElementById('w-season').value) || 1;
     const mult     = climate * season;
-    const drinking = people * 1 * mult;
-    const hygiene  = people * 1.5 * mult;
-    const horses   = (parseInt(document.getElementById('w-horses').value)   || 0) * 12;
-    const cows     = (parseInt(document.getElementById('w-cows').value)     || 0) * 20;
-    const goats    = (parseInt(document.getElementById('w-goats').value)    || 0) * 2;
-    const pigs     = (parseInt(document.getElementById('w-pigs').value)     || 0) * 4;
-    const chickens = (parseInt(document.getElementById('w-chickens').value) || 0) / 10;
+    /* Litres per day: the old US-gallon figures × 3.785 (1 gal a person drinking,
+       1.5 gal hygiene; horse 12, cow 20, goat 2, pig 4, 10 chickens 1 gal);
+       garden 25 mm (1 inch) a week, and 1 mm on 1 m² is 1 litre. */
+    const drinking = people * 3.8 * mult;
+    const hygiene  = people * 5.7 * mult;
+    const horses   = (parseInt(document.getElementById('w-horses').value)   || 0) * 45;
+    const cows     = (parseInt(document.getElementById('w-cows').value)     || 0) * 76;
+    const goats    = (parseInt(document.getElementById('w-goats').value)    || 0) * 7.6;
+    const pigs     = (parseInt(document.getElementById('w-pigs').value)     || 0) * 15;
+    const chickens = (parseInt(document.getElementById('w-chickens').value) || 0) * 0.38;
     const livestock = horses + cows + goats + pigs + chickens;
-    const garden   = ((parseInt(document.getElementById('w-garden').value) || 0) * 0.623 / 7) * mult;
+    const garden   = ((parseFloat(document.getElementById('w-garden').value) || 0) * 25.4 / 7) * mult;
     const total    = drinking + hygiene + livestock + garden;
 
-    document.getElementById('w-total').textContent      = total.toFixed(1) + ' gal';
-    document.getElementById('w-drink').textContent      = drinking.toFixed(1) + ' gal';
-    document.getElementById('w-hygiene').textContent    = hygiene.toFixed(1) + ' gal';
-    document.getElementById('w-livestock').textContent  = livestock.toFixed(1) + ' gal';
-    document.getElementById('w-garden-out').textContent = garden.toFixed(1) + ' gal';
+    document.getElementById('w-total').textContent      = total.toFixed(1) + ' L';
+    document.getElementById('w-drink').textContent      = drinking.toFixed(1) + ' L';
+    document.getElementById('w-hygiene').textContent    = hygiene.toFixed(1) + ' L';
+    document.getElementById('w-livestock').textContent  = livestock.toFixed(1) + ' L';
+    document.getElementById('w-garden-out').textContent = garden.toFixed(1) + ' L';
 
     window._waterTotal = total;
     calcTank();
@@ -1175,7 +1197,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   function calcCatchment() {
     const roof = parseFloat(document.getElementById('w-roof').value) || 0;
     const rain = parseFloat(document.getElementById('w-rain').value) || 0;
-    document.getElementById('w-catch').textContent = (roof * rain * 0.623).toFixed(0) + ' gal';
+    document.getElementById('w-catch').textContent = Math.round(roof * rain).toLocaleString() + ' L';
   }
 
   function calcTank() {
@@ -1460,13 +1482,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 
   // ===== INIT =====
   window.addEventListener('DOMContentLoaded', () => {
-    // Tool 1 init
-    const tbody = document.getElementById('cal-ref-table');
-    if (tbody) {
-      tbody.innerHTML = FOODS.map(f =>
-        `<tr><td>${f.name}</td><td>${f.cpl.toLocaleString()}</td><td>${(f.cpl / 2400).toFixed(1)} lbs</td></tr>`
-      ).join('');
-    }
+    // Tool 1 init (addPerson fills the reference table)
     const revSel = document.getElementById('rev-food');
     if (revSel) revSel.innerHTML = FOODS.map(f => `<option>${f.name}</option>`).join('');
     addPerson(); addPerson(); // start with 2 adults

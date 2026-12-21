@@ -30,6 +30,13 @@ rsync -a \
   --exclude '/tests' --exclude '/tools' --exclude '__pycache__' \
   ./ "$STAGE"/
 
+# Windows needs CRLF in start.bat; a checkout made before .gitattributes may
+# still have LF, so the staged copy is rewritten with CRLF whatever it had.
+if [ -f "$STAGE/start.bat" ]; then
+  awk '{ sub(/\r$/, ""); printf "%s\r\n", $0 }' "$STAGE/start.bat" > "$STAGE/start.bat.crlf"
+  mv "$STAGE/start.bat.crlf" "$STAGE/start.bat"
+fi
+
 # Regenerate MANIFEST.sha256 for exactly the files in a stage, so `sh verify.sh`
 # works in the extracted download. (The repo manifest lists files that are
 # excluded from packages — docs/, home.html — which made verify report them missing.)

@@ -7,7 +7,9 @@
 #   1. Downloads the full guide (~600 MB) to ~/last-light
 #   2. Installs Ollama and pulls a model sized to your RAM (down to 512MB)
 #   3. Sets OLLAMA_ORIGINS so the browser app can talk to it
-#   4. Installs a systemd service that serves the guide on boot, port 8080
+#   4. Installs a systemd service that serves the guide on boot, port 8080,
+#      with serve.py, which also passes Bunker Bot's questions on to Ollama,
+#      so phones and tablets on your network get the AI too
 #
 # After it finishes: open  http://<pi-address>:8080  from any device on your
 # network. Everything — guide, books, maps, AI — then runs with zero internet.
@@ -108,13 +110,21 @@ if [ -z "$AI_SKIPPED" ]; then
   sudo mkdir -p /etc/systemd/system/ollama.service.d
   printf '[Service]\nEnvironment="OLLAMA_ORIGINS=*"\n' | sudo tee /etc/systemd/system/ollama.service.d/override.conf >/dev/null
 fi
+# serve.py on every address, IPv4 and IPv6, as `python3 -m http.server` did
+# before. An older library without serve.py gets the plain server (guide only).
+if [ -f "$GUIDE_DIR/serve.py" ]; then
+  SERVE_CMD="/usr/bin/python3 $GUIDE_DIR/serve.py --root $GUIDE_DIR --port $PORT --bind ::"
+else
+  echo "     $GUIDE_DIR has no serve.py (an older copy): phones get the guide but not Bunker Bot."
+  SERVE_CMD="/usr/bin/python3 -m http.server $PORT --directory $GUIDE_DIR"
+fi
 sudo tee /etc/systemd/system/lastlight.service >/dev/null <<EOF
 [Unit]
 Description=Bunker Bot (offline web server)
 After=network.target
 
 [Service]
-ExecStart=/usr/bin/python3 -m http.server $PORT --directory $GUIDE_DIR
+ExecStart=$SERVE_CMD
 Restart=always
 User=$USER
 
@@ -122,14 +132,15 @@ User=$USER
 WantedBy=multi-user.target
 EOF
 sudo systemctl daemon-reload
-sudo systemctl enable --now lastlight.service
+sudo systemctl enable lastlight.service
+sudo systemctl restart lastlight.service   # a re-run picks up the new ExecStart
 [ -z "$AI_SKIPPED" ] && sudo systemctl restart ollama 2>/dev/null || true
 
 IP=$(hostname -I 2>/dev/null | awk '{print $1}')
 echo ""
 echo "✓ Done. Bunker Bot and the library are serving on boot."
 echo "  On this Pi:            http://localhost:$PORT"
-[ -n "$IP" ] && echo "  From other devices:    http://$IP:$PORT"
+[ -n "$IP" ] && echo "  From other devices:    http://$IP:$PORT (guide and Bunker Bot)"
 if [ -n "$AI_SKIPPED" ]; then
   echo "  Bunker Bot:            search-only mode (no local model — see note above)"
 else

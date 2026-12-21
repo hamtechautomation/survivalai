@@ -179,7 +179,20 @@ python3 serve.py --kiwix http://[::1]:8090         # also proxy kiwix-serve (sta
 To reach it from your phone anywhere, put [Tailscale](https://tailscale.com) on
 both devices and run `tailscale serve --bg 8080` on the host — you get a private
 `https://<machine>.<tailnet>.ts.net` address that only your own devices can open.
-For your LAN only, use `python3 serve.py --bind 0.0.0.0` instead.
+For your LAN only, use `python3 serve.py --bind 0.0.0.0` instead (`--bind ::` for
+IPv4 and IPv6). `mac-setup.sh` and `pi-setup.sh` set this up as a boot service.
+
+`/api/` is forwarded only to clients on your own network or tailnet (loopback,
+private LAN, link-local, IPv6 ULA, Tailscale 100.64.0.0/10, or the same IPv6
+/64 as this machine), and only when the Host header names this machine
+(`localhost`, a local or Tailscale address, its own name, a
+`.local`/`.lan`/`.home.arpa`/`.internal` or `*.ts.net` name) and any Origin
+header names the same host. That stops other websites reaching Ollama through
+your browser (DNS rebinding, cross-site POSTs). It is not a password: anyone on
+your network can use Bunker Bot. Add your own names with `--allow-host NAME`.
+
+**Never run `tailscale funnel` on this port:** Funnel puts it on the public
+internet, and every request would arrive from loopback, which serve.py trusts.
 
 ### USB / Air-Gapped Machine
 

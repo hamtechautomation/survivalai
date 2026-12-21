@@ -3201,6 +3201,17 @@ figure.dg:hover .dg-skyturn, figure.dg:hover .dg-sky-lab, figure.dg:focus-within
 .dg-sky-lab text { paint-order: stroke; stroke: var(--bg-2); stroke-width: 3.5px; stroke-linejoin: round; }
 @media print { .dg-okt, .dg-badt { fill: #000 !important; } .dg-sky-lab text { stroke: #fff !important; } }
 
+/* Comparison tables with tick/cross columns and a long last column (e.g. field-water
+   "Treatment methods compared"): on wider screens the tick columns shrink to fit
+   their content and the first and last columns get readable widths. Phones stack it. */
+@media screen and (min-width: 641px) {
+  table.tbl-compare th { white-space: normal; vertical-align: bottom; }
+  table.tbl-compare th:not(:first-child):not(:last-child),
+  table.tbl-compare td:not(:first-child):not(:last-child) { width: 1%; padding-left: .4rem; padding-right: .4rem; }
+  table.tbl-compare th:first-child, table.tbl-compare td:first-child { min-width: 7.5rem; padding-right: .5rem; }
+  table.tbl-compare th:last-child, table.tbl-compare td:last-child { min-width: 11rem; padding-left: .6rem; }
+}
+
 /* Tables → stacked cards on phones (app.js stackTables). */
 @media screen and (max-width: 640px) {
   .tbl-stack-wrap { overflow: visible; border: 0; }
