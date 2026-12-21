@@ -29,8 +29,14 @@ export function parseCitations(answer) {
       part = part.trim();
       const g = /^Guide:\s*([^›;]{3,120}?)(?:\s*›\s*([^;]{3,120}?))?(?:,\s*pp?\.?\s*(\d+))?\s*$/i.exec(part);
       if (g) { out.push({ s: g[1].trim(), h: g[2] ? g[2].trim() : '', p: g[3] ? +g[3] : 0, guide: true }); continue; }
-      const b = /^(.{0,140}?),?\s*\bpp?\.\s*(\d+)(?:\s*[-–]\s*\d+)?\s*$/i.exec(part);
-      if (b && !/^see\b/i.test(b[1].trim())) out.push({ s: b[1].replace(/,\s*$/, '').trim(), p: +b[2] });   // "(see p. 159)" is the book's own cross-reference
+      const b = /^(.{0,140}?),?\s*\bpp?\.?\s*(\d+)(?:\s*[-–]\s*\d+)?\s*$/i.exec(part);   // "p.12", "p. 12", "p 12"
+      if (!b) continue;
+      let title = b[1].replace(/,\s*$/, '').trim();
+      if (/^see\b/i.test(title)) {                       // "(see p. 159)" is the book's own cross-reference;
+        title = title.replace(/^see\b\s*/i, '');        // "(see Where There Is No Doctor, p.158)" names a book
+        if (!title) continue;
+      }
+      out.push({ s: title, p: +b[2] });
     }
   }
   return out;

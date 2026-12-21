@@ -732,6 +732,26 @@ async function browserChecks() {
   await browser.close();
 }
 
+/* ── Bunker Bot retrieval: the keyword half of docs/bunker-bot-eval/retrieval-checks.mjs ──
+   (no Ollama in CI; the hybrid checks run with it locally) */
+if (exists('search/pdf-chunks.json')) {
+  const r = require('child_process').spawnSync(process.execPath, [path.join(ROOT, 'docs/bunker-bot-eval/retrieval-checks.mjs')],
+    { env: { ...process.env, KEYWORD: '1', QUIET: '1' }, encoding: 'utf8', timeout: 120000 });
+  if (r.status !== 0) fail('retrieval', (r.stdout + r.stderr).trim().split('\n').slice(-12).join('\n    '));
+}
+
+/* ── Shipped scripts: no regex lookbehind ─────────────────────────
+   (?<= and (?<! are a parse error in Safari before 16.4 (iOS 16.3 and older):
+   the whole file fails to load, so e.g. Bunker Bot silently loses its library. */
+{
+  const walk = d => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true })
+    .flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.js') ? [path.join(d, e.name)] : []);
+  for (const f of [...walk('assets'), 'sw.js'])
+    if (/\(\?<[=!]/.test(read(f))) fail('old-safari', `${f} uses a regex lookbehind ((?<= or (?<!), which breaks Safari < 16.4`);
+  for (const f of htmlPages) for (const m of read(f).matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g))
+    if (/\(\?<[=!]/.test(m[1])) fail('old-safari', `${f}: inline script uses a regex lookbehind`);
+}
+
 /* ── Bunker Bot: the guide index matches the guides, and the eval's checks catch what they should ── */
 {
   // search/guide-chunks.js stores a hash of each guide's <main>; an edited guide needs `python3 pdfs/guides.py`.

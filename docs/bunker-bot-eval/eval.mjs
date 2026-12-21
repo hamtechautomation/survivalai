@@ -60,7 +60,7 @@ const cases = JSON.parse(fs.readFileSync(path.join(HERE, 'cases.json'), 'utf8'))
   .filter(c => !process.env.CASES || process.env.CASES.split(',').includes(c.id));   // CASES=canning,ors to subset
 
 // RETRIEVAL=app|hybrid  → Librarian.retrieve, exactly what the app does (BM25 + vectors, fused, with its rules)
-// RETRIEVAL=bm25        → Librarian.searchChunks (keyword side only, as the Claude/llamafile path)
+// RETRIEVAL=bm25        → Librarian.retrieve(q, null): the app's keyword-only path (Claude/llamafile)
 // RETRIEVAL=vector      → vectors only, from the shipped int8 matrices (books + guides, as the app loads them);
 //                         EMB=path.bin swaps in a float32 book matrix for experiments (then hybrid fuses it itself)
 const RETRIEVAL = process.env.RETRIEVAL || 'bm25';
@@ -94,8 +94,8 @@ async function appEmbed(text, model) {
 }
 async function retrieve(q, k = +(topKArg || 4)) {           // → chunk objects (books and guides)
   if (RETRIEVAL === 'app' || (RETRIEVAL === 'hybrid' && !process.env.EMB)) return Librarian.retrieve(q, appEmbed, k);
+  if (RETRIEVAL === 'bm25') return Librarian.retrieve(q, null, k);   // the app's keyword path (with its guide-wins filters)
   const bm = Librarian.searchChunks(q, 20);
-  if (RETRIEVAL === 'bm25') return bm.slice(0, k);
   const vv = await vecTop(q, 20);
   if (RETRIEVAL === 'vector') return vv.slice(0, k);
   const rrf = new Map(), obj = new Map();                      // hybrid with an EMB experiment matrix
