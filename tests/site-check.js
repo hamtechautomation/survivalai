@@ -746,7 +746,7 @@ if (exists('search/pdf-chunks.json')) {
 {
   const walk = d => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true })
     .flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.js') ? [path.join(d, e.name)] : []);
-  for (const f of [...walk('assets'), 'sw.js'])
+  for (const f of [...walk('assets'), ...walk('tools'), 'sw.js', 'search/guide-chunks.js'])
     if (/\(\?<[=!]/.test(read(f))) fail('old-safari', `${f} uses a regex lookbehind ((?<= or (?<!), which breaks Safari < 16.4`);
   for (const f of htmlPages) for (const m of read(f).matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g))
     if (/\(\?<[=!]/.test(m[1])) fail('old-safari', `${f}: inline script uses a regex lookbehind`);

@@ -24,18 +24,19 @@ const same = (a, b) => { a = norm(a); b = norm(b); return !!a && !!b && (a.inclu
 // several in one bracket ("(Guide: X; Aerie Wilderness Medicine, p.36)").
 export function parseCitations(answer) {
   const out = [];
+  let last = '';   // the book cited last: a bare "(see p. 159)" points into the book being quoted
   for (const m of answer.matchAll(/\((?:[^()]|\([^()]*\))*\)/g)) {
     for (let part of m[0].slice(1, -1).split(/;\s*/)) {
       part = part.trim();
       const g = /^Guide:\s*([^›;]{3,120}?)(?:\s*›\s*([^;]{3,120}?))?(?:,\s*pp?\.?\s*(\d+))?\s*$/i.exec(part);
-      if (g) { out.push({ s: g[1].trim(), h: g[2] ? g[2].trim() : '', p: g[3] ? +g[3] : 0, guide: true }); continue; }
+      if (g) { out.push({ s: g[1].trim(), h: g[2] ? g[2].trim() : '', p: g[3] ? +g[3] : 0, guide: true }); last = ''; continue; }
       const b = /^(.{0,140}?),?\s*\bpp?\.?\s*(\d+)(?:\s*[-–]\s*\d+)?\s*$/i.exec(part);   // "p.12", "p. 12", "p 12"
       if (!b) continue;
       let title = b[1].replace(/,\s*$/, '').trim();
-      if (/^see\b/i.test(title)) {                       // "(see p. 159)" is the book's own cross-reference;
-        title = title.replace(/^see\b\s*/i, '');        // "(see Where There Is No Doctor, p.158)" names a book
-        if (!title) continue;
-      }
+      // "(see Where There Is No Doctor, p.158)" names a book; a bare "(see p. 159)" (the book's
+      // own cross-reference, copied) is a citation of the book quoted just before it
+      if (/^see\b/i.test(title)) title = title.replace(/^see\b\s*/i, '') || last;
+      if (title) last = title;
       out.push({ s: title, p: +b[2] });
     }
   }

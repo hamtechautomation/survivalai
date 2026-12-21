@@ -35,8 +35,9 @@
      table without ever saying to check it (the system prompt's calculator rule
      was ignored). In every note it leaked the calculator into CPR answers. */
   const DOSE_NOTE         = 'For a medicine dose, also say to check it with the Antibiotic Dosing Calculator or a doctor.';
-  /* medicine words only: "water purification tablets" or "iodine tablets" are not a dose question */
-  const DOSE_QUESTION     = /\b(doses?|dosage|dosing|mg|milligrams?|medicines?|medications?|drugs?|antibiotics?|amoxicillin|penicillin|paracetamol|acetaminophen|ibuprofen|aspirin|antihistamines?|painkillers?)\b/i;
+  /* medicine words only: "water purification tablets" or "iodine tablets" are not a dose question,
+     and a potassium iodide (KI) dose is not one for the Antibiotic Dosing Calculator */
+  const DOSE_QUESTION     = /^(?![\s\S]*\b(potassium iodide|iodide|iodate|KI|iodine|purification|chlorine|bleach)\b)[\s\S]*\b(doses?|dosage|dosing|mg|milligrams?|medicines?|medications?|drugs?|antibiotics?|amoxicillin|penicillin|paracetamol|acetaminophen|ibuprofen|aspirin|antihistamines?|painkillers?)\b/i;
   /* Added to the note only when [Guide: …] passages are attached (a guide
      example in every note made llama3.1 invent "(Guide: …)" citations for
      questions no guide covered). */

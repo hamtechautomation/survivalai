@@ -56,7 +56,7 @@ function groundingFor(ctx, q) {
   if (DOSE_NOTE && DOSE_QUESTION && DOSE_QUESTION.test(q)) note = note.replace(' Keep the whole answer', ' ' + DOSE_NOTE + ' Keep the whole answer');
   return note;
 }
-const cases = JSON.parse(fs.readFileSync(path.join(HERE, 'cases.json'), 'utf8'))
+const cases = JSON.parse(fs.readFileSync(process.env.CASES_FILE || path.join(HERE, 'cases.json'), 'utf8'))   // CASES_FILE: ad-hoc questions
   .filter(c => !process.env.CASES || process.env.CASES.split(',').includes(c.id));   // CASES=canning,ors to subset
 
 // RETRIEVAL=app|hybrid  → Librarian.retrieve, exactly what the app does (BM25 + vectors, fused, with its rules)
