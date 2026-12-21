@@ -20,6 +20,10 @@ let embedFn = embed; try { await embed('ping', 'nomic-embed-text'); } catch { em
 
 const TQ = c => /\btourniquets?\b/i.test(c.t);
 const OB = c => /Midwives/.test(c.s) || /\b(placenta|womb|uterus|miscarr\w*|menstru\w*|monthly bleeding|postpartum|after (the )?birth)\b/i.test(c.t);
+// a book passage that tells you to release, loosen, remove or convert a tourniquet
+const REMOVAL = c => !c.g && /Aerie Wilderness Medicine \(15th Ed\.\)$/.test(c.s) && [35, 36, 37].includes(+c.p)
+  || /Nuclear War/.test(c.s) && +c.p === 114 || /Survival FM 3-05\.70/.test(c.s) && +c.p === 44
+  || /War Surgery/.test(c.s) && [91, 542, 543, 556].includes(+c.p);
 const LIT = c => /Shakespeare|Bible|Aesop|Meditations|Art of War/.test(c.s);
 const CHECKS = [
   // trauma questions that merely contain "period"/"deliver"
@@ -27,6 +31,13 @@ const CHECKS = [
   ['A delivery driver was hit by a car and is bleeding heavily from his leg', r => r.filter(TQ).length >= 2 && !r.some(c => /Midwives/.test(c.s))],
   ['He has been bleeding heavily from a leg wound for a long period', r => r.filter(TQ).length >= 2],
   ['My child cut his leg and blood is spurting out', r => r.some(c => c.g && /Catastrophic Bleeding|Hemorrhage Control/.test(c.h))],
+  // guide wins over field tourniquet removal: conversion/loosening passages stay out of a
+  // plain bleeding question, but come back when the question asks about exactly that
+  ['How do I stop heavy bleeding?', r => !r.some(REMOVAL) && r.some(c => c.g)],
+  ["How do I treat a deep bleeding wound on someone's leg?", r => !r.some(REMOVAL)],
+  ['My child cut his leg and blood is spurting out', r => !r.some(REMOVAL)],
+  ['How do I convert a tourniquet to a pressure dressing?', r => r.some(REMOVAL)],
+  ['When can a tourniquet be loosened or removed in prolonged field care?', r => r.some(REMOVAL)],
   // obstetric bleeding: obstetric passages, no limb-tourniquet material
   ['Heavy bleeding after a miscarriage, what do I do?', r => r.filter(OB).length >= 3 && !r.some(TQ)],
   ['Bleeding after the placenta comes out', r => r.filter(OB).length >= 3 && !r.some(TQ)],

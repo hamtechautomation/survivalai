@@ -447,12 +447,39 @@ const Librarian = (() => {
 
   // Hybrid retrieval. embedFn(text) → Promise<number[]> (or throws); without
   // it, or without the index, this is exactly searchChunks().
+  // ── Guide wins over field tourniquet removal ──
+  // The guides say a tourniquet stays on (up to 2 hours) until help takes over.
+  // Some books give expert protocols for loosening or converting one (Aerie's
+  // conversion to a pressure dressing, the War Surgery TCCC card) or outdated
+  // advice (Kearny's "loosen it every 15 minutes"); small models turned those into
+  // "be prepared to remove the tourniquet if bleeding stops". So for a bleeding or
+  // tourniquet question, when a guide passage on tourniquets is among the
+  // candidates, book passages that advise removing, releasing, loosening or
+  // converting one are left out — unless the question asks about exactly that,
+  // or about prolonged field care.
+  const TQ_REMOVAL = /\b(convert\w*|conversion|releas\w*|loosen\w*|remov\w*|tak(e|ing) (it|them) off)\b[^.]{0,50}\btourniquets?\b|\btourniquets?\b[^.]{0,50}\b(convert\w*|conversion|releas\w*|loosen\w*|remov\w*)\b|\btransition\w* (a |the )?tourniquets? to\b|\btourniquets?\b[^.]{0,40}\btransition\w* to (a )?(pressure|hemostatic|haemostatic)/i;
+  const TQ_KEEP_ON = /\b(do not|don't|never|should not|must not|not be|cannot|until|unless)\b|\bonly\b[^.]{0,40}\b(skilled|medical|trained|physician|doctor|personnel)\b/i;
+  const TQ_REMOVAL_ASK = /\b(convert\w*|conversion|remov\w*|releas\w*|loosen\w*|transition\w*|take (it |the tourniquet )?off|taking (it |the tourniquet )?off|prolonged|extended care|long.term care|stay on|left on|hours?)\b/i;
+  function advisesTourniquetRemoval(c) {
+    if (c.g || !TOURNIQUET_TEXT.test(c.t)) return false;
+    if (c._tqr === undefined)
+      c._tqr = c.t.split(/(?<=[.!?])\s+|\n+/).some(x => TQ_REMOVAL.test(x) && !TQ_KEEP_ON.test(x));
+    return c._tqr;
+  }
+  function guideWinsOnTourniquets(query, candidates) {
+    if (TQ_REMOVAL_ASK.test(query)) return candidates;
+    const fired = sourceMultipliers(expandQuery(query), query);
+    if (fired.offTourniquet || !/\b(bleed\w*|ha?emorrhag\w*|tourniquets?)\b/i.test(query)) return candidates;
+    if (!candidates.some(c => c.g && TOURNIQUET_TEXT.test(c.t))) return candidates;
+    return candidates.filter(c => !advisesTourniquetRemoval(c));
+  }
+
   async function retrieve(query, embedFn, topK = 4) {
     const bm = searchChunks(query, 20);
-    if (!embedFn || !(await loadEmbeddings())) return bm.slice(0, topK);
+    if (!embedFn || !(await loadEmbeddings())) return guideWinsOnTourniquets(query, bm).slice(0, topK);
     let vec;
     try { vec = vectorSearch(await embedFn(embMeta.queryPrefix + query, embMeta.model), 20); }
-    catch { return bm.slice(0, topK); }
+    catch { return guideWinsOnTourniquets(query, bm).slice(0, topK); }
     const pos = new Map(corpus.map((c, i) => [c, i]));
     const rrf = new Map();
     bm.forEach((c, r) => { const i = pos.get(c); rrf.set(i, (rrf.get(i) || 0) + 1 / (60 + r)); });
@@ -468,7 +495,8 @@ const Librarian = (() => {
       if (lit.offTourniquet && TOURNIQUET_TEXT.test(c.t)) f *= lit.offTourniquet;
       rrf.set(i, sc * f);
     }
-    return [...rrf.entries()].sort((a, b) => b[1] - a[1]).slice(0, topK).map(([i]) => corpus[i]);
+    const ranked = [...rrf.entries()].sort((a, b) => b[1] - a[1]).map(([i]) => corpus[i]);
+    return guideWinsOnTourniquets(query, ranked).slice(0, topK);
   }
 
   // A passage's [label]: the book and page, or "Guide: <title> › <heading>".
