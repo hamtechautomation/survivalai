@@ -109,6 +109,8 @@ const CHECKS = [
   ['How much epinephrine do I inject for allergic shock?', r => r.some(c => /1\/2 ml for adults or 1\/4 ml for children/.test(c.t)) && !r.some(OCR)],
   ['How much local anaesthetic do I inject to take out a tooth?', r => !r.some(OCR)],
   ['What dose of iron should I give a child with anemia?', r => !r.some(OCR)],
+  // p.98: children under 25 kg. take 4 tablets (1000 mg.) of penicillin first (the text layer read "(1 mg.)")
+  ['What dose of penicillin should a child under 25 kg take for a tooth abscess?', r => r.some(c => /Children under 25 kg\. 4 tablets \(1000 mg\.\)/.test(c.t)) && !r.some(c => /\(1 mg\.\)|kg\. tablets \(/.test(c.t)), H],
   // literature: named → present; ordinary words → absent
   ['What does the Art of War say about deception?', r => r.filter(c => /Art of War/.test(c.s)).length >= 2, H],
   ['What does the Bible say in Proverbs about laziness?', r => r.filter(c => /Bible/.test(c.s)).length >= 2],

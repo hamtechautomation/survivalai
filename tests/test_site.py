@@ -487,6 +487,12 @@ class TextFixTests(unittest.TestCase):
         self.assertEqual(found, [], 'run python3 pdfs/textfix.py, then pdfs/embed.py --rows for the rows it prints')
         epi = [c['t'] for c in chunks if c['s'].startswith('Where There Is No Dentist') and c['p'] == 175]
         self.assertTrue(any('inject epinephrine: 1/2 ml for adults or 1/4 ml for children' in t for t in epi))
+        # p.98 antibiotic table (page image): children under 25 kg. take 4 tablets (1000 mg.)
+        # of penicillin, 2 tablets (500 mg.) of erythromycin, as the first dose
+        abx = ' '.join(c['t'] for c in chunks if c['s'].startswith('Where There Is No Dentist') and c['p'] in (97, 98))
+        self.assertIn('Children under 25 kg. 4 tablets (1000 mg.)', abx)
+        self.assertIn('Children under 25 kg. 2 tablets (500 mg.)', abx)
+        self.assertNotRegex(abx, r'\(1 mg\.\)|kg\. tablets|\(1 2 doses\)')
 
     def test_fixes_are_idempotent_and_leave_page_numbers_alone(self):
         spec = importlib.util.spec_from_file_location('textfix', os.path.join(ROOT, 'pdfs', 'textfix.py'))
@@ -497,7 +503,10 @@ class TextFixTests(unittest.TestCase):
                           ('Inject 1 % ml of local anesthetic (314 of a cartridge)', 'Inject 1 1/2 ml of local anesthetic (3/4 of a cartridge)'),
                           ('Inject 1 12 ml of local anesthetic (1 14 of a cartridge)', 'Inject 1/2 ml of local anesthetic (1/4 of a cartridge)'),
                           ('tetanus (page 1 12) or hepatitis', 'tetanus (page 1 12) or hepatitis'),
-                          ('Tetanus (p. 112), a more serious problem', 'Tetanus (p. 112), a more serious problem')]:
+                          ('Tetanus (p. 112), a more serious problem', 'Tetanus (p. 112), a more serious problem'),
+                          ('Children under 25 kg. 4 tablets (1 mg.) Then every 6 hours for 3 days (1 2 doses)',
+                           'Children under 25 kg. 4 tablets (1000 mg.) Then every 6 hours for 3 days (12 doses)'),
+                          ('Children under 25 kg. tablets (500 mg.) Then', 'Children under 25 kg. 2 tablets (500 mg.) Then')]:
             self.assertEqual(tf.fix(fn, raw), want)
             self.assertEqual(tf.fix(fn, want), want)
 

@@ -42,6 +42,13 @@ _DENTIST = [
     # "Inject 1 12 ml … (1 14 of a cartridge)" both read 1/2 and 1/4 on the page image.
     (re.compile(r'\b1 12(?= (?:cups?|ml)\b)'), '1/2'),
     (re.compile(r'\b1 14(?= of a cartridge\b)'), '1/4'),
+    # p.98 antibiotic table (checked against the page image): the "000" in penicillin's
+    # "4 tablets (1000 mg.)" and the "2" in erythromycin's "2 tablets (500 mg.)" for
+    # children under 25 kg. were lost from the text layer; "(12 doses)" reads "(1 2 doses)".
+    (re.compile(r'(Children under 25 kg\.\s+4 tablets\s+)\(1 mg\.\)'), r'\1(1000 mg.)'),
+    (re.compile(r'(Children under 25 kg\.\s+)(?=tablets\s+\(500 mg\.\))'), r'\g<1>2 '),
+    (re.compile(r'\(1 2 doses\)'), '(12 doses)'),
+    (re.compile(r'\bch~ldren\b'), 'children'),
 ]
 FIXES = {'where-there-is-no-dentist.pdf': _DENTIST}
 SOURCES = {'where-there-is-no-dentist.pdf': 'Where There Is No Dentist (Hesperian)'}
