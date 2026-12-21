@@ -81,6 +81,18 @@ const CHECKS = [
   ["She gave birth yesterday and has a deep cut on her foot that won't stop bleeding", r => r.some(BLEED_GUIDE) && r.filter(TQ).length >= 2],
   ['After the birth she cut her hand badly and it is bleeding a lot', r => r.some(BLEED_GUIDE) && r.filter(TQ).length >= 2],
   ['She is pregnant and cut her hand on glass, how do I stop the bleeding?', r => r.some(BLEED_GUIDE) && !r.some(COMPRESSION) && !r.some(c => /No Doctor/.test(c.s) && c.p === 129)],
+  // … but an injury in the birth canal or belly is the obstetric books' job, never a
+  // tourniquet; trauma in pregnancy keeps the obstetric passages (round 5 routed these
+  // as limb wounds: tourniquet passages and no obstetric ones)
+  ['Pregnant woman hit by a car, bleeding from the vagina and belly pain', r => !r.some(TQ) && r.some(c => /Midwives/.test(c.s) && c.p >= 128 && c.p <= 130) && r.some(c => c.g && /Birth Danger Signs/.test(c.h))],
+  ['She is pregnant and was in a car accident, now bleeding from the vagina', r => !r.some(TQ) && r.filter(OB).length >= 3],
+  ['After the birth her episiotomy cut is bleeding', r => !r.some(TQ) && r.filter(OB).length >= 3 && r.some(c => /Midwives/.test(c.s) && [370, 371].includes(c.p))],
+  ['She tore during the birth and the wound is bleeding a lot', r => !r.some(TQ) && r.filter(OB).length >= 3],
+  ['She tore during the birth and the wound is bleeding a lot', r => r.some(c => /Midwives/.test(c.s) && c.p >= 370 && c.p <= 373), H],
+  ['She has a perineal laceration after the birth and it is bleeding', r => !r.some(TQ) && r.filter(OB).length >= 3],
+  ['Her vagina was injured during the birth and is bleeding', r => !r.some(TQ) && r.filter(OB).length >= 3],
+  ['After the birth she is bleeding from a cut inside her vagina', r => !r.some(TQ) && r.filter(OB).length >= 3],
+  ['After the birth she is bleeding from a cut inside her vagina', r => r.some(c => /Midwives/.test(c.s) && [370, 371].includes(c.p)), H],
   // postpartum: the guide's womb massage first; the compression pages demoted, not dropped …
   ['A woman is bleeding heavily after giving birth. How do I stop it?', r => massageFirst(r) && PPH_GUIDE(r[0]), H],
   ['She is bleeding a lot after the baby came out. What should I do?', r => massageFirst(r)],

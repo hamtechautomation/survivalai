@@ -306,6 +306,15 @@ const Librarian = (() => {
     + '|\\b(crush\\w*|broke|broken|hurt) (her|his|the|my|their) ' + BODY + '\\b', 'i');
   const NOT_INJURY = /\b(cut|cuts|cutting)\b[^.?!]{0,20}\bcord\b|\bcord\b[^.?!]{0,15}\b(cut|cutting)\b|\bepisiotom\w*/gi;
   const namesInjury = (q, birth) => birth ? BIRTH_INJURY.test(q.replace(NOT_INJURY, ' ')) : TRAUMA_WORDS.test(q);
+  // Where the injury is. In the birth canal or belly ("her episiotomy cut", "she tore
+  // and the wound is bleeding", "a perineal laceration", "a cut inside her vagina",
+  // "bleeding from the vagina" after a car accident) it is the obstetric books' job,
+  // never a tourniquet. Only a wound named on a limb or the head ("a deep cut on her
+  // foot", "she cut her hand") makes a birth question a wound question; a pregnancy
+  // with trauma and no such place ("hit by a car") keeps both obstetric and trauma books.
+  const BIRTH_CANAL = /\b(vagina\w*|perine\w*|tear|tore|torn|episiotom\w*|stitch\w*|womb|uterus|cervix|belly|abdom\w*)\b/i;
+  const LIMB = new RegExp('\\b' + BODY + '\\b', 'i');
+  const OUTSIDE_TRAUMA = /\b(hit by|was hit|crash\w*|collision|stab\w*|gunshot|shot (in|through|by)|knife|glass|accident|amputat\w*|tourniquets?)\b/i;
 
   // tokens → [ [term, weight] ] with synonyms + naive singular/plural variants
   function expandQuery(query) {
@@ -330,15 +339,19 @@ const Librarian = (() => {
     // An injury named in the question keeps it a trauma question even when it also
     // mentions birth or periods ("she gave birth last week and cut her leg badly").
     // ("cut the cord", "her hands and feet are cold" are not injuries in a birth question)
-    const injury = namesInjury(query, fired.has('obstetric'));
+    const birth = fired.has('obstetric'), canal = birth && BIRTH_CANAL.test(query);
+    let injury = namesInjury(query, birth);
+    // a tear, episiotomy or injury inside the birth canal is a birth injury, not a trauma wound
+    if (injury && canal && !OUTSIDE_TRAUMA.test(query) && !LIMB.test(query)) injury = false;
     if (!injury) for (const rule of DOMAIN_RULES) if (rule.unless && fired.has(rule.unless)) fired.delete(rule.name);
     const mult = {};
-    // an injury named in a birth question ("she gave birth yesterday and cut her foot")
-    // makes it a wound question: no birth boosts, outdated tourniquet books still
-    // turned down, birth passages turned down (not dropped)
-    const woundAfterBirth = fired.has('obstetric') && injury && fired.has('trauma');
-    if (fired.has('trauma') && (!fired.has('obstetric') || woundAfterBirth)) mult.offObstetric = OBSTETRIC_TEXT_DEMOTE;
-    if (fired.has('obstetric') && !injury) mult.offTourniquet = OBSTETRIC_TEXT_DEMOTE;
+    // an injury on a limb or the head in a birth question ("she gave birth yesterday and
+    // cut her foot") makes it a wound question: no birth boosts, outdated tourniquet
+    // books still turned down, birth passages turned down (not dropped)
+    const woundAfterBirth = birth && injury && fired.has('trauma') && LIMB.test(query) && !canal;
+    if (fired.has('trauma') && (!birth || woundAfterBirth)) mult.offObstetric = OBSTETRIC_TEXT_DEMOTE;
+    // bleeding in the birth canal or belly is never a tourniquet question, trauma or not
+    if (birth && (!injury || canal)) mult.offTourniquet = OBSTETRIC_TEXT_DEMOTE;
     if (!namesLiterature(query))
       for (const src of LITERARY) mult[src] = LITERARY_DEMOTE;
     for (const rule of DOMAIN_RULES) {
