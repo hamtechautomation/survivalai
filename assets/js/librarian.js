@@ -483,6 +483,14 @@ const Librarian = (() => {
       guide: /\bhypotherm/i,
       advises: /\b(rewarm\w*|warm\w*)\b[^.]{0,60}\b(immers\w*|baths?|tub|enemas?)\b|\b(immers\w*|baths?)\b[^.]{0,40}\b(warm|hot) (water|bath)\b|\b(warm|hot) (water )?(baths?|showers?|tub)\b|\benemas?\b/i,
       keeps: /\b(do not|don't|never|avoid|not|only in (a )?hospital|hospital only)\b/i },
+    // the guides: every untreated source, rain included, still needs treating;
+    // FM 3-05.70 calls rainwater "usually safe" and springs "your safest sources"
+    { name: 'untreated water safe',
+      applies: q => /\b(drink\w*|potable|purif\w*|safe water|water safe|treat\w* water)\b/i.test(q),
+      asks: () => false,
+      guide: /\b(boil\w*|chlorine dioxide|disinfect\w*)\b/i,
+      advises: /\b(rain\w*|springs?|wells?|snow|stream\w*)\b[^.]{0,60}\b(usually |generally |normally )?(safe for drinking|safe to drink|safe source|safest)\b|\bsafest (water )?sources?\b/i,
+      keeps: /\b(not|never|still|treat\w*|boil\w*|purif\w*|disinfect\w*|radioactiv\w*)\b/i },
     // the guide's postpartum steps start outside (massage the womb, breastfeed,
     // misoprostol, aortic compression, get help); llama led with A Book for
     // Midwives' "if nothing else will stop the bleeding" internal compression
