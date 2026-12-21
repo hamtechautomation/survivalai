@@ -22,6 +22,8 @@ After re-extracting, rebuild the semantic index:  python3 embed.py
 """
 
 import os, sys, json, re, subprocess, tempfile, textwrap
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import textfix   # known text-layer errors in particular PDFs
 from concurrent.futures import ThreadPoolExecutor
 
 # ── Dependency check — auto-install if missing ────────────────────────────────
@@ -228,7 +230,7 @@ for filename, title in PDFS.items():
 
     scanned = [i + 1 for i, t in enumerate(raw_pages) if needs_ocr(t)]
     ocr = ocr_pages(path, scanned, os.path.splitext(path)[0] + '.ocr.json') if scanned else {}
-    pages = [(i + 1, clean(ocr.get(i + 1) or t)) for i, t in enumerate(raw_pages)]
+    pages = [(i + 1, textfix.fix(filename, clean(ocr.get(i + 1) or t))) for i, t in enumerate(raw_pages)]   # known text-layer errors (textfix.py)
     chunks = chunk_pages(pages, title)
     all_chunks.extend(chunks)
     print(f"  → {len(chunks)} chunks created" + (f" ({len(ocr)} OCR'd page(s))." if ocr else "."))

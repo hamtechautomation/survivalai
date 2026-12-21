@@ -225,7 +225,10 @@ const Librarian = (() => {
     { name:'obstetric', triggers:['pregnan','birth','labour','postpartum','midwif','uterus','breastfeed','infant','newborn','childbirth',
       'miscarr','placent','womb','afterbirth','menstru','vagin'],
       phrases:/\b((heavy|painful|long|irregular|monthly) periods?|periods? (are|is|so|very|too) (heavy|painful|long)|my periods?|her periods?|after (the )?(birth|delivery|delivering)|delivering (the |a |her )?baby|gave birth|giving birth|just delivered|in labor)\b/i,
-      boost:{ 'Midwives':1.4 } },
+      boost:{ 'Midwives':1.4 },
+      // the guides' own sections on birth (Postpartum Hemorrhage leads with
+      // massaging the womb from outside) rather than every medical-guide chunk
+      guideHeadings:[/postpartum|childbirth|birth|labou?r|pregnan|miscarr|placenta/i, 2.0] },
     { name:'dental', triggers:['tooth','teeth','dental','gum','cavit','denture','toothache'],
       boost:{ 'Dentist':1.5 } },
     // (not for bleeding in pregnancy, after birth or with periods: those are the obstetric books' job)
@@ -269,7 +272,7 @@ const Librarian = (() => {
   const LITERARY_MAYBE = cueRe(['genesis', 'exodus', 'romans', 'revelation', 'proverbs?', 'tempest', 'testament',
     'god', 'jesus', 'prayers?', 'verses?', 'meditations', 'king john', 'henry (iv|v|vi|viii)', 'richard (ii|iii)',
     'as you like it']);
-  const LITERARY_ASK = /\b(say|says|said|teach|teaches|tell|tells|quotes?|quotation|chapter|passage|book of|line from|lines from|written in)\b/i;
+  const LITERARY_ASK = /\b(say|says|said|teach|teaches|quotes?|quotation|chapter|passage|book of|line from|lines from|written in)\b/i;
   const namesLiterature = q => LITERARY_CUES.test(q) || (LITERARY_MAYBE.test(q) && LITERARY_ASK.test(q));
   // The site's own guides are current UK advice; where a 1950s–2000s manual
   // disagrees (tourniquets, spring water) the guide should be in front of the
@@ -291,6 +294,7 @@ const Librarian = (() => {
   // …and the other way round: bleeding in pregnancy, after birth or with periods
   // is never a tourniquet question ("bleeding" expands to "tourniquet" above).
   const TOURNIQUET_TEXT = /\btourniquets?\b/i;
+  const TRAUMA_WORDS_STRONG = /\b(tourniquets?|legs?|arms?|thighs?|limbs?|necks?|wounds?|wounded|hit|crash\w*|collision|stab\w*|spurt\w*|gunshot|shot|lacerat\w*|amputat\w*|knife|glass|injur\w*|accident)\b/i;
   const TRAUMA_WORDS = /\b(tourniquets?|legs?|arms?|thighs?|limbs?|hands?|feet|foot|necks?|wounds?|wounded|cuts?|hit|crash\w*|collision|stab\w*|spurt\w*|gunshot|shot|lacerat\w*|amputat\w*|knife|glass|injur\w*|accident)\b/i;
 
   // tokens → [ [term, weight] ] with synonyms + naive singular/plural variants
@@ -315,7 +319,8 @@ const Librarian = (() => {
         fired.add(rule.name);
     // An injury named in the question keeps it a trauma question even when it also
     // mentions birth or periods ("she gave birth last week and cut her leg badly").
-    const injury = TRAUMA_WORDS.test(query);
+    // ("cut the cord", "her hands and feet are cold" are not injuries in a birth question)
+    const injury = (fired.has('obstetric') ? TRAUMA_WORDS_STRONG : TRAUMA_WORDS).test(query);
     if (!injury) for (const rule of DOMAIN_RULES) if (rule.unless && fired.has(rule.unless)) fired.delete(rule.name);
     const mult = {};
     if (fired.has('trauma') && !fired.has('obstetric')) mult.offObstetric = OBSTETRIC_TEXT_DEMOTE;
@@ -326,6 +331,7 @@ const Librarian = (() => {
       if (!fired.has(rule.name)) continue;
       for (const src in (rule.boost || {})) mult[src] = (mult[src] || 1) * rule.boost[src];
       for (const g in (rule.guideBoost || {})) mult['guide:' + g] = (mult['guide:' + g] || 1) * rule.guideBoost[g];
+      if (rule.guideHeadings) (mult.guideHeadings = mult.guideHeadings || []).push(rule.guideHeadings);
       for (const src in (rule.demote || {})) {
         const [unless, f] = rule.demote[src];
         if (!fired.has(unless)) mult[src] = (mult[src] || 1) * f;
@@ -384,6 +390,7 @@ const Librarian = (() => {
         if (chunk.s.includes(key)) score *= mult[key];
       }
       if (chunk.g && mult['guide:' + chunk.s]) score *= mult['guide:' + chunk.s];
+      if (chunk.g && mult.guideHeadings) for (const [re, f] of mult.guideHeadings) if (re.test(chunk.h || '')) score *= f;
       if (mult.offObstetric && OBSTETRIC_TEXT.test(chunk.t)) score *= mult.offObstetric;
       if (mult.offTourniquet && TOURNIQUET_TEXT.test(chunk.t)) score *= mult.offTourniquet;
       if (chunk.g) score *= GUIDE_WEIGHT;
@@ -447,39 +454,59 @@ const Librarian = (() => {
 
   // Hybrid retrieval. embedFn(text) → Promise<number[]> (or throws); without
   // it, or without the index, this is exactly searchChunks().
-  // ── Guide wins over field tourniquet removal ──
-  // The guides say a tourniquet stays on (up to 2 hours) until help takes over.
-  // Some books give expert protocols for loosening or converting one (Aerie's
-  // conversion to a pressure dressing, the War Surgery TCCC card) or outdated
-  // advice (Kearny's "loosen it every 15 minutes"); small models turned those into
-  // "be prepared to remove the tourniquet if bleeding stops". So for a bleeding or
-  // tourniquet question, when a guide passage on tourniquets is among the
-  // candidates, book passages that advise removing, releasing, loosening or
-  // converting one are left out — unless the question asks about exactly that,
-  // or about prolonged field care.
+  // ── Guide wins over expert or outdated book advice ──
+  // Where a guide gives the current UK first-aid line, book passages that tell a
+  // layperson to do the opposite are left out of the retrieved set, if a guide
+  // passage on that topic is among the candidates. Small models otherwise mix
+  // them in: "be prepared to remove the tourniquet if bleeding stops" (from
+  // Aerie's conversion protocol and the War Surgery TCCC card), "immerse the trunk
+  // in warm water … warm-water enemas" (FM 3-05.70) against the guides' "don't put
+  // them in a hot bath". Each rule steps aside when the question asks about
+  // exactly that (conversion, prolonged care or delayed rescue with a tourniquet
+  // on; a bath, immersion or hospital rewarming).
+  const sentences = t => t.match(/[^.!?\n]+[.!?]*/g) || [];   // no lookbehind: Safari < 16.4
   const TQ_REMOVAL = /\b(convert\w*|conversion|releas\w*|loosen\w*|remov\w*|tak(e|ing) (it|them) off)\b[^.]{0,50}\btourniquets?\b|\btourniquets?\b[^.]{0,50}\b(convert\w*|conversion|releas\w*|loosen\w*|remov\w*)\b|\btransition\w* (a |the )?tourniquets? to\b|\btourniquets?\b[^.]{0,40}\btransition\w* to (a )?(pressure|hemostatic|haemostatic)/i;
-  const TQ_KEEP_ON = /\b(do not|don't|never|should not|must not|not be|cannot|until|unless)\b|\bonly\b[^.]{0,40}\b(skilled|medical|trained|physician|doctor|personnel)\b/i;
-  const TQ_REMOVAL_ASK = /\b(convert\w*|conversion|remov\w*|releas\w*|loosen\w*|transition\w*|take (it |the tourniquet )?off|taking (it |the tourniquet )?off|prolonged|extended care|long.term care|stay on|left on|hours?)\b/i;
-  function advisesTourniquetRemoval(c) {
-    if (c.g || !TOURNIQUET_TEXT.test(c.t)) return false;
-    if (c._tqr === undefined)
-      c._tqr = c.t.split(/(?<=[.!?])\s+|\n+/).some(x => TQ_REMOVAL.test(x) && !TQ_KEEP_ON.test(x));
-    return c._tqr;
+  const TQ_REMOVAL_ASK = /\b(convert\w*|conversion|remov\w*|releas\w*|loosen\w*|transition\w*|take (it |the tourniquet )?off|taking (it |the tourniquet )?off|prolonged|extended care|long.term care|stay on|left on)\b/i;
+  // delayed rescue with a tourniquet on: Aerie's conversion rules (within 2 h, not
+  // in shock, bleeding controlled, never for an amputation) are what they need
+  const DELAYED_CARE = /\b(days?|tomorrow|overnight|all night|since yesterday|minutes|hours?|far from (help|a hospital|hospital|anyone)|no help|rescue\w*|evacuat\w*|waiting|wait|stuck|won't come|isn't coming|not coming|cut off)\b/i;
+  const GUIDE_WINS = [
+    { name: 'tourniquet removal',
+      applies: (q, m) => !m.offTourniquet && /\b(bleed\w*|ha?emorrhag\w*|tourniquets?)\b/i.test(q),
+      asks: q => TQ_REMOVAL_ASK.test(q) || (/\btourniquets?\b/i.test(q) && DELAYED_CARE.test(q)),
+      guide: /\btourniquets?\b/i,
+      advises: TQ_REMOVAL,
+      keeps: /\b(do not|don't|never|should not|must not|not be|cannot|until|unless)\b|\bonly\b[^.]{0,40}\b(skilled|medical|trained|physician|doctor|personnel)\b/i },
+    { name: 'bath rewarming',
+      applies: q => /\b(hypotherm\w*|rewarm\w*|frozen|freezing|cold casualty|too cold|so cold)\b/i.test(q),
+      asks: q => /\b(bath|baths|immers\w*|enemas?|shower|tub|hospital)\b/i.test(q),
+      guide: /\bhypotherm/i,
+      advises: /\b(rewarm\w*|warm\w*)\b[^.]{0,60}\b(immers\w*|baths?|tub|enemas?)\b|\b(immers\w*|baths?)\b[^.]{0,40}\b(warm|hot) (water|bath)\b|\b(warm|hot) (water )?(baths?|showers?|tub)\b|\benemas?\b/i,
+      keeps: /\b(do not|don't|never|avoid|not|only in (a )?hospital|hospital only)\b/i },
+  ];
+  function advises(rule, c) {
+    if (c.g) return false;
+    const key = '_gw_' + rule.name;
+    if (c[key] === undefined) c[key] = sentences(c.t).some(x => rule.advises.test(x) && !rule.keeps.test(x));
+    return c[key];
   }
-  function guideWinsOnTourniquets(query, candidates) {
-    if (TQ_REMOVAL_ASK.test(query)) return candidates;
-    const fired = sourceMultipliers(expandQuery(query), query);
-    if (fired.offTourniquet || !/\b(bleed\w*|ha?emorrhag\w*|tourniquets?)\b/i.test(query)) return candidates;
-    if (!candidates.some(c => c.g && TOURNIQUET_TEXT.test(c.t))) return candidates;
-    return candidates.filter(c => !advisesTourniquetRemoval(c));
+  function advisesTourniquetRemoval(c) { return TOURNIQUET_TEXT.test(c.t) && advises(GUIDE_WINS[0], c); }
+  function guideWins(query, candidates) {
+    const m = sourceMultipliers(expandQuery(query), query);
+    for (const rule of GUIDE_WINS) {
+      if (!rule.applies(query, m) || rule.asks(query)) continue;
+      if (!candidates.some(c => c.g && rule.guide.test(c.t))) continue;
+      candidates = candidates.filter(c => !advises(rule, c));
+    }
+    return candidates;
   }
 
   async function retrieve(query, embedFn, topK = 4) {
     const bm = searchChunks(query, 20);
-    if (!embedFn || !(await loadEmbeddings())) return guideWinsOnTourniquets(query, bm).slice(0, topK);
+    if (!embedFn || !(await loadEmbeddings())) return guideWins(query, bm).slice(0, topK);
     let vec;
     try { vec = vectorSearch(await embedFn(embMeta.queryPrefix + query, embMeta.model), 20); }
-    catch { return guideWinsOnTourniquets(query, bm).slice(0, topK); }
+    catch { return guideWins(query, bm).slice(0, topK); }
     const pos = new Map(corpus.map((c, i) => [c, i]));
     const rrf = new Map();
     bm.forEach((c, r) => { const i = pos.get(c); rrf.set(i, (rrf.get(i) || 0) + 1 / (60 + r)); });
@@ -496,7 +523,7 @@ const Librarian = (() => {
       rrf.set(i, sc * f);
     }
     const ranked = [...rrf.entries()].sort((a, b) => b[1] - a[1]).map(([i]) => corpus[i]);
-    return guideWinsOnTourniquets(query, ranked).slice(0, topK);
+    return guideWins(query, ranked).slice(0, topK);
   }
 
   // A passage's [label]: the book and page, or "Guide: <title> › <heading>".

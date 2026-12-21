@@ -49,7 +49,33 @@ def embed(texts):
         return json.load(r)['embeddings']
 
 
+def quantize(v):
+    n = math.sqrt(sum(x * x for x in v)) or 1.0
+    return bytes((round(max(-1.0, min(1.0, x / n * SCALE)) * 127) & 0xFF) for x in v)
+
+
+def update_rows(rows):
+    """--rows N,N: re-embed just those chunks in place (after a text fix such as
+    textfix.py). The chunk count, order and fingerprint stay the same."""
+    chunks = json.load(open(CHUNKS, encoding='utf-8'))['chunks']
+    meta = json.load(open(OUT_META))
+    if meta.get('fingerprint') != fingerprint(chunks) or meta.get('model') != MODEL:
+        sys.exit('pdf-embeddings.json does not match pdf-chunks.json: run a full python3 embed.py')
+    d = meta['dims']
+    data = bytearray(open(OUT_BIN, 'rb').read())
+    if len(data) != len(chunks) * d:
+        sys.exit('pdf-embeddings.bin has the wrong size: run a full python3 embed.py')
+    vecs = embed([DOC_PREFIX + f"{chunks[i]['s']}. {chunks[i]['t']}"[:MAX_CHARS] for i in rows])
+    for i, v in zip(rows, vecs):
+        data[i * d:(i + 1) * d] = quantize(v)
+    with open(OUT_BIN, 'wb') as f:
+        f.write(data)
+    print(f'✓ re-embedded {len(rows)} row(s): {", ".join(map(str, rows))}')
+
+
 def main():
+    if '--rows' in sys.argv:
+        return update_rows([int(x) for x in sys.argv[sys.argv.index('--rows') + 1].split(',') if x.strip()])
     try:
         chunks = json.load(open(CHUNKS, encoding='utf-8'))['chunks']
     except FileNotFoundError:
@@ -69,8 +95,7 @@ def main():
         vecs = embed([DOC_PREFIX + f"{c['s']}. {c['t']}"[:MAX_CHARS] for c in batch])
         for v in vecs:
             dims = dims or len(v)
-            n = math.sqrt(sum(x * x for x in v)) or 1.0
-            out += bytes((round(max(-1.0, min(1.0, x / n * SCALE)) * 127) & 0xFF) for x in v)
+            out += quantize(v)
         done = min(i + BATCH, len(chunks))
         if done % (BATCH * 20) == 0 or done == len(chunks):
             print(f'  {done:,}/{len(chunks):,}  ({time.time() - t0:.0f}s)', flush=True)
