@@ -76,6 +76,30 @@
     var ua = navigator.userAgent;
     select(/Windows/.test(ua) ? 'i-windows' : /Linux|CrOS/.test(ua) && !/Android/.test(ua) ? 'i-pi' : 'i-mac');
   }
+  /* Screenshots: tap for the full-size view (with its key); hovering a key line lifts its pin. */
+  var view = document.getElementById('shot-view');
+  if (view && view.showModal) {
+    var big = view.querySelector('.shot-big');
+    [].forEach.call(document.querySelectorAll('.shot-zoom'), function (btn) {
+      var keyList = btn.closest('.does').querySelector('.pins-key');
+      btn.addEventListener('click', function () {
+        big.innerHTML = '<div class="shot-pan"><div class="shot-frame">' + btn.innerHTML + '</div></div>';
+        if (keyList) big.appendChild(keyList.cloneNode(true));
+        view.classList.toggle('tall', !!btn.closest('.shot--tall'));
+        view.showModal();
+        view.scrollTop = 0;
+      });
+      if (keyList) [].forEach.call(keyList.children, function (li, i) {
+        var pin = btn.querySelectorAll('.pin')[i];
+        var on = function (v) { return function () { if (pin) pin.classList.toggle('on', v); }; };
+        li.addEventListener('mouseenter', on(true));
+        li.addEventListener('mouseleave', on(false));
+      });
+    });
+    view.querySelector('.shot-close').addEventListener('click', function () { view.close(); });
+    view.addEventListener('click', function (e) { if (e.target === view) view.close(); });   /* backdrop */
+  }
+
   [].forEach.call(document.querySelectorAll('[data-copy]'), function (b) {
     b.addEventListener('click', function () {
       var code = b.parentNode.querySelector('code');

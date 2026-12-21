@@ -95,7 +95,7 @@ else
     echo -e "${AMBER}  ⚠  No AI models installed yet.${NC}"
     echo -e "     To give Bunker Bot an AI, run in another terminal:"
     echo -e "       ${BOLD}ollama pull phi3:mini${NC}   (2.2 GB, fast on Apple Silicon)"
-    echo -e "     Or: ollama pull llama3:8b (better quality, needs 8 GB RAM)"
+    echo -e "     Or: ollama pull gemma4:12b (better answers, 8 GB, needs 16 GB memory)"
     echo ""
   else
     echo -e "  Models available (${MODEL_COUNT}):"

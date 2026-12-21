@@ -539,7 +539,7 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
         appendMessage('aria', `<strong>Ollama is running but no models are installed.</strong><br>
           Pull one in your terminal:<br>
           <code>ollama pull phi3:mini</code>  (2.2 GB, fast)<br>
-          <code>ollama pull llama3:8b</code>  (4.7 GB, better quality)`, true);
+          <code>ollama pull gemma4:12b</code>  (8 GB, better answers, needs 16 GB memory)`, true);
       }
     } catch (_) {
       dot.className = 'status-dot offline';
@@ -669,10 +669,10 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
     badge.style.cssText = 'font-size:0.68rem;color:#3498db;margin:0.2rem 0 0.5rem;padding-left:0.5rem;display:flex;flex-wrap:wrap;gap:0.3rem;align-items:center;';
     const chipStyle = 'background:rgba(52,152,219,0.12);border:1px solid rgba(52,152,219,0.3);border-radius:10px;padding:1px 7px;white-space:nowrap;color:inherit;text-decoration:none;';
     const chips = sources.map(s => {
-      /* a guide passage has no page: name the guide and link to its section */
-      const label = s.guide ? `Guide: ${escapeHtml(s.source)}` : `${escapeHtml(s.source)} · p.${s.page}`;
+      /* a guide passage has no page: name its section (several can come from one guide) and link to it */
+      const label = s.guide ? `Guide: ${escapeHtml(s.section || s.source)}` : `${escapeHtml(s.source)} · p.${s.page}`;
       const href = Librarian.sourceLink ? Librarian.sourceLink(s.source, s.page, s.url) : '';
-      const tip = s.guide ? `Open this guide at “${escapeHtml(s.section || s.source)}”` : 'Open this page of the book';
+      const tip = s.guide ? `Open ${escapeHtml(s.source)} at this section` : 'Open this page of the book';
       return href
         ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener" title="${tip}" style="${chipStyle}">${label}</a>`
         : `<span style="${chipStyle}">${label}</span>`;
@@ -785,6 +785,7 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
       }
 
       conversationHistory.push({ role: 'assistant', content: full });
+      if (full.trim()) addCheckNote(msgEl);
       addTokens(full.length);
 
     } catch (err) {
@@ -859,6 +860,7 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
       }
 
       conversationHistory.push({ role: 'assistant', content: full });
+      if (full.trim()) addCheckNote(msgEl);
       addTokens(full.length);
 
     } catch (err) {
@@ -960,6 +962,7 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
       }
 
       conversationHistory.push({ role: 'assistant', content: full });
+      if (full.trim()) addCheckNote(msgEl);
 
     } catch (err) {
       thinkingEl?.remove();
@@ -1078,6 +1081,17 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
     container.appendChild(div);
     scrollMessages();
     return div;
+  }
+
+  /* Every model can misread a page or invent a step, smaller ones more often (eval: llama3.1 4/33 unsafe,
+     each contradicting the passages it was given), so every answer ends with this. Outside the content
+     element so Copy and Export keep just the answer. */
+  function addCheckNote(msgEl) {
+    if (!msgEl) return;
+    const p = document.createElement('p');
+    p.className = 'aria-check';
+    p.textContent = 'Bunker Bot can get things wrong. Check the guide before you act on this. In an emergency, call 999.';
+    msgEl.appendChild(p);
   }
 
   function appendThinking() {

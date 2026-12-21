@@ -910,6 +910,7 @@ td:first-child { color: var(--text-0); font-weight: 600; }
   align-self: flex-start;
   max-width: 100%;
 }
+.aria-check { margin: .5rem 0 0; padding-top: .4rem; border-top: 1px solid var(--border); font-size: var(--fs-sm); color: var(--text-2); }
 .aria-asks { display: flex; flex-direction: column; gap: .35rem; margin: .5rem 0 0; }
 .aria-ask { text-align: left; min-height: 36px; padding: .35rem .6rem; font: 600 .82rem var(--font); color: var(--amber-light); background: var(--bg-1); border: 1px solid var(--border-hi); border-radius: 8px; cursor: pointer; }
 .aria-ask:hover, .aria-ask:focus-visible { border-color: var(--amber); }

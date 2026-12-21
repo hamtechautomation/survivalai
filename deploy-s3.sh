@@ -91,15 +91,16 @@ EXCLUDES="--exclude .git/* --exclude .claude/* --exclude .superpowers/* --exclud
 # BunkerBot_Local_Kit/ is the private book: never upload it. p/* are the book's QR landing pages, uploaded in
 # step 2b from the kit; excluding them here stops --delete from wiping them.
 
-echo "1/3  Syncing site to s3://$BUCKET (1-year cache)…"
-# Long cache on everything — filenames are stable and you update rarely.
-# Safe because the SERVICE WORKER is the update channel (see step 2): when you
-# bump the cache version in sw.js, the new worker force-refreshes every file
-# from the network, so returning visitors get the update despite the long cache.
+echo "1/3  Syncing site to s3://$BUCKET (browsers 5 min, CloudFront until the next deploy)…"
+# Filenames are stable, so browsers must not keep them long: max-age=300 makes a browser re-check after
+# five minutes (a cheap 304 when nothing changed), which reaches visitors the service worker doesn't
+# (first visits, the switched front page). s-maxage keeps CloudFront's copy until step 3's invalidation.
 # delete = remove files from the bucket that no longer exist locally.
+CACHE="public,max-age=300,s-maxage=31536000"
 # shellcheck disable=SC2086
-aws s3 sync . "s3://$BUCKET" --delete $EXCLUDES \
-  --cache-control "public,max-age=31536000"
+aws s3 sync . "s3://$BUCKET" --delete $EXCLUDES --cache-control "$CACHE"
+# sync skips unchanged files, so they keep the Cache-Control they were uploaded with. Objects from before
+# 21 Dec 2026 had max-age=31536000; they were rewritten once with an in-place copy (--metadata-directive REPLACE).
 
 echo "2/3  No-cache for the service worker (the update trigger)…"
 # sw.js must always revalidate — it's how updates reach already-cached visitors.

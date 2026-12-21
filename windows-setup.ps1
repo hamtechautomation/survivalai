@@ -6,7 +6,7 @@
 #
 # Or from a clone of this repo:
 #   powershell -ExecutionPolicy Bypass -File windows-setup.ps1
-#   powershell -ExecutionPolicy Bypass -File windows-setup.ps1 -Model llama3:8b
+#   powershell -ExecutionPolicy Bypass -File windows-setup.ps1 -Model gemma4:12b
 #
 # Safe to re-run: skips the install/pull/download if already done. The library
 # goes to $HOME\last-light (~600 MB).
@@ -138,7 +138,7 @@ param(
   }
 
   if ([string]::IsNullOrEmpty($Model)) {
-    if ($hasNvidia -and $ramGB -ge 16) { $Model = "llama3:8b" }
+    if ($hasNvidia -and $ramGB -ge 16) { $Model = "gemma4:12b" }   # 8 GB; 0/33 unsafe in the Bunker Bot eval, llama3 4/33
     elseif ($ramGB -ge 8) { $Model = "phi3:mini" }
     elseif ($ramGB -ge 4) { $Model = "llama3.2:1b" }
     elseif ($ramGB -ge 2) { $Model = "qwen2.5:0.5b" }
