@@ -473,5 +473,34 @@ class GuideIndexTests(unittest.TestCase):
         self.assertEqual((ix['model'], ix['dims'], ix['queryPrefix']), (books['model'], books['dims'], books['queryPrefix']))
 
 
+class TextFixTests(unittest.TestCase):
+    """pdfs/textfix.py: Where There Is No Dentist's text layer reads the fraction glyphs
+    as "112"/"114"/"314" ("inject epinephrine: 112 ml for adults"); the index is fixed."""
+
+    def test_no_fraction_ocr_errors_left_in_the_index(self):
+        with open(os.path.join(ROOT, 'search', 'pdf-chunks.json'), encoding='utf-8') as f:
+            chunks = json.load(f)['chunks']
+        bad = re.compile(r'\b(112|114|314)\s+(as much|ml|tab|tablets?|cm|a turn|of a cartridge|of the length|cups?)\b'
+                         r'|\b1 1[24] (ml|of a cartridge)\b|\b\d ?% ml\b|\brn[lg]\b|\b112 ?%')
+        found = [(c['p'], m.group(0)) for c in chunks if c['s'].startswith('Where There Is No Dentist')
+                 for m in bad.finditer(c['t'])]
+        self.assertEqual(found, [], 'run python3 pdfs/textfix.py, then pdfs/embed.py --rows for the rows it prints')
+        epi = [c['t'] for c in chunks if c['s'].startswith('Where There Is No Dentist') and c['p'] == 175]
+        self.assertTrue(any('inject epinephrine: 1/2 ml for adults or 1/4 ml for children' in t for t in epi))
+
+    def test_fixes_are_idempotent_and_leave_page_numbers_alone(self):
+        spec = importlib.util.spec_from_file_location('textfix', os.path.join(ROOT, 'pdfs', 'textfix.py'))
+        tf = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tf)
+        fn = 'where-there-is-no-dentist.pdf'
+        for raw, want in [('inject epinephrine: 112 ml for adults or 114 ml for children', 'inject epinephrine: 1/2 ml for adults or 1/4 ml for children'),
+                          ('Inject 1 % ml of local anesthetic (314 of a cartridge)', 'Inject 1 1/2 ml of local anesthetic (3/4 of a cartridge)'),
+                          ('Inject 1 12 ml of local anesthetic (1 14 of a cartridge)', 'Inject 1/2 ml of local anesthetic (1/4 of a cartridge)'),
+                          ('tetanus (page 1 12) or hepatitis', 'tetanus (page 1 12) or hepatitis'),
+                          ('Tetanus (p. 112), a more serious problem', 'Tetanus (p. 112), a more serious problem')]:
+            self.assertEqual(tf.fix(fn, raw), want)
+            self.assertEqual(tf.fix(fn, want), want)
+
+
 if __name__ == '__main__':
     unittest.main()

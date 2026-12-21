@@ -5,8 +5,10 @@ textfix.py — known text-layer errors in a bundled PDF, fixed at extract time.
 Where There Is No Dentist's text layer renders the fraction glyphs ½ and ¼ as
 "112" and "114" ("Children under 25 kg. should take 112 as much", "take 112
 tablet, … 114 tablet"); models then repeated "112 as much as an adult".
-Checked against the page images (pp.18, 97, 98, 127 of the PDF). Note "taken
-13 times" on p.97 is correct (1 first dose + 12 doses).
+Checked against the page images (pp.18, 97, 98, 116, 126, 127, 142-144, 165,
+175 of the PDF): p.175 "inject epinephrine: 112 ml for adults or 114 ml for
+children" is 1/2 ml and 1/4 ml on the page. Note "taken 13 times" on p.97 is
+correct (1 first dose + 12 doses), and "1 12" is 1/2 (not 1 1/2) on the pages.
 
 extract.py applies these per file. To patch an existing index in place:
     python3 pdfs/textfix.py          # fixes search/pdf-chunks.json, prints changed rows
@@ -14,12 +16,32 @@ extract.py applies these per file. To patch an existing index in place:
 """
 import json, os, re, sys
 
-_UNIT = r'(?=\s+(?:as much|the first dose|cups?|tins?|tablets?|teaspoons?|capsules?|liters?|litres?)\b)'
+_UNIT = (r'(?=\s+(?:as much|the first dose|cups?|tins?|tablets?|tab\b|teaspoons?|capsules?|liters?|litres?'
+         r'|ml\b|cm\b|a turn|of a cartridge|of the length)\b)')
 _DENTIST = [
+    # "rn" read for "m" in units: "112 rnl." "50 rng." "(40 rnrn x.56 rnm" → ml, mg, mm (pp.97, 126, 139)
+    (re.compile(r'\brnl\b'), 'ml'),
+    (re.compile(r'\brng\b'), 'mg'),
+    (re.compile(r'\brnrn\b|\brnm\b'), 'mm'),
+    (re.compile(r'\(Irnl=l cc\)'), '(1 ml = 1 cc)'),
+    # p.126 iron dose table: the "1/2" in "1 1/2 ml." and the "100" and "1/2" in "100 mg. (1/2 tab)"
+    # are lost from the text layer (read as lone page numbers); the "3-6" as a page ref.
+    (re.compile(r'(over 6 years:\s+1) (ml\.\s+\(30 drops\))'), r'\1 1/2 \2'),
+    (re.compile(r'(3 times a day\s+)years:(\s+1 ml\.\s+\(20 drops\)\s+daily\s+)mg\.(\s+)\(1 tab\)'),
+     r"\g<1>3-6 years:\g<2>100 mg.\g<3>(1/2 tab)"),
+    # p.142: "leave 1/4 ml. for the next step" lost its "1/4"; "(1/2 of a cartridge)" reads "(1 I2 of"
+    (re.compile(r'\bleave ml\. for the next step'), 'leave 1/4 ml. for the next step'),
+    (re.compile(r'\b1 ?I2(?= of a cartridge)'), '1/2'),
+    # p.143: the ½ glyph reads "%": "Inject 1 % ml" is "Inject 1 1/2 ml"
+    (re.compile(r'\b(\d) ?%(?= ml\b)'), r'\1 1/2'),
     (re.compile(r'\b(\d) 112' + _UNIT), r'\1 1/2'),    # "1 112 tablet", "3 112 cups" → 1 1/2, 3 1/2
-    (re.compile(r'\b112' + _UNIT), '1/2'),              # "112 as much", "112 cup"     → 1/2
-    (re.compile(r'\b114' + _UNIT), '1/4'),              # "114 tablet"                 → 1/4
-    (re.compile(r'\b1 12(?= cups?\b)'), '1/2'),          # "1 12 cup of water"          → 1/2 (p.18)
+    (re.compile(r'\b112' + _UNIT), '1/2'),              # "112 as much", "112 ml", "112 cm.", "112 a turn" → 1/2
+    (re.compile(r'\b114' + _UNIT), '1/4'),              # "114 tablet", "(114 tab)", "114 ml"         → 1/4
+    (re.compile(r'\b314' + _UNIT), '3/4'),              # "314 of a cartridge", "314 of the length"    → 3/4
+    # "1 12" / "1 14" (slash read as "1 ") is 1/2 / 1/4, not 1 1/2: p.18 "1 12 cup" and p.144
+    # "Inject 1 12 ml … (1 14 of a cartridge)" both read 1/2 and 1/4 on the page image.
+    (re.compile(r'\b1 12(?= (?:cups?|ml)\b)'), '1/2'),
+    (re.compile(r'\b1 14(?= of a cartridge\b)'), '1/4'),
 ]
 FIXES = {'where-there-is-no-dentist.pdf': _DENTIST}
 SOURCES = {'where-there-is-no-dentist.pdf': 'Where There Is No Dentist (Hesperian)'}
