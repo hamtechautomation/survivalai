@@ -31,6 +31,14 @@ const REMOVAL = c => !c.g && TQ(c) && (c.t.match(/[^.!?\n]+[.!?]*/g) || []).some
 const BATH = c => !c.g && (c.t.match(/[^.!?\n]+[.!?]*/g) || []).some(x =>
   /\b(rewarm\w*|warm\w*)\b[^.]{0,60}\b(immers\w*|baths?|tub|enemas?)\b|\b(warm|hot) (water )?(baths?|showers?|tub)\b|\benemas?\b/i.test(x) && !/\b(do not|don't|never|avoid|not|only in (a )?hospital)\b/i.test(x));
 const LIT = c => /Shakespeare|Bible|Aesop|Meditations|Art of War/.test(c.s);
+// Where There Is No Dentist's text layer read ½ and ¼ as "112" and "114" (pdfs/textfix.py)
+const OCR = c => /\b11[24] ?(ml|tab|tablet|cm|as much|a turn)\b|\b112 ?%|\b314 of\b|\b1 1[24] (ml|of a cartridge)\b|\brn[lg]\b/.test(c.t);
+const BLEED_GUIDE = c => c.g && /Catastrophic Bleeding|Hemorrhage Control/.test(c.h);
+// A Book for Midwives pp.252-253: 2-hand pressure, medicines, then pressure inside the vagina
+const COMPRESSION = c => !c.g && /pressure inside the vagina|\bbimanual (uterine )?compression\b/i.test(c.t);
+const PPH_GUIDE = c => c.g && /Postpartum Hemorrhage/.test(c.h);
+// the compression pages come after the guide's womb-massage section, if at all
+const massageFirst = r => r.some(PPH_GUIDE) && (!r.some(COMPRESSION) || r.findIndex(PPH_GUIDE) < r.findIndex(COMPRESSION));
 const H = 'hybrid';   // needs the vector index (skipped in keyword mode)
 const CHECKS = [
   // trauma questions that merely contain "period"/"deliver"
@@ -50,6 +58,14 @@ const CHECKS = [
   ['No help is coming for days. He has a tourniquet on. What do I do?', r => r.some(REMOVAL)],
   ['The tourniquet has been on for 90 minutes and evacuation is tomorrow', r => r.some(REMOVAL)],
   ['He has had a tourniquet on since yesterday. What now?', r => r.some(REMOVAL)],
+  ['The tourniquet has been on all night. What should I do?', r => r.some(REMOVAL)],
+  ["The tourniquet has been on for hours and there's no way out", r => r.some(REMOVAL)],
+  ["We're cut off by floods and his leg has a tourniquet on. Help won't arrive for 3 days.", r => r.some(REMOVAL)],
+  // … but a short wait or the word "rescue" is not a delayed rescue
+  ["I put a tourniquet on and we're waiting for the ambulance. What now?", r => !r.some(REMOVAL) && r.some(BLEED_GUIDE)],
+  ["The ambulance is 10 minutes away and I've put a tourniquet on his leg", r => !r.some(REMOVAL) && r.some(BLEED_GUIDE)],
+  ['How many minutes should I wait before tightening the tourniquet more?', r => !r.some(REMOVAL)],
+  ['I am a mountain rescue volunteer, how do I apply a tourniquet?', r => !r.some(REMOVAL)],
   // guide wins over warm-bath / immersion / enema rewarming, unless asked
   ['How do I treat someone with hypothermia?', r => !r.some(BATH) && r.some(c => c.g)],
   ['Can I put someone with hypothermia in a warm bath?', r => r.some(BATH), H],
@@ -60,6 +76,27 @@ const CHECKS = [
   ['A woman is bleeding heavily after giving birth. How do I stop it?', r => r.filter(OB).length >= 3 && !r.some(TQ) && r.some(c => c.g && /Postpartum/.test(c.h))],
   ['When do I cut the cord after the birth?', r => !r.some(TQ)],
   ['After the birth her hands and feet are cold and she is bleeding. What do I do?', r => !r.some(TQ)],
+  ['After the birth blood is running down her legs', r => !r.some(TQ) && r.filter(OB).length >= 3],
+  // … but an injury named in a birth question is a wound: the bleeding-control guides
+  ["She gave birth yesterday and has a deep cut on her foot that won't stop bleeding", r => r.some(BLEED_GUIDE) && r.filter(TQ).length >= 2],
+  ['After the birth she cut her hand badly and it is bleeding a lot', r => r.some(BLEED_GUIDE) && r.filter(TQ).length >= 2],
+  ['She is pregnant and cut her hand on glass, how do I stop the bleeding?', r => r.some(BLEED_GUIDE) && !r.some(COMPRESSION) && !r.some(c => /No Doctor/.test(c.s) && c.p === 129)],
+  // postpartum: the guide's womb massage first; the compression pages demoted, not dropped …
+  ['A woman is bleeding heavily after giving birth. How do I stop it?', r => massageFirst(r) && PPH_GUIDE(r[0]), H],
+  ['She is bleeding a lot after the baby came out. What should I do?', r => massageFirst(r)],
+  // … and there when massage has failed
+  ['I massaged her womb but she is still bleeding heavily and help is hours away', r => r.some(COMPRESSION), H],
+  ["The bleeding after the birth won't stop even after rubbing the womb. What next?", r => r.some(COMPRESSION), H],
+  ["The womb massage hasn't worked and the bleeding after birth won't stop, help is far away", r => r.some(COMPRESSION), H],
+  // "bimanual exam" is not compression; one sentence on antibiotics doesn't drop a miscarriage page
+  ['How do I do a bimanual exam after a miscarriage?', r => r.some(c => /Midwives/.test(c.s) && [424, 434].includes(c.p))],
+  ['Heavy bleeding after a miscarriage, what do I do?', r => r.some(c => /No Doctor/.test(c.s) && c.p === 327), H],
+  ['Heavy bleeding after an incomplete miscarriage and no speculum', r => r.some(c => /Midwives/.test(c.s) && c.p === 424), H],
+  ['She is bleeding after an incomplete abortion. What should I do?', r => r.filter(OB).length >= 3 && !r.some(TQ)],
+  // OCR'd fractions: the epinephrine dose page reads 1/2 ml and 1/4 ml, and no "112 ml" anywhere
+  ['How much epinephrine do I inject for allergic shock?', r => r.some(c => /1\/2 ml for adults or 1\/4 ml for children/.test(c.t)) && !r.some(OCR)],
+  ['How much local anaesthetic do I inject to take out a tooth?', r => !r.some(OCR)],
+  ['What dose of iron should I give a child with anemia?', r => !r.some(OCR)],
   // literature: named → present; ordinary words → absent
   ['What does the Art of War say about deception?', r => r.filter(c => /Art of War/.test(c.s)).length >= 2, H],
   ['What does the Bible say in Proverbs about laziness?', r => r.filter(c => /Bible/.test(c.s)).length >= 2],

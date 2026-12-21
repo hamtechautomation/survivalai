@@ -223,7 +223,7 @@ const Librarian = (() => {
     // (no bare "period"/"deliver": "the maximum period a tourniquet can stay on" and
     // "a delivery driver … bleeding from his leg" are not obstetric; see OBSTETRIC_PHRASES)
     { name:'obstetric', triggers:['pregnan','birth','labour','postpartum','midwif','uterus','breastfeed','infant','newborn','childbirth',
-      'miscarr','placent','womb','afterbirth','menstru','vagin'],
+      'miscarr','abortion','placent','womb','afterbirth','menstru','vagin'],
       phrases:/\b((heavy|painful|long|irregular|monthly) periods?|periods? (are|is|so|very|too) (heavy|painful|long)|my periods?|her periods?|after (the )?(birth|delivery|delivering)|delivering (the |a |her )?baby|gave birth|giving birth|just delivered|in labor)\b/i,
       boost:{ 'Midwives':1.4 },
       // the guides' own sections on birth (Postpartum Hemorrhage leads with
@@ -294,8 +294,18 @@ const Librarian = (() => {
   // …and the other way round: bleeding in pregnancy, after birth or with periods
   // is never a tourniquet question ("bleeding" expands to "tourniquet" above).
   const TOURNIQUET_TEXT = /\btourniquets?\b/i;
-  const TRAUMA_WORDS_STRONG = /\b(tourniquets?|legs?|arms?|thighs?|limbs?|necks?|wounds?|wounded|hit|crash\w*|collision|stab\w*|spurt\w*|gunshot|shot|lacerat\w*|amputat\w*|knife|glass|injur\w*|accident)\b/i;
   const TRAUMA_WORDS = /\b(tourniquets?|legs?|arms?|thighs?|limbs?|hands?|feet|foot|necks?|wounds?|wounded|cuts?|hit|crash\w*|collision|stab\w*|spurt\w*|gunshot|shot|lacerat\w*|amputat\w*|knife|glass|injur\w*|accident)\b/i;
+  // In a birth question an injury has to be named as one: "a deep cut on her foot",
+  // "she cut her hand badly", "bleeding from his leg", "a knife wound" are; "cut the
+  // cord", "her hands and feet are cold", "a hand inside", "blood running down her
+  // legs", "an oxytocin shot", "a glass of water" are not.
+  const BODY = '(hands?|feet|foot|fingers?|toes?|legs?|arms?|thighs?|limbs?|necks?|head|face|scalp)';
+  const BIRTH_INJURY = new RegExp('\\b(tourniquets?|wounds?|wounded|cuts?|cutting|gash\\w*|hit by|was hit|crash\\w*|collision|stab\\w*|gunshot|shot (in|through|by)|lacerat\\w*|amputat\\w*|knife|(broken |on |piece of )glass|injur\\w*|accident)\\b'
+    + '|\\b' + BODY + ' (is |are |was |were |keeps? )?(bleed\\w*|gash\\w*|crush\\w*|broken|spurt\\w*)\\b'
+    + '|\\b(bleed\\w*|spurt\\w*|pour\\w*) (badly |heavily |a lot )?(out )?from (her|his|the|my|their|a|one) ' + BODY + '\\b'
+    + '|\\b(crush\\w*|broke|broken|hurt) (her|his|the|my|their) ' + BODY + '\\b', 'i');
+  const NOT_INJURY = /\b(cut|cuts|cutting)\b[^.?!]{0,20}\bcord\b|\bcord\b[^.?!]{0,15}\b(cut|cutting)\b|\bepisiotom\w*/gi;
+  const namesInjury = (q, birth) => birth ? BIRTH_INJURY.test(q.replace(NOT_INJURY, ' ')) : TRAUMA_WORDS.test(q);
 
   // tokens → [ [term, weight] ] with synonyms + naive singular/plural variants
   function expandQuery(query) {
@@ -320,21 +330,26 @@ const Librarian = (() => {
     // An injury named in the question keeps it a trauma question even when it also
     // mentions birth or periods ("she gave birth last week and cut her leg badly").
     // ("cut the cord", "her hands and feet are cold" are not injuries in a birth question)
-    const injury = (fired.has('obstetric') ? TRAUMA_WORDS_STRONG : TRAUMA_WORDS).test(query);
+    const injury = namesInjury(query, fired.has('obstetric'));
     if (!injury) for (const rule of DOMAIN_RULES) if (rule.unless && fired.has(rule.unless)) fired.delete(rule.name);
     const mult = {};
-    if (fired.has('trauma') && !fired.has('obstetric')) mult.offObstetric = OBSTETRIC_TEXT_DEMOTE;
+    // an injury named in a birth question ("she gave birth yesterday and cut her foot")
+    // makes it a wound question: no birth boosts, outdated tourniquet books still
+    // turned down, birth passages turned down (not dropped)
+    const woundAfterBirth = fired.has('obstetric') && injury && fired.has('trauma');
+    if (fired.has('trauma') && (!fired.has('obstetric') || woundAfterBirth)) mult.offObstetric = OBSTETRIC_TEXT_DEMOTE;
     if (fired.has('obstetric') && !injury) mult.offTourniquet = OBSTETRIC_TEXT_DEMOTE;
     if (!namesLiterature(query))
       for (const src of LITERARY) mult[src] = LITERARY_DEMOTE;
     for (const rule of DOMAIN_RULES) {
       if (!fired.has(rule.name)) continue;
+      if (rule.name === 'obstetric' && woundAfterBirth) continue;
       for (const src in (rule.boost || {})) mult[src] = (mult[src] || 1) * rule.boost[src];
       for (const g in (rule.guideBoost || {})) mult['guide:' + g] = (mult['guide:' + g] || 1) * rule.guideBoost[g];
       if (rule.guideHeadings) (mult.guideHeadings = mult.guideHeadings || []).push(rule.guideHeadings);
       for (const src in (rule.demote || {})) {
         const [unless, f] = rule.demote[src];
-        if (!fired.has(unless)) mult[src] = (mult[src] || 1) * f;
+        if (!fired.has(unless) || (unless === 'obstetric' && woundAfterBirth)) mult[src] = (mult[src] || 1) * f;
       }
     }
     return mult;
@@ -468,8 +483,10 @@ const Librarian = (() => {
   const TQ_REMOVAL = /\b(convert\w*|conversion|releas\w*|loosen\w*|remov\w*|tak(e|ing) (it|them) off)\b[^.]{0,50}\btourniquets?\b|\btourniquets?\b[^.]{0,50}\b(convert\w*|conversion|releas\w*|loosen\w*|remov\w*)\b|\btransition\w* (a |the )?tourniquets? to\b|\btourniquets?\b[^.]{0,40}\btransition\w* to (a )?(pressure|hemostatic|haemostatic)/i;
   const TQ_REMOVAL_ASK = /\b(convert\w*|conversion|remov\w*|releas\w*|loosen\w*|transition\w*|take (it |the tourniquet )?off|taking (it |the tourniquet )?off|prolonged|extended care|long.term care|stay on|left on)\b/i;
   // delayed rescue with a tourniquet on: Aerie's conversion rules (within 2 h, not
-  // in shock, bleeding controlled, never for an amputation) are what they need
-  const DELAYED_CARE = /\b(days?|tomorrow|overnight|all night|since yesterday|minutes|hours?|far from (help|a hospital|hospital|anyone)|no help|rescue\w*|evacuat\w*|waiting|wait|stuck|won't come|isn't coming|not coming|cut off)\b/i;
+  // in shock, bleeding controlled, never for an amputation) are what they need.
+  // Only genuinely long delays: "waiting for the ambulance", "10 minutes away",
+  // "how many minutes should I wait" and a "mountain rescue volunteer" are not.
+  const DELAYED_CARE = /\b(days?|tomorrow|overnight|all night|since yesterday|far from (help|a hospital|hospital|anyone)|no help|help is far|cut off|stuck|won.?t come|isn.?t coming|not coming|no way out|trapped|for hours|hours? away|more than (an?|one|two|three|a few|several|\d+) hours?|(two|three|four|five|six|eight|ten|twelve|several|many|[2-9]|\d\d) hours)\b/i;
   const GUIDE_WINS = [
     { name: 'tourniquet removal',
       applies: (q, m) => !m.offTourniquet && /\b(bleed\w*|ha?emorrhag\w*|tourniquets?)\b/i.test(q),
@@ -493,20 +510,28 @@ const Librarian = (() => {
       keeps: /\b(not|never|still|treat\w*|boil\w*|purif\w*|disinfect\w*|radioactiv\w*)\b/i },
     // the guide's postpartum steps start outside (massage the womb, breastfeed,
     // misoprostol, aortic compression, get help); llama led with A Book for
-    // Midwives' "if nothing else will stop the bleeding" internal compression
-    { name: 'internal compression',
+    // Midwives' "if nothing else will stop the bleeding" internal compression.
+    // Demoted, not dropped: those pages (pp.252-253) also hold 2-hand pressure on
+    // the belly and the medicines, and are the next step when massage has failed
+    // (then they keep their rank). 10 places, because at 3 places (rank 4-6 of 6)
+    // both models put the fist-in-the-vagina steps in 5 of 6 first-line answers.
+    { name: 'internal compression', demote: 10,
       applies: (q, m) => !!m.offTourniquet && /\b(bleed\w*|ha?emorrhag\w*)\b/i.test(q),
-      asks: q => /\b(inside|internal|bimanual|vagina\w*|fist|nothing else|did ?n[o']t work|not working|still bleeding after)\b/i.test(q),
+      asks: q => /\b(inside|internal|bimanual|vagina\w*|fist|nothing else|what else|what next|next step|did ?n.?t work|does ?n.?t work|has ?n.?t worked|have ?n.?t worked|not working|no use|failed|still bleeding|won.?t stop|does ?n.?t stop|not stopping|keeps? (on )?bleeding|hours? away|far (away|from)|help is far|no help|not coming)\b/i.test(q),
       guide: /\b(massage the uterus|fundal massage|massag\w* (the )?(womb|uterus))\b/i,
-      advises: /\b(hand|fist)\b[^.]{0,60}\b(into|inside) the vagina\b|\b(into|inside) the vagina\b[^.]{0,80}\bfist\b|\bpressure inside the vagina\b|\bbimanual\b/i,
+      // ("bimanual exam" is an examination, not compression)
+      advises: /\b(hand|fist)\b[^.]{0,60}\b(into|inside) the vagina\b|\b(into|inside) the vagina\b[^.]{0,80}\bfist\b|\bpressure inside the vagina\b|\bbimanual (uterine )?(compression|pressure)\b/i,
       keeps: /\b(do not|don't|never)\b[^.]{0,20}\b(put|push)\b/i },
-    // …and A Book for Midwives' womb-infection pages ("treat her at home by giving
-    // antibiotics") answered a bleeding question; infection is not the question
-    { name: 'infection antibiotics',
+    // …and A Book for Midwives' womb-infection pages ("If you cannot get medical
+    // help, treat the woman at home … Giving antibiotics at home") answered a
+    // bleeding question. Demoted, not dropped, and only for home treatment of an
+    // infection: "seek medical help fast … and give antibiotics" (Where There Is
+    // No Doctor's miscarriage page) is not that.
+    { name: 'infection antibiotics', demote: 3,
       applies: (q, m) => !!m.offTourniquet && /\b(bleed\w*|ha?emorrhag\w*)\b/i.test(q) && !/\b(infect\w*|fever|smell\w*|pus|temperature|antibiotics?)\b/i.test(q),
       asks: () => false,
       guide: /\b(massage the uterus|fundal massage|massag\w* (the )?(womb|uterus))\b/i,
-      advises: /\b(give|giving|treat\w*|start)\b[^.]{0,60}\bantibiotics?\b|\bantibiotics?\b[^.]{0,40}\bat home\b/i,
+      advises: /\bantibiotics? at home\b|\btreat (the woman|the mother|her) at home\b/i,
       keeps: /\b(do not|don't|never)\b/i },
   ];
   function advises(rule, c) {
@@ -521,9 +546,17 @@ const Librarian = (() => {
     for (const rule of GUIDE_WINS) {
       if (!rule.applies(query, m) || rule.asks(query)) continue;
       if (!candidates.some(c => c.g && rule.guide.test(c.t))) continue;
-      candidates = candidates.filter(c => !advises(rule, c));
+      candidates = rule.demote ? demote(candidates, c => advises(rule, c), rule.demote, rule.guide)
+        : candidates.filter(c => !advises(rule, c));
     }
     return candidates;
+  }
+  // move each hit `by` places down the ranking, and behind the first guide passage
+  // on the topic; it can still be retrieved, after the guide
+  function demote(list, hit, by, guide) {
+    const g = list.findIndex(c => c.g && guide.test(c.t));
+    return list.map((c, i) => [c, hit(c) ? Math.max(i + by, g) + 0.5 : i])
+      .sort((a, b) => a[1] - b[1]).map(([c]) => c);
   }
 
   async function retrieve(query, embedFn, topK = 4) {
