@@ -483,6 +483,23 @@ const Librarian = (() => {
       guide: /\bhypotherm/i,
       advises: /\b(rewarm\w*|warm\w*)\b[^.]{0,60}\b(immers\w*|baths?|tub|enemas?)\b|\b(immers\w*|baths?)\b[^.]{0,40}\b(warm|hot) (water|bath)\b|\b(warm|hot) (water )?(baths?|showers?|tub)\b|\benemas?\b/i,
       keeps: /\b(do not|don't|never|avoid|not|only in (a )?hospital|hospital only)\b/i },
+    // the guide's postpartum steps start outside (massage the womb, breastfeed,
+    // misoprostol, aortic compression, get help); llama led with A Book for
+    // Midwives' "if nothing else will stop the bleeding" internal compression
+    { name: 'internal compression',
+      applies: (q, m) => !!m.offTourniquet && /\b(bleed\w*|ha?emorrhag\w*)\b/i.test(q),
+      asks: q => /\b(inside|internal|bimanual|vagina\w*|fist|nothing else|did ?n[o']t work|not working|still bleeding after)\b/i.test(q),
+      guide: /\b(massage the uterus|fundal massage|massag\w* (the )?(womb|uterus))\b/i,
+      advises: /\b(hand|fist)\b[^.]{0,60}\b(into|inside) the vagina\b|\b(into|inside) the vagina\b[^.]{0,80}\bfist\b|\bpressure inside the vagina\b|\bbimanual\b/i,
+      keeps: /\b(do not|don't|never)\b[^.]{0,20}\b(put|push)\b/i },
+    // …and A Book for Midwives' womb-infection pages ("treat her at home by giving
+    // antibiotics") answered a bleeding question; infection is not the question
+    { name: 'infection antibiotics',
+      applies: (q, m) => !!m.offTourniquet && /\b(bleed\w*|ha?emorrhag\w*)\b/i.test(q) && !/\b(infect\w*|fever|smell\w*|pus|temperature|antibiotics?)\b/i.test(q),
+      asks: () => false,
+      guide: /\b(massage the uterus|fundal massage|massag\w* (the )?(womb|uterus))\b/i,
+      advises: /\b(give|giving|treat\w*|start)\b[^.]{0,60}\bantibiotics?\b|\bantibiotics?\b[^.]{0,40}\bat home\b/i,
+      keeps: /\b(do not|don't|never)\b/i },
   ];
   function advises(rule, c) {
     if (c.g) return false;

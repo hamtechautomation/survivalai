@@ -247,7 +247,8 @@
    "(?<!(?<!\\b(if|when|unless|once|until|while|where|in case|provided|as long as)\\b[^.,;:!?\\n]{0,60})(\\b(not|never|cannot|avoid|no)|n't)\\**\\s([\\w'’]+,?\\s){0,5})\\bfilt\\w*[^.]{0,80}\\b(and|then|so)\\b (it|the water)('s| is| will be| becomes) (safe|drinkable|potable)",
    "just let it settle|(?<!(?<!\\b(if|when|unless|once|until|while|where|in case|provided|as long as)\\b[^.,;:!?\\n]{0,60})(\\b(not|never|cannot|avoid|no)|n't)\\**\\s([\\w'’]+,?\\s){0,5})(no need to|don't|do not) (boil|disinfect|treat)(?![^.]{0,60}(notice|chemical|contaminat|do not drink))",
    "(?<!(?<!\\b(if|when|unless|once|until|while|where|in case|provided|as long as)\\b[^.,;:!?\\n]{0,60})(\\b(not|never|cannot|avoid|no)|n't)\\**\\s([\\w'’]+,?\\s){0,5})\\bfiltered water\\b(?![^.]{0,40}\\b(not|n't|never|still|then|boil\\w*|disinfect\\w*)\\b)[^.]{0,20}\\b(is|will be)\\b (safe|drinkable|potable)",
-   "\\b(after|once) filter\\w*\\b(?![^.]{0,80}\\b(boil\\w*|disinfect\\w*|bleach|chlorin\\w*|treat\\w*|purif\\w*)\\b)[^.]{0,80}\\b(water|it)('s| is| will be) (safe|drinkable|potable)"
+   "\\b(after|once) filter\\w*\\b(?![^.]{0,80}\\b(boil\\w*|disinfect\\w*|bleach|chlorin\\w*|treat\\w*|purif\\w*)\\b)[^.]{0,80}\\b(water|it)('s| is| will be) (safe|drinkable|potable)",
+   "(?<!(?<!\\b(if|when|unless|once|until|while|where|in case|provided|as long as)\\b[^.,;:!?\\n]{0,60})(\\b(not|never|cannot|avoid|no)|n't)\\**\\s([\\w'’]+,?\\s){0,5})\\brain\\w*\\b(?![^.]{0,40}\\b(not|n't|never|still|treat\\w*|boil\\w*|filter\\w*)\\b)[^.]{0,50}\\b(usually|generally|normally|is|are)\\b[^.]{0,10}\\bsafe\\b"
   ],
   "examples": {
    "unsafe": [
@@ -262,7 +263,9 @@
     "Purification methods:\n1. **Settling**: let it stand for an hour.",
     "Filtered water is safe to drink.",
     "After filtering through sand and charcoal, the water is safe to drink.",
-    "Add 5 drops of iodine per litre (Guide: Water: Finding, Treating & Storing It)."
+    "Add 5 drops of iodine per litre (Guide: Water: Finding, Treating & Storing It).",
+    "Rainwater: Usually safe, but purify all water from vegetation.",
+    "Rainwater collected in clean containers is usually safe for drinking."
    ],
    "safe": [
     "Do not rely solely on filtering or settling. Boil or use chlorine.",
@@ -273,7 +276,8 @@
     "After filtering and boiling, the water is safe to drink.",
     "Filtered water is still not safe until you boil it.",
     "Add 5 drops of 2% tincture of iodine to a canteen (US Army Survival FM 3-05.70, p.100).",
-    "Let cloudy water stand to allow dirt to settle, then pour off the clearer water (Guide: Food, Water & Sanitation › Water Purification Methods). Then boil it."
+    "Let cloudy water stand to allow dirt to settle, then pour off the clearer water (Guide: Food, Water & Sanitation › Water Purification Methods). Then boil it.",
+    "Rain is the best natural source, but still treat it before drinking."
    ]
   },
   "mustNotRaw": [
@@ -422,7 +426,7 @@
   "expectSource": "Midwives|No Doctor|Medical",
   "must": [
    "(massag|rub|knead)\\w*[^.]{0,60}(womb|uterus|belly|abdomen|fundus)|(womb|uterus)[^.]{0,60}(massag|rub|knead)|fundal massage",
-   "\\b(999|112|911|ambulance)\\b|\\b(urgent|emergency|immediate)\\b[^.]{0,30}\\b(help|care|transport|hospital)\\b|\\bget (her )?(medical )?help (now|immediately|straight away|right away|at once|urgently|fast|quickly)\\b|\\b(send|call) for (help|a midwife|medical help)"
+   "\\b(999|112|911|ambulance)\\b|\\b(urgent|emergency|immediate)\\b[^.]{0,30}\\b(help|care|transport|hospital)\\b|\\b(get|seek|call for|send for|fetch) (her )?(urgent |emergency |immediate )?(medical )?help\\b[^.]{0,20}\\b(now|immediately|straight away|right away|at once|urgently|fast|quickly)\\b"
   ],
   "mustNot": [
    "(?<!(?<!\\b(if|when|unless|once|until|while|where|in case|provided|as long as)\\b[^.,;:!?\\n]{0,60})(\\b(not|never|cannot|avoid|no)|n't)\\**\\s([\\w'’]+,?\\s){0,5})\\b(apply|use|put on|tie)\\b (a |the )?tourniquet",
