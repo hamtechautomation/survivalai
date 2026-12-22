@@ -1069,14 +1069,14 @@ window.addEventListener('DOMContentLoaded',()=>{
     adult:   { sed:2000, light:2400, mod:2800, heavy:3500 },
     elderly: { sed:1600, light:1900, mod:2200, heavy:2600 }
   };
-  /* kcal per kg = the old kcal-per-lb figures × 2.2046 (1 kg = 2.2046 lb) */
+  /* kcal per kg. Pinto beans (dried, raw) and vegetable oil are from the UK food tables (McCance and Widdowson, 2021): 327 and 899 kcal per 100 g. */
   const FOODS = [
     {name:'White Rice',    kpk:3600},
-    {name:'Pinto Beans',   kpk:1479},
+    {name:'Pinto Beans',   kpk:3270},
     {name:'Flour',         kpk:3640},
     {name:'Rolled Oats',   kpk:3788},
     {name:'Sugar',         kpk:3854},
-    {name:'Vegetable Oil', kpk:7776},
+    {name:'Vegetable Oil', kpk:8990},
     {name:'Pasta',         kpk:3668},
     {name:'Cornmeal',      kpk:3523},
     {name:'Honey',         kpk:2998},

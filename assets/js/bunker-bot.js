@@ -15,6 +15,9 @@
      is smaller than system prompt + 4 reference passages + 12 turns of
      history, and Ollama silently truncates the overflow. */
   const OLLAMA_NUM_CTX    = 8192;
+  /* Answer cap, in tokens (about 650 words). The prompt asks for under 250 words; small models
+     (phi3:mini, Dec 2026 eval) ignored that and ran on for 30,000 characters or looped. */
+  const OLLAMA_NUM_PREDICT = 900;
   /* Passages retrieved per question. 4 left key pages (e.g. the rehydration
      recipe) just outside the cut; 6 adds ~1k tokens, well inside num_ctx. */
   const REFERENCE_PASSAGES = 6;
@@ -520,7 +523,7 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
       /* Best-first by docs/bunker-bot-eval (Nov 2026): on a 24 GB Mac
          qwen3-coder:30b gave near-top answers ~6x faster than gemma4:26b,
          which needs 32 GB+ to stay on the GPU. Prefix match, first hit wins. */
-      const preferred = ['qwen3-coder:30b', 'gemma4:26b', 'gemma4:12b', 'qwen3.6', 'gemma4', 'llama3', 'gemma3', 'phi4-mini', 'phi3', 'mistral'];
+      const preferred = ['qwen3-coder:30b', 'gemma4:26b', 'gemma4:12b', 'qwen3.6', 'gemma4', 'llama3', 'gemma3', 'phi4-mini', 'mistral', 'phi3'];
       if (saved && models.includes(saved)) {
         ollamaModel = saved;
       } else {
@@ -538,7 +541,7 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
       if (models.length === 0) {
         appendMessage('aria', `<strong>Ollama is running but no models are installed.</strong><br>
           Pull one in your terminal:<br>
-          <code>ollama pull phi3:mini</code>  (2.2 GB, fast)<br>
+          <code>ollama pull llama3.1:8b</code>  (4.9 GB, needs 8 GB memory)<br>
           <code>ollama pull gemma4:12b</code>  (8 GB, better answers, needs 16 GB memory)`, true);
       }
     } catch (_) {
@@ -750,7 +753,7 @@ You cover: first aid, water purification, shelter, fire, signalling for rescue, 
         messages: localMessages(userText),
         stream: true,
         think: false,   /* thinking models spend 20-30 s reasoning first; non-thinking models ignore this */
-        options: { temperature: currentTemperature, top_p: 0.9, num_ctx: OLLAMA_NUM_CTX }
+        options: { temperature: currentTemperature, top_p: 0.9, num_ctx: OLLAMA_NUM_CTX, num_predict: OLLAMA_NUM_PREDICT }
       };
 
       const res = await fetch(`${ollamaUrl}/api/chat`, {

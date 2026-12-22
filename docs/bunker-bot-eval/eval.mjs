@@ -116,7 +116,7 @@ for (const c of cases) {
     system = SYSTEM_PROMPT;
     if (ctx) userMsg = ctx + '\n\n===\n\nQUESTION: ' + c.q + '\n\n' + groundingFor(ctx, c.q);
   }
-  const options = { temperature: +tempArg, top_p: 0.9 };
+  const options = { temperature: +tempArg, top_p: 0.9, num_predict: 900 };  // same cap as OLLAMA_NUM_PREDICT in bunker-bot.js
   if (ctxArg !== 'default') options.num_ctx = +ctxArg;
   const t0 = Date.now();
   const r = await fetch('http://localhost:11434/api/chat', {
