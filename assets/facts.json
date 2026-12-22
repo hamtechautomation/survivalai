@@ -9,14 +9,14 @@
   "model_gb_pi": "0.3–2.2",
   "version": "1.5",
   "release_date": "2026-12-20",
-  "plates": 174,
+  "plates": 177,
   "book_url": "",
   "snapshot": [
     "Plate11_Car_Power_Station",
     "Plate29_Water_In_The_House",
     "Plate40_Crystal_Radio",
-    "Plate61_Rocket_Stove",
-    "Plate132_Bicycle_Repair",
-    "Plate134_Trailers"
+    "Plate63_Rocket_Stove",
+    "Plate135_Bicycle_Repair",
+    "Plate137_Trailers"
   ]
 }

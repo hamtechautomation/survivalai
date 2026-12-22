@@ -57,7 +57,7 @@ class BlockTests(unittest.TestCase):
     def test_facts_file_matches_repo(self):
         f = site.load_facts(ROOT)
         self.assertEqual(f['sections'], len([p for p in os.listdir(os.path.join(ROOT, 'sections')) if p.endswith('.html')]))
-        self.assertEqual(f['plates'], 174)
+        self.assertEqual(f['plates'], 177)
 
 
 class ChromeTests(unittest.TestCase):
