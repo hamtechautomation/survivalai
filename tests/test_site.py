@@ -390,7 +390,7 @@ class RootPageTests(unittest.TestCase):
 
 
 # Download sizes of every model an installer can pull (registry.ollama.ai manifests, December 2026), in GB.
-MODEL_GB = {'gemma4:26b': 18.7, 'qwen3-coder:30b': 18.6, 'gemma4:12b': 8.0, 'llama3:8b': 4.7, 'phi3:mini': 2.2,
+MODEL_GB = {'gemma4:26b': 18.7, 'qwen3-coder:30b': 18.6, 'gemma4:12b': 8.0, 'llama3.1:8b': 4.9,
             'llama3.2:1b': 1.3, 'qwen2.5:0.5b': 0.4, 'smollm2:135m': 0.3}
 
 

@@ -139,7 +139,7 @@ param(
 
   if ([string]::IsNullOrEmpty($Model)) {
     if ($hasNvidia -and $ramGB -ge 16) { $Model = "gemma4:12b" }   # 8 GB; 0/33 unsafe in the Bunker Bot eval, llama3 4/33
-    elseif ($ramGB -ge 8) { $Model = "phi3:mini" }
+    elseif ($ramGB -ge 8) { $Model = "llama3.1:8b" }   # 4.9 GB; phi3:mini ran on or looped in the Dec 2026 chat tests
     elseif ($ramGB -ge 4) { $Model = "llama3.2:1b" }
     elseif ($ramGB -ge 2) { $Model = "qwen2.5:0.5b" }
     else { $Model = "smollm2:135m" }

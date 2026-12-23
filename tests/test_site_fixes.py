@@ -99,9 +99,9 @@ class Consistency(unittest.TestCase):
         self.assertIn('Wait 30 minutes before drinking (60 if cold or cloudy)', text(read('sections/build-water.html')))
         self.assertIn('<td>30 min (60 if cold or cloudy)</td>', read('quick-reference.html'))
 
-    def test_phi3_size(self):
+    def test_small_model_size(self):
         html = read('bunker-bot-prompt.html')
-        self.assertRegex(html, r'<code>phi3:mini</code></td>\s*<td>2\.2 GB</td>')
+        self.assertRegex(html, r'<code>llama3\.1:8b</code></td>\s*<td>4\.9 GB</td>')
 
     def test_cards_description_says_card(self):
         for f in ('cards.html', 'tools/seo.py', 'llms.txt'):

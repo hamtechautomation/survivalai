@@ -377,12 +377,12 @@ elif [ "$ARCH" = "arm64" ]; then
   if   [ "$RAM_GB" -ge 32 ]; then MODEL="gemma4:26b"        # 18 GB — best answers in testing
   elif [ "$RAM_GB" -ge 24 ]; then MODEL="qwen3-coder:30b"   # 18 GB MoE — 21-23/23 facts, ~17 s/answer on 24 GB
   elif [ "$RAM_GB" -ge 16 ]; then MODEL="gemma4:12b"        # 8 GB — fits the GPU budget on 16 GB
-  elif [ "$RAM_GB" -ge 8 ];  then MODEL="phi3:mini"
+  elif [ "$RAM_GB" -ge 8 ];  then MODEL="llama3.1:8b"       # 4.9 GB; phi3:mini ran on or looped in the Dec 2026 chat tests
   elif [ "$RAM_GB" -ge 4 ];  then MODEL="qwen2.5:0.5b"
   else MODEL="smollm2:135m"; fi
 else
   # Intel/CPU-only — stay small so replies remain usable regardless of RAM.
-  if   [ "$RAM_GB" -ge 8 ]; then MODEL="phi3:mini"
+  if   [ "$RAM_GB" -ge 8 ]; then MODEL="llama3.1:8b"
   elif [ "$RAM_GB" -ge 4 ]; then MODEL="llama3.2:1b"
   elif [ "$RAM_GB" -ge 2 ]; then MODEL="qwen2.5:0.5b"
   else MODEL="smollm2:135m"; fi

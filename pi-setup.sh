@@ -84,8 +84,8 @@ fi
 # 3. model sized to RAM — down to 512MB (tiny Pis/old boards still get *something*)
 if [ "$AI_OK" -eq 1 ]; then
   MEM_KB=$(awk '/MemTotal/ {print $2}' /proc/meminfo 2>/dev/null || echo 0)
-  if   [ "$MEM_KB" -ge 7000000 ]; then MODEL="phi3:mini"
-  elif [ "$MEM_KB" -ge 3500000 ]; then MODEL="llama3.2:1b"
+  # shortcut: 8 GB Pis get the 1B model too (phi3:mini looped in the Dec 2026 chat tests); try llama3.2:3b once it has been through the eval.
+  if   [ "$MEM_KB" -ge 3500000 ]; then MODEL="llama3.2:1b"
   elif [ "$MEM_KB" -ge 1200000 ]; then MODEL="qwen2.5:0.5b"
   elif [ "$MEM_KB" -ge 450000 ];  then MODEL="smollm2:135m"
   else

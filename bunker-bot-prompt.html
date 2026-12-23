@@ -433,7 +433,7 @@ PARAMETER num_ctx 4096</pre>
       <p>Save the Modelfile as <code>Modelfile</code> (no extension) in any directory, then run:</p>
       <pre><code>ollama create aria -f Modelfile
 ollama run aria</code></pre>
-      <p>Change <code>FROM llama3</code> to any model you have installed (<code>ollama list</code> shows available models). Smaller models like <code>phi3:mini</code> work well on 4–8GB RAM.</p>
+      <p>Change <code>FROM llama3</code> to any model you have installed (<code>ollama list</code> shows available models). Smaller models like <code>llama3.2:1b</code> run on 4–8GB RAM.</p>
     </div>
   </div>
 
@@ -454,9 +454,9 @@ ollama run aria</code></pre>
       </thead>
       <tbody>
         <tr>
-          <td>4–16 GB</td>
-          <td><code>phi3:mini</code></td>
-          <td>2.2 GB</td>
+          <td>8–16 GB</td>
+          <td><code>llama3.1:8b</code></td>
+          <td>4.9 GB</td>
           <td>Good for basic Q&amp;A</td>
           <td><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span class="sr-only">Yes</span> Yes</td>
         </tr>
