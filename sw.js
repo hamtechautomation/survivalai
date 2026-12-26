@@ -1,8 +1,14 @@
 /* Bunker Bot — Service Worker v4 */
-const CACHE = 'last-light-v127';
+const CACHE = 'last-light-v129';
 /* Pictures and videos live in their own cache that survives version bumps: they are
    saved the first time they're viewed, or all at once from Download → Save pictures. */
 const MEDIA_CACHE = 'last-light-media-v1';
+/* Pictures redrawn since they were first published. A visitor who saved the old ones gets the new ones, once per
+   REDRAWN_KEY: change the date when you change the list. */
+const REDRAWN_KEY = '/__redrawn-2026-12-26';
+const REDRAWN = ['boil-water', 'fish-float-bite', 'morse-sos', 'rabbit-jointing', 'solar-flow', 'sun-path-tilt', 'water-filter', 'yorkshire-rain-shadow']
+  .flatMap(n => [`/assets/media/anim-${n}.mp4`, `/assets/media/anim-${n}-poster.webp`])
+  .concat(['/assets/media/butcher-rabbit.webp', '/assets/media/fish-float-rig.webp', '/assets/media/power-offgrid-system.webp']);
 /* Install notes here which precache files this copy doesn't have (home.html is web-only). */
 const ABSENT_KEY = '/__precache-absent.json';
 
@@ -141,6 +147,9 @@ const PRECACHE = [
   '/assets/js/emergency.js',
   '/assets/js/calc.js',
   '/assets/js/model3d.js',
+  '/assets/js/globe.js',
+  '/assets/globe/earth.js',
+  '/assets/globe/still.webp',
   '/assets/js/media.js',
   '/assets/js/tools/morse-trainer.js',
   '/assets/js/tools/season-wheel.js',
@@ -310,9 +319,24 @@ self.addEventListener('install', event => {
     await Promise.all([worker(), worker(), worker(), worker()]);
     if (failed.length) throw new Error(`Could not save ${failed.length} file(s) for offline, e.g. ${failed[0]}`);
     await cache.put(ABSENT_KEY, new Response(JSON.stringify(absent), { headers: { 'Content-Type': 'application/json' } }));
+    await refreshRedrawn();
     await self.skipWaiting();
   })());
 });
+
+async function refreshRedrawn() {
+  const cache = await caches.open(MEDIA_CACHE);
+  if (await cache.match(REDRAWN_KEY)) return;
+  try {
+    await Promise.all(REDRAWN.map(async url => {
+      if (!await cache.match(url)) return;
+      const res = await fetch(url, { cache: 'reload' });
+      if (res.status !== 200) throw new Error(url);
+      await cache.put(url, res);
+    }));
+    await cache.put(REDRAWN_KEY, new Response(''));
+  } catch (e) {}                                   // offline part-way: the old pictures stay, and the next version tries again
+}
 
 async function broadcast(msg) {
   const clients = await self.clients.matchAll({ includeUncontrolled: true, type: 'window' });
@@ -388,6 +412,9 @@ self.addEventListener('fetch', event => {
 
   /* Book art (/book/) is online only: never kept in the offline caches, so a new plate shows on the next visit. */
   if (url.pathname.startsWith('/book/')) return;
+
+  /* The online book (/logbook/): large encrypted pages, online only, never kept in the offline caches. */
+  if (url.pathname.startsWith('/logbook')) return;
 
   /* serve.py proxies Ollama (/api/) and kiwix-serve (/kiwix/) on the same
      origin — live data that must never be cached (a cached /api/tags would

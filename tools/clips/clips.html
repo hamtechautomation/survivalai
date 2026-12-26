@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>Clip renderer</title>
+<style>@font-face{font-family:Inter;src:url(/assets/fonts/inter-latin-wght-normal.woff2);font-weight:100 900}body{margin:0;background:#000}</style>
+<canvas id="v"></canvas><script src="scenes.js"></script>
+<script>
+/* render.py opens this page; it draws every frame and posts it back. Open it yourself with #anim-boil-water to watch one. */
+(async () => {
+  const v = document.getElementById('v'), K = 4 / 3; v.width = W * K; v.height = H * K;
+  await Promise.all([500, 600, 700, 800].map(w => document.fonts.load(w + ' 15px Inter')));
+  c = v.getContext('2d', { willReadFrequently: true });
+  const draw = (fn, f, t) => { c.setTransform(K, 0, 0, K, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, W, H); fn(f, t); };
+  const watch = CLIPS[location.hash.slice(1)];
+  if (watch) return requestAnimationFrame(function go(ms) { const t = ms / 1000 % watch[0]; draw(watch[1], t / watch[0], t); requestAnimationFrame(go); });
+  const q = new URLSearchParams(location.search); if (!q.has('go')) return;
+  const send = (path, q8, type = 'image/jpeg') => new Promise(ok => v.toBlob(b => fetch(path, { method: 'POST', body: b }).then(ok), type, q8));
+  const only = (q.get('only') || '').split(',').filter(Boolean), sheet = +q.get('sheet');
+  for (const [name, [secs, fn, poster, stills]] of Object.entries(CLIPS)) {
+    if (only.length && !only.includes(name)) continue;
+    const n = sheet || Math.round(secs * 30);
+    for (let i = 0; i < n; i++) { const f = sheet ? (i + .5) / n : i / (n - 1); draw(fn, f, f * secs); await send(`/frame/${name}/${i}`, .96); }
+    if (!sheet) { draw(fn, poster, poster * secs); await send(`/still/${name}-poster`, .86, 'image/webp'); }
+    for (const [s, g] of Object.entries(stills)) { draw(g, 0, 0); await send(`/still/${s}`, .86, 'image/webp'); }
+    await fetch(`/done/${name}`, { method: 'POST', body: 'x' });
+  }
+  await fetch('/end', { method: 'POST', body: 'x' });
+})().catch(e => fetch('/fail', { method: 'POST', body: String(e && e.stack || e) }));
+</script>

@@ -70,9 +70,9 @@
     <p class="section-desc">Zoom into your area with no signal. The map is real OpenStreetMap data, kept in one file on this device and drawn in your browser, so it works with no internet and no map server. It runs on a Raspberry Pi or any simple web host. <strong>Prototype region: Northern England &amp; Yorkshire</strong> (Liverpool, Manchester, Leeds, Sheffield, York, Hull, Newcastle, the Dales, Moors and Lake District).</p>
   </div>
 
-  <div id="ll-globe" style="margin:.5rem auto 1.7rem"></div>
+  <div id="ll-globe" style="margin:.5rem auto 1.4rem"></div>
   <script src="assets/js/globe.js"></script>
-  <script>LastLightGlobe('#ll-globe',{mode:'intro-drag', caption:'drag to spin — then download a map of anywhere on it'});</script>
+  <script>LastLightGlobe('#ll-globe',{caption:'Drag to turn it. You can download a map of anywhere on it.'});</script>
 
   <div class="map-controls">
     <label style="font-size:.8rem;color:var(--text-2)">Region
@@ -134,7 +134,7 @@
   <h2>Add more regions</h2>
   <p style="font-size:.85rem;color:var(--text-2)">Run <code>sh extract-map.sh "Region Name" minLon minLat maxLon maxLat [maxzoom]</code> to carve any area of the world out of the global map into its own small file. Example — Greater London:</p>
   <pre style="font-size:.8rem"><code>sh extract-map.sh london -0.55 51.25 0.30 51.70 14</code></pre>
-  <p style="font-size:.78rem;color:var(--text-3)">Map data © OpenStreetMap contributors (ODbL). Rendered with Leaflet + protomaps-leaflet, both bundled — nothing is fetched from the internet.</p>
+  <p style="font-size:.78rem;color:var(--text-3)">Map data © OpenStreetMap contributors (ODbL). Rendered with Leaflet + protomaps-leaflet, both bundled — nothing is fetched from the internet. Globe: NASA Black Marble 2016.</p>
 
   <nav class="section-pagination no-print" aria-label="Section navigation">
     <a href="expansion.html" class="pagination-btn pagination-prev">← Expansion Library</a>

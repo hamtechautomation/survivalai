@@ -1,162 +1,219 @@
-/* The Last Light — cinematic + draggable night-Earth globe.
-   Usage: LastLightGlobe('#el', { mode:'loop' | 'intro-drag', base:'assets/globe/' }) */
+/* The Last Light: a night-side Earth you can turn. LastLightGlobe('#el', { caption: '…' })
+   It plays one short story (strike, blackout, the last light over the UK, recovery), then turns slowly.
+   Dragging it at any moment ends the story. A sphere drawn in one WebGL2 shader from NASA's night-lights map
+   (assets/globe/earth.js); without WebGL2 a still picture shows instead. The whole story is a function of
+   one clock (story(t)), so it can stop off screen and carry on. */
 (function () {
-  var CSS = `
-  .llg{position:relative;width:100%;max-width:340px;aspect-ratio:1/1;margin:0 auto;overflow:visible;
-    touch-action:pan-y;user-select:none;-webkit-user-select:none}
-  .llg.drag{cursor:grab}.llg.drag.dragging{cursor:grabbing}
-  .llg img{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none;pointer-events:none}
-  .llg .llg-dark,.llg .llg-relit{opacity:0}
-  .llg .llg-flash{position:absolute;inset:-10%;border-radius:50%;pointer-events:none;opacity:0;mix-blend-mode:screen}
-  .llg .llg-shock{position:absolute;border:2px solid rgba(230,240,255,.9);border-radius:50%;
-    transform:translate(-50%,-50%) scale(0);opacity:0;pointer-events:none;width:40px;height:40px}
-  .llg .llg-missile{position:absolute;width:2px;height:26px;border-radius:2px;pointer-events:none;opacity:0;
-    background:linear-gradient(180deg,rgba(255,255,255,0),#eef4ff);
-    box-shadow:0 0 6px #cfe4ff;transform-origin:center}
-  .llg .llg-last{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;opacity:0;
-    transform:translate(-50%,-50%);background:radial-gradient(circle,#fff 0%,#ffe6a0 45%,rgba(255,220,140,0) 72%);
-    box-shadow:0 0 10px 4px rgba(255,220,140,.8)}
-  .llg .llg-cap{position:absolute;left:0;right:0;bottom:-26px;text-align:center;font-family:ui-monospace,monospace;
-    font-size:.72rem;color:#4d6048;opacity:0;transition:opacity .6s}
-  .llg.shake{animation:llg-shake .5s ease}
-  @keyframes llg-shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-3px,2px)}40%{transform:translate(3px,-2px)}
-    60%{transform:translate(-2px,-1px)}80%{transform:translate(2px,1px)}}
-  @keyframes llg-pulse{0%,100%{opacity:.85;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}}
-  @keyframes llg-flicker{0%{opacity:0}8%{opacity:.9}12%{opacity:.08}20%{opacity:1}26%{opacity:.12}34%{opacity:.85}42%{opacity:.25}52%{opacity:1}64%{opacity:.5}100%{opacity:1}}
-  @media(prefers-reduced-motion:reduce){.llg *{animation:none!important}}
-  `;
-  var injected = false;
-  function inject() { if (injected) return; injected = true;
-    var s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); }
-  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  'use strict';
+  var BASE = document.currentScript.src.replace(/js\/globe\.js.*$/, 'globe/');
+  var CSS = '.llg{position:relative;width:min(100%,460px);margin:0 auto;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}' +
+    '.llg.dragging{cursor:grabbing}.llg:focus-visible{outline:2px solid var(--amber,#e2b04a);outline-offset:4px;border-radius:8px}' +
+    '.llg-box{position:relative;aspect-ratio:1/1}.llg-box>*{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}' +
+    '.llg-box canvas{opacity:0;transition:opacity .5s}.llg.ready .llg-box canvas{opacity:1}.llg.ready .llg-box img{visibility:hidden}' +
+    '.llg-cap{margin:0;text-align:center;font-size:.85rem;color:var(--text-2,#9fb0a5)}';
+  var VS = '#version 300 es\nin vec2 p;out vec2 q;void main(){q=p;gl_Position=vec4(p,0.,1.);}';
+  var FS = `#version 300 es
+precision highp float;
+in vec2 q; out vec4 o;
+uniform sampler2D map; uniform mat3 rot; uniform vec3 strike, uk;
+uniform float px, t, dark, relit, shock, shockA, flash, ember, last;
+const float R = .80, PI = 3.14159265;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float lights(vec2 uv, float lod){ return textureLod(map, vec2(uv.x, uv.y * .66667), lod).r; }
+void main(){
+  vec2 s = q / R; float r = length(s), aa = 1.5 * px / R;
+  float disc = 1. - smoothstep(1. - aa, 1. + aa, r);
+  /* the sun is just behind the right-hand edge, so the air glows more on that side */
+  float side = .35 + .65 * smoothstep(-1., 1., dot(normalize(q + 1e-5), normalize(vec2(.85, .5))));
+  float air = exp(-max(r - 1., 0.) * 15.) * side * smoothstep(1.25, 1.05, r);
+  vec3 sky = vec3(.22, .52, .95), col = vec3(0.);
+  if (r < 1. + aa) {
+    vec3 n = vec3(s, sqrt(max(0., 1. - r * r))), w = rot * n;
+    vec2 uv = vec2(atan(w.x, w.z) / (2. * PI) + .5, .5 - asin(clamp(w.y, -1., 1.)) / PI);
+    float lod = max(0., log2(3072. * px / (2. * PI * R) / sqrt(max(n.z, .05))));
+    float land = textureLod(map, vec2(uv.x * .5, clamp(uv.y, .002, .998) * .33333 + .66667), max(0., lod - 1.)).r;
+    float isLand = smoothstep(.015, .06, land), up = n.z;
+    col = mix(vec3(.010, .028, .062), vec3(.040, .070, .092) + vec3(.11, .14, .16) * land, isLand) * (.45 + .55 * up);
+    /* each patch of lights fails a little before or after the front reaches it, and stutters as it goes */
+    float jit = hash(floor(uv * vec2(420., 210.))), away = acos(clamp(dot(w, strike), -1., 1.));
+    float gap = away - dark + (jit - .5) * .22;
+    float on = smoothstep(-.02, .02, gap);
+    on = max(on, step(.6, fract(jit * 7. + t * 9.)) * smoothstep(-.16, 0., gap) * .8);
+    float back = relit - acos(clamp(dot(w, uk), -1., 1.)) + (jit - .5) * .30;
+    on = max(on, smoothstep(0., .10, back) * mix(step(.35, fract(jit * 5. + t * 7.)), 1., smoothstep(.1, .3, back)));
+    float l = lights(uv, lod), halo = lights(uv, lod + 2.5) * .9 + lights(uv, lod + 4.) * .8;
+    vec3 warm = mix(vec3(1., .58, .22), vec3(1., .92, .74), smoothstep(.15, .9, l));
+    col += (warm * l * 1.35 + vec3(1., .55, .2) * halo * .55) * on * smoothstep(0., .35, up);
+    /* strike: ring over the ground, glare, then an ember that cools */
+    float ring = exp(-pow((away - shock) / .035, 2.)) + .35 * exp(-pow((away - shock + .07) / .09, 2.));
+    col += vec3(.80, .90, 1.) * ring * shockA;
+    col += vec3(1., .97, .90) * flash * (exp(-away * 5.) * 1.6 + .10);
+    col += vec3(1., .36, .08) * ember * exp(-pow(away / .055, 2.));
+    /* the last light */
+    float du = acos(clamp(dot(w, uk), -1., 1.));
+    col += (vec3(1., .95, .80) * exp(-pow(du / .018, 2.)) * 1.4 + vec3(1., .72, .32) * exp(-du * 16.) * .75) * last;
+    float rim = pow(1. - up, 3.2);
+    col = mix(col, sky * (.35 + .75 * side), rim * .85);
+  }
+  float a = max(disc, air * .85);
+  o = vec4(mix(sky * air * .85, col, disc), a);
+}`;
+  var RAD = Math.PI / 180, UK = [53.5, -1.8], STRIKE = [33, 42], END = 13.4;
+  var vec = function (p) { var a = p[0] * RAD, b = p[1] * RAD; return [Math.cos(a) * Math.sin(b), Math.sin(a), Math.cos(a) * Math.cos(b)]; };
+  var clamp = function (v) { return Math.max(0, Math.min(1, v)); };
+  var ease = function (v) { v = clamp(v); return v * v * v * (v * (v * 6 - 15) + 10); };
+  var part = function (t, a, b) { return clamp((t - a) / (b - a)); };
+
+  /* Everything that happens, at second t. Angles in degrees, distances over the ground in radians. */
+  function story(t) {
+    var hit = t - 4.5, wake = t - 7.9, front = 3.5 * (1 - Math.exp(-hit * .66));   // the lights go out where the ring passes
+    return {
+      lat: 14 + 14 * ease(part(t, 0, 3.6)) + 8 * ease(part(t, 6.4, 8.6)),
+      lon: 165 - 137 * ease(part(t, -1.2, 3.8)) - 18 * ease(part(t, 6.2, 8.8)),
+      missile: part(t, 3.1, 4.5),
+      flash: hit < 0 ? 0 : Math.exp(-hit * 3.2),
+      shock: hit < 0 ? 0 : front, shockA: hit < 0 ? 0 : .9 * Math.exp(-hit * 1.25),
+      ember: hit < 0 ? 0 : 1.5 * Math.exp(-hit * .9),
+      dark: hit < 0 ? -1 : front - .06,
+      last: wake < 0 ? 0 : (wake < .8 ? [0, .9, .1, .2, 1, .15, .7, .3][Math.floor(wake * 10) % 8] : .92 + .18 * Math.sin((wake - .8) * 3.2)) * (1 - ease(part(t, 11.2, 13))),
+      relit: t < 9.6 ? -1 : 3.6 * ease(part(t, 9.2, 13.4))
+    };
+  }
+  var CALM = { missile: 0, flash: 0, shock: 0, shockA: 0, ember: 0, dark: -1, last: 0, relit: -1 };
 
   window.LastLightGlobe = function (sel, opts) {
-    opts = opts || {};
-    var el = typeof sel === 'string' ? document.querySelector(sel) : sel;
-    if (!el) return;
-    inject();
-    var base = opts.base || 'assets/globe/';
-    var N = 48, K = opts.impactFrame != null ? opts.impactFrame : 0;   // frame facing the strike hemisphere
-    var lx = opts.lastLight ? opts.lastLight[0] : 0.489, ly = opts.lastLight ? opts.lastLight[1] : 0.309;  // the UK — the surviving light
-    var ix = opts.impact ? opts.impact[0] : 0.75, iy = opts.impact ? opts.impact[1] : 0.43;                // Middle East — where the nuke strikes
-    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
+    var el = document.querySelector(sel); if (!el) return;
+    var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     el.classList.add('llg');
-    var srcs = []; for (var i = 0; i < N; i++) { var p = base + 'f' + (i < 10 ? '0' + i : i) + '.jpg'; srcs.push(p); var im = new Image(); im.src = p; }
-    var darkSrc = base + 'dark' + (K < 10 ? '0' + K : K) + '.jpg';
-    new Image().src = darkSrc;
+    el.innerHTML = '<div class="llg-box"><img src="' + BASE + 'still.webp" width="920" height="920" alt="Earth at night, with real city lights on the continents"></div>' +
+      (opts && opts.caption ? '<p class="llg-cap">' + opts.caption + '</p>' : '');
+    var box = el.firstChild, cv = document.createElement('canvas'), top = document.createElement('canvas');
+    var gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false });
+    if (!gl) { el.style.cursor = 'default'; return; }
+    box.append(cv, top);
+    var c2 = top.getContext('2d'), U = {}, S = vec(STRIKE), K = vec(UK), size = 0, dpr = 1;
+    /* The warhead: a curve from far out over the southern ocean, falling onto the strike point. */
+    var FROM = vec([-34, 88]).map(function (v) { return v * 1.9; }), MID = vec([14, 78]).map(function (v) { return v * 1.75; });
+    var path = function (u) { return S.map(function (v, i) { return (1 - u) * (1 - u) * FROM[i] + 2 * u * (1 - u) * MID[i] + u * u * v; }); };
 
-    el.innerHTML =
-      '<img class="llg-lit" src="' + srcs[0] + '" alt="Night-time Earth with real city lights on the continents">' +
-      '<img class="llg-lit2" src="' + srcs[1] + '" alt="" style="opacity:0">' +
-      '<img class="llg-dark" src="' + darkSrc + '" alt="">' +
-      '<img class="llg-relit" src="' + srcs[K] + '" alt="">' +
-      '<div class="llg-flash"></div><div class="llg-shock"></div><div class="llg-missile"></div>' +
-      '<div class="llg-last"></div>' + (opts.caption ? '<div class="llg-cap">' + opts.caption + '</div>' : '');
-    var litA = el.querySelector('.llg-lit'), litB = el.querySelector('.llg-lit2'), dark = el.querySelector('.llg-dark'),
-        relit = el.querySelector('.llg-relit'), flash = el.querySelector('.llg-flash'),
-        shock = el.querySelector('.llg-shock'), missile = el.querySelector('.llg-missile'),
-        last = el.querySelector('.llg-last'), cap = el.querySelector('.llg-cap');
-
-    function pt(fx, fy) { var w = el.clientWidth || 320, h = el.clientHeight || w; return { w: w, h: h, x: fx * w, y: fy * h }; }
-    function ipt() { return pt(ix, iy); }   // impact — Middle East
-    function lpt() { return pt(lx, ly); }   // last light — UK
-    function placePoint() {
-      var ip = ipt(), lp = lpt();
-      shock.style.left = ip.x + 'px'; shock.style.top = ip.y + 'px';                 // shockwave centred on the strike
-      last.style.left = lp.x + 'px'; last.style.top = lp.y + 'px';                    // the surviving light over the UK
-      flash.style.background = 'radial-gradient(circle at ' + (ix*100) + '% ' + (iy*100) + '%, #ffffff 0%, #dfe9ff 22%, rgba(200,220,255,0) 55%)';
-      relit.style.clipPath = 'circle(0px at ' + lp.x + 'px ' + lp.y + 'px)'; }        // recovery ripples out from the UK
-    placePoint(); window.addEventListener('resize', placePoint);
-
-    // ── frame spinner ──
-    // fractional frame with a cross-fade between the two nearest frames → continuous, non-stepping rotation
-    var ia = -1, ib = -1;
-    function show(p) { var f = ((p % N) + N) % N, i0 = Math.floor(f), frac = f - i0, i1 = (i0 + 1) % N;
-      if (i0 !== ia) { litA.src = srcs[i0]; ia = i0; }
-      if (i1 !== ib) { litB.src = srcs[i1]; ib = i1; }
-      litB.style.opacity = frac; }
-    var spinning = false, vel = 6, lastT = performance.now(), pos = 0;
-    function raf(t) { var dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
-      if (spinning && !reduce) { pos += vel * dt; show(pos); } requestAnimationFrame(raf); }
-    requestAnimationFrame(raf);
-
-    function easeTo(target, ms) { return new Promise(function (res) {
-      var start = pos % N, delta = ((target - (start % N)) % N + N) % N; if (delta > N/2) delta -= N;
-      var t0 = performance.now();
-      (function step() { var k = Math.min(1, (performance.now() - t0) / ms); var e = 1 - Math.pow(1 - k, 3);
-        pos = start + delta * e; show(pos); if (k < 1) requestAnimationFrame(step); else { pos = target; show(pos); res(); } })();
-    }); }
-
-    // ── the cinematic ──
-    function resetOverlays() { dark.style.transition = 'none'; dark.style.opacity = 0; dark.style.clipPath = 'none';
-      relit.style.transition = 'none'; relit.style.opacity = 0; placePoint();
-      last.style.transition = 'none'; last.style.opacity = 0; last.style.animation = 'none';
-      flash.style.opacity = 0; shock.style.opacity = 0; shock.style.transform = 'translate(-50%,-50%) scale(0)';
-      missile.style.opacity = 0; if (cap) cap.style.opacity = 0; }
-
-    async function cinematic() {
-      resetOverlays();
-      spinning = true; pos = 0; show(0);
-      await sleep(3000);
-      spinning = false; await easeTo(K, 800);                       // ease onto the impact face
-      // incoming missile → the Middle East strike point
-      var ip = ipt();
-      missile.style.transition = 'none';
-      missile.style.left = (ip.x + 70) + 'px'; missile.style.top = (ip.y - 150) + 'px';
-      missile.style.transform = 'rotate(28deg)'; missile.style.opacity = 1; await sleep(30);
-      missile.style.transition = 'left .55s cubic-bezier(.5,0,1,1), top .55s cubic-bezier(.5,0,1,1)';
-      missile.style.left = ip.x + 'px'; missile.style.top = ip.y + 'px'; await sleep(560);
-      missile.style.opacity = 0;
-      // IMPACT — the flash, and darkness races outward from ground zero
-      flash.style.transition = 'opacity .12s'; flash.style.opacity = 1; el.classList.add('shake');
-      var rad = Math.max(ip.w, ip.h) * 1.75;
-      shock.style.transition = 'transform .85s ease-out, opacity .85s ease-out';
-      shock.style.opacity = .9; shock.style.transform = 'translate(-50%,-50%) scale(6)';
-      // blackout tracks the blast: instant black at the detonation, spreading out to kill every light
-      dark.style.transition = 'none'; dark.style.opacity = 1;
-      dark.style.clipPath = 'circle(0px at ' + ip.x + 'px ' + ip.y + 'px)';
-      void dark.offsetWidth;                                        // commit the zero-radius start
-      dark.style.transition = 'clip-path .85s ease-out';
-      dark.style.clipPath = 'circle(' + rad + 'px at ' + ip.x + 'px ' + ip.y + 'px)';
-      await sleep(160); flash.style.transition = 'opacity .5s'; flash.style.opacity = 0;
-      await sleep(700); el.classList.remove('shake'); shock.style.opacity = 0;
-      // DARKNESS — a beat of total black once the wave has passed
-      await sleep(550);
-      // THE LAST LIGHT — flickers on over the UK
-      last.style.transition = 'none'; last.style.animation = 'llg-flicker .9s ease-out forwards';
-      await sleep(950);
-      last.style.opacity = 1; last.style.animation = 'llg-pulse 2.4s ease-in-out infinite';
-      if (cap) cap.style.opacity = 1;
-      await sleep(1500);
-      // RECOVERY — the other lights slowly come back, rippling out from the UK
-      var lp = lpt();
-      relit.style.opacity = 1;
-      relit.style.transition = 'clip-path 2.6s ease-in-out';
-      var r = Math.max(lp.w, lp.h) * 1.6;
-      relit.style.clipPath = 'circle(' + r + 'px at ' + lp.x + 'px ' + lp.y + 'px)';
-      await sleep(2600);
-      last.style.transition = 'opacity .8s'; last.style.opacity = 0; last.style.animation = 'none';
-      await sleep(1100);
+    function setup(img) {
+      var sh = function (type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+      var pr = gl.createProgram();
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { if (!gl.isContextLost()) console.error('globe:', gl.getProgramInfoLog(pr)); return false; }
+      gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      var loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      ['rot', 'strike', 'uk', 'px', 't', 'dark', 'relit', 'shock', 'shockA', 'flash', 'ember', 'last'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, img);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.uniform3fv(U.strike, S); gl.uniform3fv(U.uk, K);
+      return true;
     }
 
-    // ── drag mode ──
-    function enableDrag() {
-      resetOverlays(); el.classList.add('drag'); spinning = true; vel = 6;
-      var PXPF = 9, dragging = false, lastX = 0, lt = 0;
-      function gx(e) { return e.clientX != null ? e.clientX : ((e.touches && e.touches[0]) ? e.touches[0].clientX : 0); }
-      // momentum handled by the same raf via vel decay
-      // momentum always decays toward a gentle FORWARD spin — the globe never coasts or idles backward
-      var decay = function (t) { var dt = Math.min(.05,(t-lastT)/1000);
-        if (!dragging && !reduce) { if (vel>6) vel=Math.max(6,vel-26*dt); else vel+=(6-vel)*Math.min(1,dt*2.5); if (vel<0) vel=0; } requestAnimationFrame(decay); };
-      requestAnimationFrame(decay);
-      el.addEventListener('pointerdown', function (e) { dragging = true; spinning = false; el.classList.add('dragging'); lastX = gx(e); lt = performance.now(); try { el.setPointerCapture(e.pointerId); } catch (_) {} });
-      window.addEventListener('pointermove', function (e) { if (!dragging) return; var nx = gx(e), now = performance.now(), dx = nx - lastX, dt = (now - lt) / 1000 || .016; pos += dx / PXPF; vel = (dx / PXPF) / dt; show(pos); lastX = nx; lt = now; });
-      window.addEventListener('pointerup', function () { if (!dragging) return; dragging = false; el.classList.remove('dragging'); vel = Math.max(6, vel); spinning = true; });
-    }
+    var lat = 28, lon = 28, clock = 0, telling = !still, spin = 0, tip = 0, hurry = 0, visible = true, drag = null, raf = 0, was = 0, now = CALM;
 
-    if (reduce) { show(K); if (cap) cap.style.opacity = 1; if (opts.mode === 'intro-drag') enableDrag(); return; }
-    if (opts.mode === 'intro-drag') { cinematic().then(enableDrag); }
-    else { (async function loop() { while (true) { await cinematic(); } })(); }
+    function draw() {
+      var a = lat * RAD, b = lon * RAD, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+      var X = [cb, 0, -sb], Y = [-sa * sb, ca, -sa * cb], Z = [ca * sb, sa, ca * cb];      // the screen's right, up and towards you, on the Earth
+      gl.viewport(0, 0, size, size);
+      gl.uniformMatrix3fv(U.rot, false, X.concat(Y, Z));
+      gl.uniform1f(U.px, 2 / size); gl.uniform1f(U.t, clock);
+      ['dark', 'relit', 'shock', 'shockA', 'flash', 'ember', 'last'].forEach(function (n) { gl.uniform1f(U[n], now[n]); });
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      c2.clearRect(0, 0, size, size);
+      if (now.missile > 0 && now.missile < 1) {
+        var dot = function (p, q) { return p[0] * q[0] + p[1] * q[1] + p[2] * q[2]; };
+        var u1 = Math.pow(now.missile, 1.5), prev = null;
+        c2.lineCap = 'round'; c2.globalCompositeOperation = 'lighter';
+        for (var i = 0; i <= 44; i++) {
+          var u = u1 - .42 * (1 - i / 44); if (u < 0) continue;
+          var p = path(u), x = dot(p, X), y = dot(p, Y), hid = dot(p, Z) < 0 && x * x + y * y < 1;
+          var pt = hid ? null : [size / 2 * (1 + x * .8), size / 2 * (1 - y * .8)];
+          if (pt && prev) {
+            c2.strokeStyle = 'rgba(214,232,255,' + (Math.pow(i / 44, 2.2) * clamp((1 - Math.max(Math.abs(x), Math.abs(y)) * .8) * 6)).toFixed(3) + ')'; c2.lineWidth = dpr * (.4 + 2 * i / 44);
+            c2.beginPath(); c2.moveTo(prev[0], prev[1]); c2.lineTo(pt[0], pt[1]); c2.stroke();
+          }
+          prev = pt;
+        }
+        if (prev) {
+          c2.globalAlpha = clamp((1 - Math.max(Math.abs(2 * prev[0] / size - 1), Math.abs(2 * prev[1] / size - 1))) * 6);
+          var g = c2.createRadialGradient(prev[0], prev[1], 0, prev[0], prev[1], 9 * dpr);
+          g.addColorStop(0, '#fff'); g.addColorStop(.25, 'rgba(255,226,170,.8)'); g.addColorStop(1, 'rgba(255,180,90,0)');
+          c2.fillStyle = g; c2.beginPath(); c2.arc(prev[0], prev[1], 9 * dpr, 0, 7); c2.fill(); c2.globalAlpha = 1;
+        }
+      }
+    }
+    function frame(ms) {
+      raf = 0;
+      var dt = Math.min(.05, (ms - was) / 1000 || 0); was = ms;
+      if (telling) {
+        clock += dt; now = story(clock); lat = now.lat; lon = now.lon;
+        if (clock >= END) { telling = false; now = CALM; }
+      } else {
+        clock += dt;
+        if (hurry > 0) { hurry = Math.max(0, hurry - dt * 2.5); now = hurry ? Object.assign({}, now, { relit: 3.6 * (1 - hurry), missile: 0, last: 0, flash: 0, shockA: 0, ember: 0 }) : CALM; }
+        if (!drag) {
+          var rest = still ? 0 : -7, k = 1 - Math.exp(-dt * 1.8);          // degrees a second; the ground moves left to right, as it does from orbit
+          spin += (rest - spin) * k; tip -= tip * k * 2;
+          lon += spin * dt; lat = Math.max(-75, Math.min(75, lat + tip * dt));
+          if (!still) lat += (22 - lat) * dt * .12;
+        }
+      }
+      draw();
+      if (visible && (!still || drag || hurry || Math.abs(spin) > .2 || Math.abs(tip) > .2)) go();
+    }
+    function go() { if (!raf && size) raf = requestAnimationFrame(frame); }
+    function wake() { was = performance.now(); go(); }
+    function resize() {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      var s = Math.round(box.clientWidth * dpr); if (!s || s === size) return;
+      size = cv.width = cv.height = top.width = top.height = s; draw(); go();
+    }
+    function stopStory() { if (telling) { telling = false; hurry = now.dark > -1 ? 1 : 0; if (!hurry) now = CALM; } }
+
+    el.addEventListener('pointerdown', function (e) {
+      if (!size || e.button) return;
+      stopStory(); spin = tip = 0; drag = { x: e.clientX, y: e.clientY, t: performance.now() };
+      el.setPointerCapture(e.pointerId); el.classList.add('dragging'); wake();
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var t = performance.now(), dt = Math.max(.008, (t - drag.t) / 1000), deg = 57.3 / (box.clientWidth * .4);
+      var dx = -(e.clientX - drag.x) * deg, dy = e.pointerType === 'mouse' ? (e.clientY - drag.y) * deg : 0;   // on touch, up and down scrolls the page
+      lon += dx; lat = Math.max(-75, Math.min(75, lat + dy));
+      spin = spin * .6 + dx / dt * .4; tip = tip * .6 + dy / dt * .4;
+      drag = { x: e.clientX, y: e.clientY, t: t };
+    });
+    var drop = function () { if (!drag) return; if (performance.now() - drag.t > 90) spin = tip = 0; spin = Math.max(-400, Math.min(400, spin)); drag = null; el.classList.remove('dragging'); wake(); };
+    el.addEventListener('pointerup', drop); el.addEventListener('pointercancel', drop);
+    el.addEventListener('keydown', function (e) {
+      var d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!d || !size) return;
+      e.preventDefault(); stopStory(); if (still) { lon += d * 12; } else spin = d * 60; wake();
+    });
+
+    var s = document.createElement('script'); s.src = BASE + 'earth.js';
+    s.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        if (!setup(img)) { cv.remove(); top.remove(); return; }
+        cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); size = 0; el.classList.remove('ready'); });
+        cv.addEventListener('webglcontextrestored', function () { if (setup(img)) { resize(); el.classList.add('ready'); } });
+        el.tabIndex = 0; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Globe of the Earth at night. Left and right arrow keys turn it.');
+        if (!still) { now = story(0); lat = now.lat; lon = now.lon; }
+        resize(); el.classList.add('ready');
+        new ResizeObserver(resize).observe(box);
+        new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) wake(); }).observe(el);
+      };
+      img.src = window.LL_EARTH;
+    };
+    document.head.appendChild(s);
+    /* for making still.webp and for tests: show second t of the story, or a calm view */
+    el._globe = { at: function (t, a, b) { telling = false; still = true; clock = t || 0; now = t == null ? CALM : story(t); lat = a != null ? a : now.lat; lon = b != null ? b : now.lon; draw(); } };
   };
 })();

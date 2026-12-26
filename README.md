@@ -44,7 +44,7 @@ The content is broad and AI-assisted, and the **medical material has not yet bee
 ```bash
 sh make-usb.sh /Volumes/MYUSB           # macOS
 sh make-usb.sh /media/$USER/MYUSB       # Linux
-sh make-usb.sh /Volumes/MYUSB --lite    # app only, ~15 MB (no PDFs/maps/AI index)
+sh make-usb.sh /Volumes/MYUSB --lite    # app only, ~19 MB (no PDFs/maps/AI index)
 ```
 
 It copies the guide, then **re-reads every byte on the stick** against fresh
@@ -488,7 +488,7 @@ On supported browsers (Chrome, Edge, Safari iOS), the guide can be installed as 
 
 ## Expanding the Library — Wikipedia, Gutenberg & Maps
 
-The guide app itself is small (~15 MB, most of it pictures); with the ~30 MB AI index it still fits anywhere. When you
+The guide app itself is small (~19 MB, most of it pictures); with the ~30 MB AI index it still fits anywhere. When you
 have internet, the **Expansion Library** (`expansion.html`) turns it into a
 launchpad for the rest of recorded knowledge — all read **offline** afterwards:
 
@@ -690,7 +690,7 @@ All icons are inline SVG strings defined in `assets/js/app.js` (`window.ICONS`).
 
 - **Code** (HTML/CSS/JS, scripts, infra templates): **MIT** (`LICENSE-CODE`)
 - **Content** (the written survival/reference material): **Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)**
-- **Bundled books/data**: retain their own licenses (public domain or CC); the Hesperian guides are CC BY-SA non-commercial — keep them free.
+- **Bundled books/data**: retain their own licenses (public domain or CC); the Hesperian guides may be shared only free or at cost, not for profit; commercial use needs Hesperian's permission.
 
 You are free to share and adapt the content for any purpose, even commercially, as long as you give attribution and distribute your contributions under the same license.
 
@@ -705,4 +705,4 @@ You are free to share and adapt the content for any purpose, even commercially, 
 ---
 
 *Bunker Bot — v1.4 — November 2026*  
-*Lite app ~15 MB · full bundle (33 PDFs + AI index + a regional map) ~600 MB · fits any pen drive — and expands to all of Wikipedia, Gutenberg and world maps on demand.*
+*Lite app ~19 MB · full bundle (33 PDFs + AI index + a regional map) ~620 MB · fits any pen drive — and expands to all of Wikipedia, Gutenberg and world maps on demand.*

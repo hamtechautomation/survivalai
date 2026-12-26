@@ -85,11 +85,12 @@ EXCLUDES="--exclude .git/* --exclude .claude/* --exclude .superpowers/* --exclud
   --exclude infra/* --exclude marketing/* --exclude LICENSE* --exclude pmtiles \
   --exclude .github/* --exclude tests/* --exclude tools/* \
   --exclude __pycache__/* --exclude */__pycache__/* \
-  --exclude BunkerBot_Local_Kit/* --exclude p/*"
+  --exclude BunkerBot_Local_Kit/* --exclude p/* --exclude logbook --exclude logbook/*"
 # No book/ here (deploying without the kit): leave the live book images alone rather than --delete them.
 [ -d book ] || EXCLUDES="$EXCLUDES --exclude book/*"
 # BunkerBot_Local_Kit/ is the private book: never upload it. p/* are the book's QR landing pages, uploaded in
 # step 2b from the kit; excluding them here stops --delete from wiping them.
+# logbook/* is the online book (step 2c), also uploaded from the kit.
 
 echo "1/3  Syncing site to s3://$BUCKET (browsers 5 min, CloudFront until the next deploy)…"
 # Filenames are stable, so browsers must not keep them long: max-age=300 makes a browser re-check after
@@ -124,6 +125,23 @@ if [ -d "$QR" ]; then
   done
   echo "      uploaded $(ls "$QR"/*.html | wc -l | tr -d ' ') pages"
   set -f
+fi
+
+# The online book, free with the printed book: bunkerbot.co.uk/logbook/ asks for the codeword printed in the book.
+# Every page under logbook/book/ is encrypted with a key made from that codeword (kit: plate/online.py), so the
+# files are unreadable without it. Built in the kit with: cd plate && .venv/bin/python online.py   (codeword in plate/codeword.txt)
+OB=BunkerBot_Local_Kit/plate/online
+if [ -f "$OB/index.html" ]; then
+  if grep -rlq 'class="plate"' "$OB"; then echo "Online book: a page is not encrypted. Stopping."; exit 1; fi
+  echo "2c   Online book: $OB -> s3://$BUCKET/logbook/ (encrypted pages)…"
+  aws s3 sync "$OB" "s3://$BUCKET/logbook" --delete --exclude .DS_Store --exclude */.DS_Store \
+    --cache-control "public,max-age=300,s-maxage=31536000" >/dev/null || exit 1
+  # The bucket has no folder index, so the codeword page is also stored under the two addresses people will type:
+  # bunkerbot.co.uk/logbook and bunkerbot.co.uk/logbook/
+  for key in logbook logbook/; do
+    aws s3api put-object --bucket "$BUCKET" --key "$key" --body "$OB/index.html" --content-type "text/html; charset=utf-8" \
+      --cache-control "public,max-age=300,s-maxage=31536000" >/dev/null || exit 1
+  done
 fi
 
 echo "3/3  CloudFront invalidation…"
