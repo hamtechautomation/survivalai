@@ -202,7 +202,7 @@
     <h3>What it downloads</h3>
     <dl class="pack">
       <dt>The library</dt><dd><span data-fact="standard_mb">590</span> MB, saved to <code>~/last-light</code></dd>
-      <dt>An AI model</dt><dd><span data-fact="model_gb_pi">0.3–1.3</span> GB, chosen for the memory you have. <a href="#models">See which model</a>.</dd>
+      <dt>An AI model</dt><dd><span data-fact="model_gb_pi">0.3–2</span> GB, chosen for the memory you have. <a href="#models">See which model</a>.</dd>
       <dt>Ollama</dt><dd>The free program that runs the model</dd>
     </dl>
     <p class="note">The AI needs a 64-bit system. On a 32-bit install or a very small Pi the script skips it and says why; Bunker Bot then finds the right page in the books without writing an answer.</p>
@@ -281,7 +281,7 @@
     <p>A copy on a USB stick or pen drive works on any computer without installing anything. Keep one with your kit and another somewhere else.</p>
     <div class="row">
       <a class="btn btn-primary" href="https://bunkerbot.co.uk/downloads/last-light-survival-guide-standard.zip" download><span>Download the library (<span data-fact="standard_mb">590</span> MB)</span></a>
-      <a class="btn btn-outline" href="https://bunkerbot.co.uk/downloads/last-light-survival-guide-lite.zip" download><span>Guides only (<span data-fact="lite_mb">16</span> MB)</span></a>
+      <a class="btn btn-outline" href="https://bunkerbot.co.uk/downloads/last-light-survival-guide-lite.zip" download><span>Guides only (<span data-fact="lite_mb">18</span> MB)</span></a>
     </div>
     <ol class="num">
       <li><strong>Download</strong> the library. It saves as one <code>.zip</code> file.</li>
@@ -300,10 +300,10 @@
       <div class="tbl"><table>
         <thead><tr><th>Memory</th><th>Mac, Apple silicon</th><th>Mac, Intel</th><th>Windows PC</th><th>Raspberry Pi or Linux</th></tr></thead>
         <tbody>
-          <tr><td>32 GB or more</td><td><code>gemma4:26b</code></td><td><code>llama3.1:8b</code></td><td><code>gemma4:12b</code> with an NVIDIA card, <code>llama3.1:8b</code> without</td><td><code>llama3.2:1b</code></td></tr>
-          <tr><td>24 GB</td><td><code>qwen3-coder:30b</code></td><td><code>llama3.1:8b</code></td><td><code>gemma4:12b</code> with an NVIDIA card, <code>llama3.1:8b</code> without</td><td><code>llama3.2:1b</code></td></tr>
-          <tr><td>16 GB</td><td><code>gemma4:12b</code></td><td><code>llama3.1:8b</code></td><td><code>gemma4:12b</code> with an NVIDIA card, <code>llama3.1:8b</code> without</td><td><code>llama3.2:1b</code></td></tr>
-          <tr><td>8 GB</td><td><code>llama3.1:8b</code></td><td><code>llama3.1:8b</code></td><td><code>llama3.1:8b</code></td><td><code>llama3.2:1b</code></td></tr>
+          <tr><td>32 GB or more</td><td><code>gemma4:26b</code></td><td><code>llama3.1:8b</code></td><td><code>gemma4:12b</code> with an NVIDIA card, <code>llama3.1:8b</code> without</td><td><code>llama3.2:3b</code></td></tr>
+          <tr><td>24 GB</td><td><code>qwen3-coder:30b</code></td><td><code>llama3.1:8b</code></td><td><code>gemma4:12b</code> with an NVIDIA card, <code>llama3.1:8b</code> without</td><td><code>llama3.2:3b</code></td></tr>
+          <tr><td>16 GB</td><td><code>gemma4:12b</code></td><td><code>llama3.1:8b</code></td><td><code>gemma4:12b</code> with an NVIDIA card, <code>llama3.1:8b</code> without</td><td><code>llama3.2:3b</code></td></tr>
+          <tr><td>8 GB</td><td><code>llama3.1:8b</code></td><td><code>llama3.1:8b</code></td><td><code>llama3.1:8b</code></td><td><code>llama3.2:3b</code></td></tr>
           <tr><td>4 GB</td><td><code>qwen2.5:0.5b</code></td><td><code>llama3.2:1b</code></td><td><code>llama3.2:1b</code></td><td><code>llama3.2:1b</code></td></tr>
           <tr><td>2 GB</td><td><code>smollm2:135m</code></td><td><code>qwen2.5:0.5b</code></td><td><code>qwen2.5:0.5b</code></td><td><code>qwen2.5:0.5b</code></td></tr>
           <tr><td>Less</td><td><code>smollm2:135m</code></td><td><code>smollm2:135m</code></td><td><code>smollm2:135m</code></td><td><code>smollm2:135m</code>, or search only below about 0.5 GB</td></tr>
@@ -316,6 +316,7 @@
           <tr><td><code>qwen3-coder:30b</code></td><td>18.6 GB</td><td>Nearly as good, and much quicker</td></tr>
           <tr><td><code>gemma4:12b</code></td><td>8 GB</td><td>Safest answers in our tests</td></tr>
           <tr><td><code>llama3.1:8b</code></td><td>4.9 GB</td><td>Quicker, simpler answers. It made up some figures in testing</td></tr>
+          <tr><td><code>llama3.2:3b</code></td><td>2 GB</td><td>Simple answers. Can still get things wrong: check them against the guide</td></tr>
           <tr><td><code>llama3.2:1b</code></td><td>1.3 GB</td><td>Short, basic answers</td></tr>
           <tr><td><code>qwen2.5:0.5b</code></td><td>0.4 GB</td><td>Very basic</td></tr>
           <tr><td><code>smollm2:135m</code></td><td>0.3 GB</td><td>The least a model can do</td></tr>
@@ -429,7 +430,7 @@ powershell -ExecutionPolicy Bypass -File windows-setup.ps1</code></pre>
       <a href="https://buy.stripe.com/14A00lgJM72a1wNcES9Zm00">Support the project</a>
     </nav>
     <p class="footer-note">Payments show as HAMTECHAUTOMATION, the company behind Bunker Bot.</p>
-    <p class="footer-meta"><a href="https://creativecommons.org/licenses/by-sa/4.0/">Licence CC BY-SA 4.0</a>, except the book&rsquo;s images (&copy; the author, all rights reserved) &middot; v<span data-fact="version">1.5</span> &middot; <span data-fact="release_date">20 December 2026</span></p>
+    <p class="footer-meta"><a href="https://creativecommons.org/licenses/by-sa/4.0/">Licence CC BY-SA 4.0</a>, except the book&rsquo;s images (&copy; the author, all rights reserved) &middot; v<span data-fact="version">1.6</span> &middot; <span data-fact="release_date">30 December 2026</span></p>
   </div>
 </footer>
 <!-- site:footer:end -->

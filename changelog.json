@@ -1,7 +1,21 @@
 {
-  "version": "1.5.0",
-  "lastUpdated": "2026-12-20",
+  "version": "1.6.0",
+  "lastUpdated": "2026-12-30",
   "sections": [
+    {
+      "version": "1.6.0",
+      "date": "2026-12-30",
+      "title": "British English, UK units and safety advice",
+      "changes": [
+        "Every guide is in British English and uses UK units, products and prices; the rainwater and bleach calculators work in litres",
+        "UK petrol storage limits from HSE, UK fuel can and gas bottle colours, adder bite advice from the NHS, UK radio calling frequencies",
+        "A real 3D globe on the maps page, eight clips redrawn, and common questions on the home page",
+        "Fix: UK Benadryl is not diphenhydramine; the medicine tables now give the UK names (Nytol Original, Histergan)",
+        "Fix: yellow HEET is methanol, not ethanol; it is no longer listed as an ethanol fuel",
+        "Fix: the penicillin injection table in Where There Is No Dentist had lost a row in the scan, so Bunker Bot could not see it",
+        "Fix: one missing file no longer stops the site saving itself for offline use"
+      ]
+    },
     {
       "version": "1.5.0",
       "date": "2026-12-20",
@@ -70,9 +84,9 @@
       "changes": [
         "Fix: citations give the real PDF page (the index numbered passages, not pages); citation chips open the book at that page",
         "Hybrid search: keyword + semantic (nomic-embed-text), with keyword-only fallback",
-        "Scanned books OCR'd at index time \u2014 Nuclear War Survival Skills fully searchable (was 2 passages); Ranger Handbook, FEMA wood gas and canning tables readable",
+        "Scanned books OCR'd at index time — Nuclear War Survival Skills fully searchable (was 2 passages); Ranger Handbook, FEMA wood gas and canning tables readable",
         "Overlapping, sentence-aligned passages; contents pages dropped from the index",
-        "Grounding: passages beside the question, 6 passages, 8k context, temperature 0.3 \u2014 zero fabricated citations in testing",
+        "Grounding: passages beside the question, 6 passages, 8k context, temperature 0.3 — zero fabricated citations in testing",
         "serve.py: guide + Bunker Bot + Kiwix on one address for phones, LAN and Tailscale",
         "Answer-quality eval harness (docs/bunker-bot-eval)",
         "Model recommendations re-measured: gemma4:26b best answers (32 GB+), qwen3-coder:30b best balance on 24 GB, gemma4:12b for 16 GB; thinking off for chat (no better answers, 2.5 times slower)",

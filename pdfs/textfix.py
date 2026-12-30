@@ -49,6 +49,13 @@ _DENTIST = [
     (re.compile(r'(Children under 25 kg\.\s+)(?=tablets\s+\(500 mg\.\))'), r'\g<1>2 '),
     (re.compile(r'\(1 2 doses\)'), '(12 doses)'),
     (re.compile(r'\bch~ldren\b'), 'children'),
+    # p.176 injectable medicines table: the scan lost the age and weight bands and the whole crystalline penicillin
+    # dose row. Typed out from the page image, each dose beside its medicine and age.
+    (re.compile(r'INJECTABLE\s+(?:IEDICINES\s+)?(?=SUPPLIES|-).*?1\.\s+Dr?ocalne.*?(?:oncelday\s+oncelday\s+oncelday|2\.\s+crystalline.*?units per ml\s*(?:IEDICINES.*?oncelday\s+oncelday\s+oncelday)?)', re.S),
+     'INJECTABLE MEDICINES. 1. Procaine penicillin, bottle with 300,000 units per ml (200 bottles for 3 months, 4 in the kit). '
+     'Doses: adult (over 40 kg) 4 ml once/day; child 6-12 years old (22-39 kg) 2 ml once/day; child 1-6 years old (10-22 kg) 1 ml once/day. '
+     '2. Crystalline penicillin, bottle with 1,000,000 units per ml (50 bottles for 3 months, 1 in the kit). '
+     'Doses: adult (over 40 kg) 3 ml 4x/day; child 6-12 years old (22-39 kg) 1 1/2 ml 4x/day; child 1-6 years old (10-22 kg) 1/2 ml 4x/day.'),
 ]
 FIXES = {'where-there-is-no-dentist.pdf': _DENTIST}
 SOURCES = {'where-there-is-no-dentist.pdf': 'Where There Is No Dentist (Hesperian)'}
