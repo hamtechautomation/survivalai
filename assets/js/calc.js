@@ -31,7 +31,7 @@
       '<p class="calc-title">Fallout clock</p><p class="calc-sub">Drag the slider to see how fast fallout radiation fades. The numbers follow the 7-10 rule in the table above.</p>' +
       '<div class="calc-in">' +
         field(u + 'r', 'Reading 1 hour after the blast', '<input id="' + u + 'r" type="number" min="0.1" step="any" value="1000" inputmode="decimal"><span class="calc-u">R/hr</span>') +
-        field(u + 'pf', 'Where you are sheltering', select(u + 'pf', [[1, 'In the open (PF 1)'], [3, 'Wood house (PF 2–4)'], [10, 'Brick building (PF 10)'], [40, 'Concrete, centre (PF 20–50)'], [50, 'Basement (PF 10–100)'], [1000, 'Under 3 ft+ earth (PF 1,000+)']], 40)) +
+        field(u + 'pf', 'Where you are sheltering', select(u + 'pf', [[1, 'In the open (PF 1)'], [3, 'Wood house (PF 2–4)'], [10, 'Brick building (PF 10)'], [40, 'Concrete, centre (PF 20–50)'], [50, 'Basement (PF 10–100)'], [1000, 'Under 0.9 m+ earth (PF 1,000+)']], 40)) +
       '</div>' +
       '<label class="calc-slide" for="' + u + 't"><span class="calc-l">Time since the blast: <b data-o="tl">1 hour</b></span><input id="' + u + 't" type="range" min="0" max="1000" value="0" step="1"></label>' +
       '<svg class="calc-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Fallout dose rate against time since the blast, on log scales">' +
@@ -74,57 +74,54 @@
   /* ── Bleach dose for drinking water (EPA table, as on the page) ────────── */
   function bleach(box) {
     const u = 'bl' + (++uid);
-    // drops per US gallon for clear water, from the EPA table the page uses; one drop ≈ 1/16 mL
-    const STR = [['6', '5–6% (household)', 8], ['8.25', '8.25% (strong)', 6], ['1', '1% (diluted)', 40]];
+    // drops per litre for clear water, as in the page's table (EPA's 8, 6 and 40 a US gallon, rounded); one drop ≈ 1/16 mL
+    const STR = [['6', '5–6% (household)', 2], ['8.25', '8.25% (strong)', 1.5], ['1', '1% (diluted)', 10]];
     box.innerHTML =
       '<p class="calc-title">Bleach dose calculator</p><p class="calc-sub">Plain, unscented bleach only. Doses match the table above.</p>' +
       '<div class="calc-in">' +
-        field(u + 'v', 'How much water', '<input id="' + u + 'v" type="number" min="0" step="any" value="20" inputmode="decimal">' + select(u + 'u', [['L', 'litres'], ['gal', 'US gallons']], 'L')) +
+        field(u + 'v', 'How much water (litres)', '<input id="' + u + 'v" type="number" min="0" step="any" value="20" inputmode="decimal">') +
         field(u + 's', 'Bleach strength', select(u + 's', STR.map(([v, t]) => [v, t]), '6')) +
         field(u + 'c', 'The water is', select(u + 'c', [['1', 'Clear'], ['2', 'Cloudy (filter first)']], '1')) +
       '</div>' +
       '<div class="calc-drops" aria-hidden="true"></div>' +
       '<div class="calc-outs">' + out('drops', 'Add', 'calc-big') + out('ml', 'Or measure') + out('wait', 'Then wait') + '</div>' +
       '<p class="calc-note">After waiting it should smell faintly of chlorine. If not, dose again and wait 15 more minutes.</p>';
-    const v = $(box, '#' + u + 'v'), un = $(box, '#' + u + 'u'), s = $(box, '#' + u + 's'), c = $(box, '#' + u + 'c');
+    const v = $(box, '#' + u + 'v'), s = $(box, '#' + u + 's'), c = $(box, '#' + u + 'c');
     function draw() {
-      const gal = un.value === 'gal' ? num(v) : num(v) / 3.785;
       const per = STR.find(x => x[0] === s.value)[2] * +c.value;
-      const drops = gal * per, ml = drops / 16;
+      const drops = num(v) * per, ml = drops / 16;
       $(box, '[data-o=drops]').textContent = drops < 400 ? fmt(Math.ceil(drops), 0) + ' drops' : fmt(ml, ml < 10 ? 1 : 0) + ' mL';
       $(box, '[data-o=ml]').textContent = ml < 15 ? fmt(ml, 1) + ' mL (' + fmt(ml / 5, 2) + ' tsp)' : fmt(ml / 5, 1) + ' teaspoons (' + fmt(ml, 0) + ' mL)';
       $(box, '[data-o=wait]').textContent = c.value === '2' ? '30 min (60 if cold)' : '30 minutes';
       const n = Math.min(Math.ceil(drops), 40);
       $(box, '.calc-drops').innerHTML = Array.from({ length: n }, (_, i) => '<i style="--i:' + i + '"></i>').join('') + (drops > 40 ? '<b>+' + fmt(Math.ceil(drops) - 40, 0) + '</b>' : '');
     }
-    [v, un, s, c].forEach(e => e.addEventListener('input', draw)); draw();
+    [v, s, c].forEach(e => e.addEventListener('input', draw)); draw();
   }
 
-  /* ── Rainwater yield: area × rain × 0.623 gal (sq ft·in), × roof runoff ─── */
+  /* ── Rainwater yield: 1 mm on 1 m² is 1 litre, × roof runoff ─── */
   function rain(box) {
     const u = 'rw' + (++uid);
     box.innerHTML =
       '<p class="calc-title">Rainwater yield</p><p class="calc-sub">How much a roof collects, and how big a first-flush pipe it needs.</p>' +
       '<div class="calc-in">' +
-        field(u + 'a', 'Roof area (as seen from above)', '<input id="' + u + 'a" type="number" min="0" step="any" value="500" inputmode="decimal">' + select(u + 'au', [['ft', 'sq ft'], ['m', 'm²']], 'ft')) +
-        field(u + 'r', 'Rain', '<input id="' + u + 'r" type="number" min="0" step="any" value="1" inputmode="decimal">' + select(u + 'ru', [['in', 'inches'], ['mm', 'mm']], 'in')) +
+        field(u + 'a', 'Roof area in m²', '<input id="' + u + 'a" type="number" min="0" step="any" value="50" inputmode="decimal">', 'as seen from above') +
+        field(u + 'r', 'Rain in mm', '<input id="' + u + 'r" type="number" min="0" step="any" value="25" inputmode="decimal">') +
         field(u + 'k', 'Roof', select(u + 'k', [['1', 'Ideal (as in the formula above)'], ['0.9', 'Metal'], ['0.8', 'Clay or concrete tile'], ['0.75', 'Asphalt shingle']], '0.9'), 'some water always splashes off or soaks in') +
         field(u + 'p', 'People drinking from it', '<input id="' + u + 'p" type="number" min="1" step="1" value="4" inputmode="numeric">') +
       '</div>' +
       '<div class="calc-tank" aria-hidden="true"><i></i></div>' +
       '<div class="calc-outs">' + out('y', 'Collected', 'calc-big') + out('ff', 'First-flush pipe should hold') + out('days', 'Drinking water for') + '</div>';
-    const a = $(box, '#' + u + 'a'), au = $(box, '#' + u + 'au'), r = $(box, '#' + u + 'r'), ru = $(box, '#' + u + 'ru'), k = $(box, '#' + u + 'k'), p = $(box, '#' + u + 'p');
+    const a = $(box, '#' + u + 'a'), r = $(box, '#' + u + 'r'), k = $(box, '#' + u + 'k'), p = $(box, '#' + u + 'p');
     function draw() {
-      const sqft = au.value === 'm' ? num(a) * 10.764 : num(a), inch = ru.value === 'mm' ? num(r) / 25.4 : num(r);
-      const gal = sqft * inch * 0.623 * +k.value, L = gal * 3.785;
-      $(box, '[data-o=y]').textContent = fmt(gal, 0) + ' gal · ' + fmt(L, 0) + ' L';
-      const ffg = sqft / 1000 * 10;
-      $(box, '[data-o=ff]').textContent = fmt(ffg, 1) + ' gal · ' + fmt(ffg * 3.785, 0) + ' L';
-      const days = gal / Math.max(1, num(p));            // 1 gallon per person per day, the page's minimum
-      $(box, '[data-o=days]').textContent = fmt(days, 0) + ' days at 1 gal/person/day';
-      $(box, '.calc-tank i').style.setProperty('--f', Math.min(1, gal / 2000).toFixed(3));
+      const L = num(a) * num(r) * +k.value;
+      $(box, '[data-o=y]').textContent = fmt(L, 0) + ' litres';
+      $(box, '[data-o=ff]').textContent = fmt(num(a) * 0.4, 0) + ' litres';   // about 40 L per 100 m², as in the figure
+      const days = L / 4 / Math.max(1, num(p));          // 4 litres per person per day, the page's minimum
+      $(box, '[data-o=days]').textContent = fmt(days, 0) + ' days at 4 litres a person a day';
+      $(box, '.calc-tank i').style.setProperty('--f', Math.min(1, L / 7500).toFixed(3));
     }
-    [a, au, r, ru, k, p].forEach(e => e.addEventListener('input', draw)); draw();
+    [a, r, k, p].forEach(e => e.addEventListener('input', draw)); draw();
   }
 
   /* ── Solar sizing: the page's three steps ─────────────────────────────── */

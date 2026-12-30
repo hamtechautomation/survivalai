@@ -255,7 +255,7 @@ Python 3 standard library only — nothing to install. Runs on a Raspberry Pi.
 | Shelter & Construction | Expedient shelter, insulation, earthworks, roofing |
 | Communications | Ham radio, Morse code, signal mirrors, frequency reference |
 | Navigation & Maps | Celestial navigation, star charts, map reading, dead reckoning |
-| Security & Defense | Physical hardening, bug-out decision tree, threat assessment |
+| Security & Defence | Physical hardening, bug-out decision tree, threat assessment |
 | Prepping: Start Here | UK 72-hour advice, readiness ladder, power-cut timeline, budget plan, printable household plan, practice drills |
 | First 24 Hours | Step players for the first day of a power cut, flood, gas leak or CO alarm, water outage, evacuation, stuck in snow; also in Emergency mode |
 | The Prepped Home | Shut-offs, hidden water, warmth without the boiler, bucket toilet, medicines, Priority Services Register, grab bag |
@@ -290,11 +290,11 @@ Python 3 standard library only — nothing to install. Runs on a Raspberry Pi.
 | Climate & Regional | Zone-by-zone survival, UK foraging calendar, wild edibles |
 | British Regions | Hub map plus Yorkshire, Cumbria & the Lakes, Peak District, Wales and the Scottish Highlands: interactive maps, hazards, floods, rescue, local law |
 | Metallurgy | JABOD forge, blacksmithing, smelting, nail making |
-| Governance | Community organization, conflict resolution, resource allocation |
+| Governance | Community organisation, conflict resolution, resource allocation |
 | Psychology & Morale | Stress management, group dynamics, box breathing, grief |
 | Chemistry & Materials | Soap making, bleach production, fermentation chemistry |
 | Textiles & Clothing | Spinning, weaving, leather tanning, pattern cutting |
-| Vehicles & Transport | Fuel stabilization, EMP hardening, bicycle maintenance |
+| Vehicles & Transport | Fuel stabilisation, EMP hardening, bicycle maintenance |
 | Salvage, Rebuild & Fuel | Parts salvage & safe stripping, generator maintenance/rebuild, battery salvage (lead-acid, 18650), biodiesel, SVO, ethanol, wood gas |
 | Making Fuel | Biodiesel (with calculator), straight veg oil, ethanol, wood gas, biogas, charcoal, fuel storage |
 | Power Generation | Pedal generators, water wheels, wind, biogas, steam |
@@ -334,7 +334,7 @@ Progress is stored locally via `localStorage` and can be exported/imported as JS
 | Bug-Out Decision Tree | Structured stay/go decision with route assessment |
 | Radio Frequency Reference | Pre-loaded emergency frequencies by type |
 | Medication Reference | Dosing and storage guide for common emergency meds |
-| Antibiotic Dosing Calculator | Weight-based pediatric/adult dosing for 8 antibiotics, tablets/mL per dose |
+| Antibiotic Dosing Calculator | Weight-based paediatric/adult dosing for 8 antibiotics, tablets/mL per dose |
 | Survival Timer & Priorities | Rule of 3s + countdown timers (boil/bleach/CPR/tourniquet) with beep |
 | Celestial Latitude Finder | Latitude from Polaris or the noon sun — no GPS |
 | Firewood & Heating Estimator | Wood needed to heat a space (lb/day, cords) |

@@ -173,7 +173,7 @@
     { id: 'shelter',               href: 'sections/shelter.html',                   icon: ICONS.shelter, label: 'Shelter & Construction' },
     { id: 'field-shelter',         href: 'sections/field-shelter.html',             icon: ICONS.tarp, label: 'Field Shelters' },
     { id: 'build-structures',      href: 'sections/build-structures.html',          icon: ICONS.building, label: 'Building & Structures' },
-    { id: 'security',              href: 'sections/security.html',                  icon: ICONS.shield, label: 'Security & Defense' },
+    { id: 'security',              href: 'sections/security.html',                  icon: ICONS.shield, label: 'Security & Defence' },
     { id: 'governance',            href: 'sections/governance.html',                icon: ICONS.columns, label: 'Governance' },
 
     { id: 'signals-radio',         href: 'sections/signals-radio.html',             icon: ICONS.antenna, label: 'Signals & Radio', section: 'Comms & navigation' },

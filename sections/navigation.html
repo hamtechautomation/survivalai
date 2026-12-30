@@ -42,7 +42,7 @@
     <a href="https://bunkerbot.co.uk/book.html">The book</a>
   </nav>
   <div class="header-actions">
-    <a href="../index.html#sos" class="btn btn-sm sos-btn no-print" aria-label="Emergency: step-by-step first aid"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg></span><span class="sos-l-long">Emergency</span><span class="sos-l-short">SOS</span></a>
+    <a href="../index.html#sos" class="btn btn-sm sos-btn no-print" aria-label="Emergency SOS: step-by-step first aid"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg></span><span class="sos-l-long">Emergency</span><span class="sos-l-short">SOS</span></a>
     <button type="button" onclick="window.print()" class="btn btn-sm btn-outline" data-print><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v7H6z"/></svg></span><span class="btn-label">Print</span></button>
     <button type="button" id="aria-toggle" class="btn btn-sm btn-primary" title="Open Bunker Bot, the offline assistant"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h14a2 2 0 012 2v7a2 2 0 01-2 2H5a2 2 0 01-2-2v-7a2 2 0 012-2zM8 10V8a4 4 0 018 0v2M12 3v2M9 15h.01M15 15h.01M9 18h6"/></svg></span><span class="btn-label">Bunker Bot</span></button>
   </div>
@@ -107,12 +107,12 @@
   • V-shapes pointing uphill = valleys / drainages (water flows into V)
   • V-shapes pointing downhill = ridges / spurs
   • Circles = hilltops (innermost circle is the summit) or depressions (marked with hachures — short tick marks pointing inward)
-  • Index contours (bolder, labeled) = every 5th contour line
+  • Index contours (bolder, labelled) = every 5th contour line
   • Contour interval (CI) = elevation difference between adjacent lines
 
-  Example — reading a 40-foot CI map:
-  If you count 3 contour lines uphill from a labeled 400-ft line,
-  you are at 400 + (3 × 40) = 520 feet elevation.
+  Example — reading a map with 10-metre contours:
+  If you count 3 contour lines uphill from a labelled 100 m line,
+  you are at 100 + (3 × 10) = 130 metres up.
     </div>
 
     <h3>Map Symbols</h3>
@@ -136,14 +136,14 @@
 
     <h3>Map Scale</h3>
     <ul>
-      <li><strong>1:24,000 (USGS 7.5-minute)</strong> — Most detailed standard topographic. 1 inch = 2,000 feet. Best for backcountry navigation. Print these for your area before a crisis.</li>
-      <li><strong>1:50,000</strong> — NATO military standard. Good balance of detail and coverage.</li>
+      <li><strong>1:25,000 (OS Explorer)</strong> — The most detailed standard walking map in Britain. 4 cm = 1 km. Best for finding your way on foot. Print these for your area before a crisis.</li>
+      <li><strong>1:50,000 (OS Landranger)</strong> — 2 cm = 1 km. Also the NATO military standard. Good balance of detail and coverage.</li>
       <li><strong>1:100,000</strong> — Regional planning. Less detail, larger area. Good for route planning over longer distances.</li>
       <li><strong>1:250,000</strong> — Broad area overview. Few topographic details visible.</li>
     </ul>
 
     <h3>UTM Grid System</h3>
-    <p>UTM (Universal Transverse Mercator) divides the Earth into 60 zones. Each zone is a 6°-wide strip. Coordinates are given in meters east (Easting) and north (Northing) within the zone. This is the standard used by military, search-and-rescue, and GPS devices.</p>
+    <p>UTM (Universal Transverse Mercator) divides the Earth into 60 zones. Each zone is a 6°-wide strip. Coordinates are given in metres east (Easting) and north (Northing) within the zone. This is the standard used by military, search-and-rescue, and GPS devices.</p>
 
     <div class="ratio-box">UTM: 14T 0630000E 4852000N = Zone 14T, 630km east, 4852km north of equator</div>
 
@@ -176,7 +176,7 @@
       <span class="callout-icon"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg></span>
       <div class="callout-content">
         <strong>Ignoring Declination Causes Major Errors</strong>
-        <p>In the eastern US, declination is about 10–15° West; in the UK it is now only about 0–2° West and shrinking. Traveling 10 miles on a bearing with an uncorrected 15° error puts you 2.7 miles off target. Check the declination diagram in the legend of your topo map, or look up current declination for your area at ngdc.noaa.gov (search and print before a crisis).</p>
+        <p>In the eastern US, declination is about 10–15° West; in the UK it is now only about 0–2° West and shrinking. Travelling 10 miles on a bearing with an uncorrected 15° error puts you 2.7 miles off target. Check the declination diagram in the legend of your topo map, or look up current declination for your area at ngdc.noaa.gov (search and print before a crisis).</p>
       </div>
     </div>
 
@@ -197,7 +197,7 @@
       <li>Hold level and rotate your body until red is in the shed (north needle aligned with orienting arrow).</li>
       <li>Look up along the direction-of-travel arrow. Identify a landmark (tree, rock, hill) in that direction.</li>
       <li>Walk to that landmark without looking at the compass. When you arrive, take another bearing and identify the next landmark.</li>
-      <li>Check every 100–200 meters, not every step. Frequent corrections while walking cause drift.</li>
+      <li>Check every 100–200 metres, not every step. Frequent corrections while walking cause drift.</li>
     </ol>
 
     <h3>Triangulation (Finding Your Position)</h3>
@@ -315,14 +315,14 @@
           <tr><td>Tree ring spacing</td><td>Rings are wider on whichever side the tree leaned or was stressed — not reliably the sunny side</td><td>Medium</td><td>Read a stump cross-section — rings are wider where more sunlight reaches</td></tr>
           <tr><td>Flowers &amp; grasses</td><td>South-facing slopes dry faster, have different plant communities than north-facing</td><td>Medium</td><td>Compare two slopes — the greener, more lush slope is typically north-facing in dry climates</td></tr>
           <tr><td>Snow persistence</td><td>North-facing slopes retain snow longer</td><td>High</td><td>Reliable indicator of slope orientation after snowfall</td></tr>
-          <tr><td>Tree lean</td><td>Trees in open areas lean away from prevailing winds</td><td>High (local)</td><td>Know your region's prevailing wind direction first — usually west to east in North America</td></tr>
+          <tr><td>Tree lean</td><td>Trees in open areas lean away from prevailing winds</td><td>High (local)</td><td>Know your region's prevailing wind direction first — usually from the south-west in the UK</td></tr>
         </tbody>
       </table>
     </div>
 
     <h3>Water Navigation</h3>
     <ul>
-      <li>Water flows downhill — always. Follow water downhill to reach lower elevations, civilization, or the sea.</li>
+      <li>Water flows downhill — always. Follow water downhill to reach lower elevations, civilisation, or the sea.</li>
       <li>Streams join rivers. Rivers lead to the sea or to inhabited valleys.</li>
       <li>Water collects on the outside of bends — the deepest channel is on the outside of meanders.</li>
       <li>In the wilderness, following water downstream will usually lead to trails, roads, or settlements within 1–3 days of travel in temperate regions.</li>
@@ -332,7 +332,7 @@
     <ul>
       <li><strong>Sea breeze:</strong> During the day, onshore winds (from sea toward land) — useful for coastal orientation.</li>
       <li><strong>Valley winds:</strong> In mountains, air flows uphill in the morning (anabatic) and downhill at night (katabatic). This is reliable and can help orient you to valley direction.</li>
-      <li><strong>Prevailing winds (North America):</strong> Generally west to east at mid-latitudes. Check tree lean and grass bend — they typically orient into prevailing wind.</li>
+      <li><strong>Prevailing winds:</strong> Generally west to east at mid-latitudes; in the UK, mostly from the south-west. Check tree lean and grass bend — they typically orient into prevailing wind.</li>
     </ul>
   </section>
 
@@ -341,11 +341,11 @@
     <h2>5. Creating Your Own Maps</h2>
 
     <h3>Dead Reckoning</h3>
-    <p>Track your position by recording: starting point + compass bearing + distance traveled. A simple but effective way to create a rough map of unknown territory.</p>
+    <p>Track your position by recording: starting point + compass bearing + distance travelled. A simple but effective way to create a rough map of unknown territory.</p>
 
     <ol class="steps">
       <li>Establish a reference point (your base camp, a notable landmark).</li>
-      <li>As you travel, record: compass bearing you traveled, and distance (estimated by pace count or time × average speed).</li>
+      <li>As you travel, record: compass bearing you travelled, and distance (estimated by pace count or time × average speed).</li>
       <li>Pace calibration: walk 100m on flat ground while counting every time your RIGHT foot hits the ground. This is your "100m count." Most people: 60–70 double paces per 100m.</li>
       <li>Plot each leg on graph paper: bearing + distance from last point. Build up a map of the area you've explored.</li>
     </ol>
@@ -356,7 +356,7 @@
     <ul>
       <li>Start with known landmarks (roads, rivers, buildings) and map their relationships.</li>
       <li>Use pacing to estimate distances. Check bearings between landmarks with a compass.</li>
-      <li>Use a consistent scale (e.g., 1 inch = 500 feet).</li>
+      <li>Use a consistent scale (e.g., 1 cm = 50 m).</li>
       <li>Add symbols for: water sources (blue), shelters (square), dangerous areas (X), food sources (leaf symbol), trail connections (dashed line).</li>
       <li>Make multiple copies — give one to every patrol or team that leaves base.</li>
     </ul>
@@ -379,7 +379,7 @@
 
     <h3>Orienting in an Urban Environment</h3>
     <ul>
-      <li><strong>Street grid orientation:</strong> Most American cities are laid out on north-south/east-west grids. Street numbers increase in a consistent direction. Study your city's grid pattern before a crisis.</li>
+      <li><strong>Street grid orientation:</strong> Many American cities are laid out on north-south/east-west grids. Most UK towns are not, so learn your own town's main roads and which way they run before a crisis.</li>
       <li><strong>Landmarks:</strong> Water towers, church steeples, broadcast towers, and distinctive buildings serve as reference points. Note their compass bearings from multiple locations while you can still verify with GPS.</li>
       <li><strong>Sun:</strong> Even in cities, the sun's position remains reliable. Note which side of buildings is in shade and sun at different times of day.</li>
       <li><strong>Compass reliability:</strong> Reinforced concrete and large metal structures deflect compass needles. Step away from buildings by 5–10m before taking bearings.</li>
@@ -498,7 +498,7 @@
       <span class="callout-icon"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 8h.01"/></svg></span>
       <div class="callout-content">
         <strong>Print These Charts</strong>
-        <p>Print this page and laminate it, or store in a ziplock bag. Practice identifying Polaris and the Big Dipper from your backyard on several clear nights before you need this skill under pressure. The constellations shown represent approximate winter positions for the Northern Hemisphere.</p>
+        <p>Print this page and laminate it, or store in a ziplock bag. Practice identifying Polaris and the Big Dipper from your garden on several clear nights before you need this skill under pressure. The constellations shown represent approximate winter positions for the Northern Hemisphere.</p>
       </div>
     </div>
 

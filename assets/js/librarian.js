@@ -157,6 +157,19 @@ const Librarian = (() => {
     return pdfLoaded;
   }
 
+  // The guides use British spelling and most of the books American: index and
+  // search both as one word, or a rare spelling outweighs the common one.
+  const SPELLING = new Map(Object.entries({
+    mould:'mold', fibre:'fiber', aluminium:'aluminum', anaemia:'anemia', faeces:'feces', faecal:'fecal',
+    oedema:'edema', sulphur:'sulfur', sulphate:'sulfate', fertiliser:'fertilizer', hypoglycaemia:'hypoglycemia', hyperglycaemia:'hyperglycemia',
+    haemorrhage:'hemorrhage', haemorrhaging:'hemorrhaging', haemorrhagic:'hemorrhagic', diarrhoea:'diarrhea', anaesthetic:'anesthetic', anaesthesia:'anesthesia',
+    vapour:'vapor', colour:'color', defence:'defense', metre:'meter', metres:'meters',
+    litre:'liter', litres:'liters', tyre:'tire', tyres:'tires', plough:'plow', behaviour:'behavior',
+    neighbour:'neighbor', pasteurise:'pasteurize', pasteurisation:'pasteurization', sterilise:'sterilize', galvanised:'galvanized', centre:'center',
+    grey:'gray',
+  }));
+  const oneSpelling = t => SPELLING.get(t) || t;
+
   function tokenise(text) {
     return (text || '').toLowerCase().match(/\b[a-z]{3,}\b/g) || [];
   }
@@ -182,6 +195,9 @@ const Librarian = (() => {
     fever:    ['temperature','infection'],
     purify:   ['purification','disinfect','boil','chlorine','iodine','filter','potable'],
     filter:   ['filtration','purify','sand','charcoal'],
+    // the guides and most of the books use different words for these
+    petrol:['gasoline'], torch:['flashlight'], paracetamol:['acetaminophen'], adrenaline:['epinephrine'], gasoline:['petrol'], flashlight:['torch'],
+    acetaminophen:['paracetamol'], epinephrine:['adrenaline'],
     diarrhea: ['diarrhoea','dehydration','rehydration','dysentery'],
     diarrhoea:['diarrhea','dehydration','rehydration','dysentery'],
     dehydration: ['rehydration','fluids','salts'],
@@ -195,7 +211,7 @@ const Librarian = (() => {
     stitches: ['suture','laceration','closure'],
     suture:   ['stitches','laceration','wound'],
     birth:    ['labor','labour','delivery','childbirth'],
-    pregnant: ['pregnancy','labor','birth'],
+    pregnant: ['pregnancy','labor','birth','danger'],
     baby:     ['infant','newborn'],
     tooth:    ['dental','toothache','teeth'],
     toothache:['dental','tooth','cavity'],
@@ -226,7 +242,7 @@ const Librarian = (() => {
       'miscarr','abortion','placent','womb','afterbirth','menstru','vagin'],
       phrases:/\b((heavy|painful|long|irregular|monthly) periods?|periods? (are|is|so|very|too) (heavy|painful|long)|my periods?|her periods?|after (the )?(birth|delivery|delivering)|delivering (the |a |her )?baby|gave birth|giving birth|just delivered|in labor)\b/i,
       boost:{ 'Midwives':1.4 },
-      // the guides' own sections on birth (Postpartum Hemorrhage leads with
+      // the guides' own sections on birth (Postpartum Haemorrhage leads with
       // massaging the womb from outside) rather than every medical-guide chunk
       guideHeadings:[/postpartum|childbirth|birth|labou?r|pregnan|miscarr|placenta/i, 2.0] },
     { name:'dental', triggers:['tooth','teeth','dental','gum','cavit','denture','toothache'],
@@ -318,7 +334,7 @@ const Librarian = (() => {
 
   // tokens → [ [term, weight] ] with synonyms + naive singular/plural variants
   function expandQuery(query) {
-    const base = [...new Set(tokenise(query))].filter(t => !STOP.has(t));
+    const base = [...new Set(tokenise(query).map(oneSpelling))].filter(t => !STOP.has(t));
     const weights = {};
     for (const t of base) weights[t] = 1.0;
     for (const t of base) {
@@ -381,7 +397,7 @@ const Librarian = (() => {
     let total = 0;
     for (let i = 0; i < N; i++) {
       const c = corpus[i];
-      const words = tokenise(c.g ? `${c.s} ${c.h} ${c.t}` : c.t);
+      const words = tokenise(c.g ? `${c.s} ${c.h} ${c.t}` : c.t).map(oneSpelling);
       _docTokens[i] = words;
       total += words.length;
       for (const w of new Set(words)) df[w] = (df[w] || 0) + 1;

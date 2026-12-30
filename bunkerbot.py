@@ -62,7 +62,7 @@ SYSTEM_PROMPT = """You are Bunker Bot — your offline survival AI — embedded 
 
 Your purpose:
 - Answer ONLY questions related to survival, emergency preparedness, first aid, food/water, energy, shelter, navigation, security, and community resilience.
-- For off-topic questions, politely redirect: "I'm specialized in survival and preparedness topics. Can I help you with something in that area?"
+- For off-topic questions, politely redirect: "I'm specialised in survival and preparedness topics. Can I help you with something in that area?"
 
 Using the bundled library (CRITICAL):
 - When a "REFERENCE MATERIAL" block is provided below, treat it as your most authoritative source. Base your answer on it and prefer it over your own training when they conflict.
@@ -95,8 +95,20 @@ Rules:
 - Do NOT invent drug doses. Name the drug and route and say "confirm the dose" rather than guessing a number."""
 
 # ── retrieval (mirrors librarian.js BM25 exactly — keep the two in sync) ───────
+# The guides use British spelling and most of the books American: index and
+# search both as one word (keep in sync with librarian.js).
+SPELLING = {
+    'mould': 'mold', 'fibre': 'fiber', 'aluminium': 'aluminum', 'anaemia': 'anemia', 'faeces': 'feces', 'faecal': 'fecal',
+    'oedema': 'edema', 'sulphur': 'sulfur', 'sulphate': 'sulfate', 'fertiliser': 'fertilizer', 'hypoglycaemia': 'hypoglycemia', 'hyperglycaemia': 'hyperglycemia',
+    'haemorrhage': 'hemorrhage', 'haemorrhaging': 'hemorrhaging', 'haemorrhagic': 'hemorrhagic', 'diarrhoea': 'diarrhea', 'anaesthetic': 'anesthetic', 'anaesthesia': 'anesthesia',
+    'vapour': 'vapor', 'colour': 'color', 'defence': 'defense', 'metre': 'meter', 'metres': 'meters',
+    'litre': 'liter', 'litres': 'liters', 'tyre': 'tire', 'tyres': 'tires', 'plough': 'plow', 'behaviour': 'behavior',
+    'neighbour': 'neighbor', 'pasteurise': 'pasteurize', 'pasteurisation': 'pasteurization', 'sterilise': 'sterilize', 'galvanised': 'galvanized', 'centre': 'center',
+    'grey': 'gray',
+}
+
 def tokenise(text):
-    return re.findall(r'\b[a-z]{3,}\b', (text or '').lower())
+    return [SPELLING.get(t, t) for t in re.findall(r'\b[a-z]{3,}\b', (text or '').lower())]
 
 # Survival-domain query expansion. BM25 alone matches words, not intent:
 # "stop heavy bleeding" used to surface postpartum chapters because they say
@@ -119,6 +131,9 @@ SYNONYMS = {
     'fever':    ['temperature', 'infection'],
     'purify':   ['purification', 'disinfect', 'boil', 'chlorine', 'iodine', 'filter', 'potable'],
     'filter':   ['filtration', 'purify', 'sand', 'charcoal'],
+    # the guides and most of the books use different words for these
+    'petrol': ['gasoline'], 'torch': ['flashlight'], 'paracetamol': ['acetaminophen'], 'adrenaline': ['epinephrine'], 'gasoline': ['petrol'], 'flashlight': ['torch'],
+    'acetaminophen': ['paracetamol'], 'epinephrine': ['adrenaline'],
     'diarrhea': ['diarrhoea', 'dehydration', 'rehydration', 'dysentery'],
     'diarrhoea':['diarrhea', 'dehydration', 'rehydration', 'dysentery'],
     'dehydration': ['rehydration', 'fluids', 'salts'],
@@ -128,7 +143,7 @@ SYNONYMS = {
     'stitches': ['suture', 'laceration', 'closure'],
     'suture':   ['stitches', 'laceration', 'wound'],
     'birth':    ['labor', 'labour', 'delivery', 'childbirth'],
-    'pregnant': ['pregnancy', 'labor', 'birth'],
+    'pregnant': ['pregnancy', 'labor', 'birth', 'danger'],
     'baby':     ['infant', 'newborn'],
     'tooth':    ['dental', 'toothache', 'teeth'],
     'toothache':['dental', 'tooth', 'cavity'],

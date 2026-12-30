@@ -83,10 +83,10 @@ const SKILLS = [
       },
       {
         title: 'Dakota Hole',
-        body: 'Dig two holes 30 cm apart and 30 cm deep. Connect them with an angled tunnel at the base. Build fire in the main hole — air is drawn through the second hole and up through the tunnel, creating a powerful forced draft with minimal visible flame.',
+        body: 'Dig two holes 30 cm apart and 30 cm deep. Connect them with an angled tunnel at the base. Build fire in the main hole — air is drawn through the second hole and up through the tunnel, creating a powerful forced draught with minimal visible flame.',
         svg: SVG.dakotahole,
         warning: 'Sides can collapse. Line with stones if soil is soft.',
-        tip: 'Best for: windy conditions, low smoke, stealth cooking. The subsurface draft makes it one of the most efficient fire structures.',
+        tip: 'Best for: windy conditions, low smoke, stealth cooking. The subsurface draught makes it one of the most efficient fire structures.',
       },
     ],
     instructorNotes: {
@@ -660,7 +660,7 @@ const SKILLS = [
     ],
     instructorNotes: {
       mistake: 'Students rush and do not stabilise the head, risking airway closure. Slow it down — the recovery position is not an emergency speed manoeuvre.',
-      fastTrack: 'Practise on each other. The kinesthetic learning from being placed in the position is as valuable as placing someone else.',
+      fastTrack: 'Practise on each other. The kinaesthetic learning from being placed in the position is as valuable as placing someone else.',
       adaptations: 'For suspected spinal injury: do not roll. Only move to recovery position if the airway is obstructed and cannot be cleared any other way.',
     },
     competencyTest: 'Student correctly places a conscious partner in the recovery position in under 60 seconds.',
@@ -882,7 +882,7 @@ const SKILLS = [
       { title: 'Axe — Grip and Stance', body: 'Grip the axe at the base of the handle with both hands, dominant hand near the head and sliding to the base during the swing. Stand with feet shoulder-width, chopping block at knee height, all body parts outside the arc of the swing. Always chop on a stable chopping block — never the ground. The knee of your trailing leg is the furthest a missed axe will travel.' },
       { title: 'Bow Saw', body: 'Check blade tension before use — a loose blade cuts poorly and wanders. Let the weight of the saw do the work on both push and pull strokes. Use the full length of the blade. Do not force — if cutting is hard, the blade is dull or you are cutting against the grain. Support the wood so the cut does not bind on the blade.' },
       { title: 'Chisel', body: 'Always push away from your body. Secure the workpiece firmly — a sliding workpiece causes accidents. Bevel down for paring (slicing), bevel up for cutting deeper. Use a wooden mallet, not a metal hammer, to avoid mushrooming the handle end.' },
-      { title: 'Draw Knife', body: 'Two-handed pulling tool for removing bark or shaping wood. Always pull toward your body with the workpiece clamped securely in a shaving horse or vise. Never push a draw knife. Read the grain — shave with the grain to avoid tearing.' },
+      { title: 'Draw Knife', body: 'Two-handed pulling tool for removing bark or shaping wood. Always pull toward your body with the workpiece clamped securely in a shaving horse or vice. Never push a draw knife. Read the grain — shave with the grain to avoid tearing.' },
       { title: 'Tool Maintenance', body: 'A sharp tool is a safe tool — it requires less force and behaves predictably. Keep axe and chisel edges touched up with a sharpening stone. Oil metal surfaces to prevent rust. Store blades covered. A blunt tool that requires force is the main cause of tool injuries.' },
     ],
     instructorNotes: {

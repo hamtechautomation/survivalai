@@ -232,7 +232,7 @@ window.LIBRARY_PDFS = [
     file:    'sturtevant-edible-plants.pdf',
     title:   "Sturtevant's Edible Plants of the World",
     author:  'E. Lewis Sturtevant, ed. U.P. Hedrick · 1919',
-    desc:    'An encyclopedic reference to 2,900+ edible plant species worldwide — identification, range, and use. The deepest single foraging reference in the public domain. 775 pages.',
+    desc:    'An encyclopaedic reference to 2,900+ edible plant species worldwide — identification, range, and use. The deepest single foraging reference in the public domain. 775 pages.',
     size:    '1.7 MB',
     license: 'Public Domain', licenseClass: 'badge-pd',
     indexed: true,

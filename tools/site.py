@@ -73,7 +73,7 @@ def header_html(page):
         '    <a href="%s/book.html"%s>The book</a>' % (SITE, book),
         '  </nav>',
         '  <div class="header-actions">',
-        '    <a href="%sindex.html#sos" class="btn btn-sm sos-btn no-print" aria-label="Emergency: step-by-step first aid">%s'
+        '    <a href="%sindex.html#sos" class="btn btn-sm sos-btn no-print" aria-label="Emergency SOS: step-by-step first aid">%s'
         '<span class="sos-l-long">Emergency</span><span class="sos-l-short">SOS</span></a>' % (p, icon('warning')),
     ]
     if app:

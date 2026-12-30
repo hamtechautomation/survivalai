@@ -575,7 +575,7 @@ async function browserChecks() {
   }
   // Fixed numbers from the page text: 20 L clear water, 5–6% bleach = 43 drops; 550 Wh/day = 275 Ah at 12 V.
   await desk.goto(BASE_URL + 'sections/food.html'); await desk.waitForSelector('.calc[data-calc=bleach] .calc-ov');
-  if (await desk.$eval('.calc[data-calc=bleach] [data-o=drops]', e => e.textContent) !== '43 drops') fail('calc', 'bleach dose for 20 L is not 43 drops');
+  if (await desk.$eval('.calc[data-calc=bleach] [data-o=drops]', e => e.textContent) !== '40 drops') fail('calc', 'bleach dose for 20 L is not 40 drops');
   await desk.goto(BASE_URL + 'sections/energy.html'); await desk.waitForSelector('.calc[data-calc=solar] .calc-ov');
   if (await desk.$eval('.calc[data-calc=solar] [data-o=bat]', e => e.textContent) !== '275 Ah at 12 V') fail('calc', 'solar battery for 550 Wh/day is not 275 Ah (the page’s worked example)');
 

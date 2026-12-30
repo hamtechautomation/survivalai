@@ -1,5 +1,5 @@
 /* Bunker Bot — Service Worker v4 */
-const CACHE = 'last-light-v130';
+const CACHE = 'last-light-v131';
 /* Pictures and videos live in their own cache that survives version bumps: they are
    saved the first time they're viewed, or all at once from Download → Save pictures. */
 const MEDIA_CACHE = 'last-light-media-v1';
@@ -325,9 +325,9 @@ self.addEventListener('install', event => {
 });
 
 async function refreshRedrawn() {
-  const cache = await caches.open(MEDIA_CACHE);
-  if (await cache.match(REDRAWN_KEY)) return;
-  try {
+  try {                                            // never let this stop the install
+    const cache = await caches.open(MEDIA_CACHE);
+    if (await cache.match(REDRAWN_KEY)) return;
     await Promise.all(REDRAWN.map(async url => {
       if (!await cache.match(url)) return;
       const res = await fetch(url, { cache: 'reload' });

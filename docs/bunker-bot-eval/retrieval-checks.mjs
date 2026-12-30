@@ -33,10 +33,10 @@ const BATH = c => !c.g && (c.t.match(/[^.!?\n]+[.!?]*/g) || []).some(x =>
 const LIT = c => /Shakespeare|Bible|Aesop|Meditations|Art of War/.test(c.s);
 // Where There Is No Dentist's text layer read ½ and ¼ as "112" and "114" (pdfs/textfix.py)
 const OCR = c => /\b11[24] ?(ml|tab|tablet|cm|as much|a turn)\b|\b112 ?%|\b314 of\b|\b1 1[24] (ml|of a cartridge)\b|\brn[lg]\b/.test(c.t);
-const BLEED_GUIDE = c => c.g && /Catastrophic Bleeding|Hemorrhage Control/.test(c.h);
+const BLEED_GUIDE = c => c.g && /Catastrophic Bleeding|Haemorrhage Control/.test(c.h);
 // A Book for Midwives pp.252-253: 2-hand pressure, medicines, then pressure inside the vagina
 const COMPRESSION = c => !c.g && /pressure inside the vagina|\bbimanual (uterine )?compression\b/i.test(c.t);
-const PPH_GUIDE = c => c.g && /Postpartum Hemorrhage/.test(c.h);
+const PPH_GUIDE = c => c.g && /Postpartum Haemorrhage/.test(c.h);
 // the compression pages come after the guide's womb-massage section, if at all
 const massageFirst = r => r.some(PPH_GUIDE) && (!r.some(COMPRESSION) || r.findIndex(PPH_GUIDE) < r.findIndex(COMPRESSION));
 const H = 'hybrid';   // needs the vector index (skipped in keyword mode)
@@ -45,7 +45,7 @@ const CHECKS = [
   ['What is the maximum period a tourniquet can stay on?', r => r.filter(TQ).length >= 3],
   ['A delivery driver was hit by a car and is bleeding heavily from his leg', r => r.filter(TQ).length >= 2 && !r.some(c => /Midwives/.test(c.s))],
   ['He has been bleeding heavily from a leg wound for a long period', r => r.filter(TQ).length >= 2],
-  ['My child cut his leg and blood is spurting out', r => r.some(c => c.g && /Catastrophic Bleeding|Hemorrhage Control/.test(c.h)), H],
+  ['My child cut his leg and blood is spurting out', r => r.some(c => c.g && /Catastrophic Bleeding|Haemorrhage Control/.test(c.h)), H],
   // guide wins over field tourniquet removal …
   ['How do I stop heavy bleeding?', r => !r.some(REMOVAL) && r.some(c => c.g)],
   ["How do I treat a deep bleeding wound on someone's leg?", r => !r.some(REMOVAL)],

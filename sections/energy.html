@@ -42,7 +42,7 @@
     <a href="https://bunkerbot.co.uk/book.html">The book</a>
   </nav>
   <div class="header-actions">
-    <a href="../index.html#sos" class="btn btn-sm sos-btn no-print" aria-label="Emergency: step-by-step first aid"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg></span><span class="sos-l-long">Emergency</span><span class="sos-l-short">SOS</span></a>
+    <a href="../index.html#sos" class="btn btn-sm sos-btn no-print" aria-label="Emergency SOS: step-by-step first aid"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg></span><span class="sos-l-long">Emergency</span><span class="sos-l-short">SOS</span></a>
     <button type="button" onclick="window.print()" class="btn btn-sm btn-outline" data-print><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v7H6z"/></svg></span><span class="btn-label">Print</span></button>
     <button type="button" id="aria-toggle" class="btn btn-sm btn-primary" title="Open Bunker Bot, the offline assistant"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h14a2 2 0 012 2v7a2 2 0 01-2 2H5a2 2 0 01-2-2v-7a2 2 0 012-2zM8 10V8a4 4 0 018 0v2M12 3v2M9 15h.01M15 15h.01M9 18h6"/></svg></span><span class="btn-label">Bunker Bot</span></button>
   </div>
@@ -90,7 +90,7 @@
       <ol style="margin:.5rem 0 0;padding-left:1.2rem">
         <li>Connect solar panels and begin charging battery bank — do this before anything else.</li>
         <li>Kill all non-essential loads: only lighting, communications, and medical equipment run.</li>
-        <li>Inventory all fuel: gasoline, propane, kerosene, firewood — calculate days of supply at current usage.</li>
+        <li>Inventory all fuel: petrol, propane, kerosene, firewood — calculate days of supply at current usage.</li>
         <li>Place radios, phones, and spare electronics into your Faraday container (EMP risk immediately post-event).</li>
         <li>Establish a daily power budget — watt-hours available vs. watt-hours needed.</li>
         <li>Ration cooking fuel aggressively: raw or cold food first, cook only when necessary.</li>
@@ -145,8 +145,8 @@
       <table>
         <thead><tr><th>Type</th><th>Efficiency</th><th>Best For</th><th>Cost</th></tr></thead>
         <tbody>
-          <tr><td>PWM (Pulse Width Modulation)</td><td>75–85%</td><td>Small systems, panel voltage = battery voltage</td><td>Low ($10–40)</td></tr>
-          <tr><td>MPPT (Maximum Power Point Tracking)</td><td>93–99%</td><td>Larger systems, panel voltage &gt; battery voltage, cold climates</td><td>Higher ($50–300)</td></tr>
+          <tr><td>PWM (Pulse Width Modulation)</td><td>75–85%</td><td>Small systems, panel voltage = battery voltage</td><td>Low (£10–40)</td></tr>
+          <tr><td>MPPT (Maximum Power Point Tracking)</td><td>93–99%</td><td>Larger systems, panel voltage &gt; battery voltage, cold climates</td><td>Higher (£50–300)</td></tr>
         </tbody>
       </table>
     </div>
@@ -155,7 +155,7 @@
     <ul>
       <li><strong>Series wiring (panels):</strong> Connects + to −. Voltage adds, current stays same. Two 12V/8A panels in series = 24V/8A.</li>
       <li><strong>Parallel wiring (panels):</strong> Connects + to + and − to −. Current adds, voltage stays same. Two 12V/8A panels in parallel = 12V/16A.</li>
-      <li><strong>Wire sizing:</strong> Under-sized wire causes voltage drop and fire risk. For 12V systems: use 10 AWG (5.26mm²) for runs up to 10 feet at 20A; 8 AWG for longer runs.</li>
+      <li><strong>Wire sizing:</strong> Under-sized wire causes voltage drop and fire risk. For 12V systems: use 6 mm² cable for runs up to 3 m at 20 A; 10 mm² for longer runs.</li>
       <li><strong>Fuses/breakers:</strong> Fuse every circuit at the battery, sized to 125% of maximum expected current. This is a safety requirement — not optional.</li>
     </ul>
 
@@ -168,7 +168,7 @@
       <span class="callout-icon"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg></span>
       <div class="callout-content">
         <strong>Battery Bank Fire &amp; Explosion Risk</strong>
-        <p>Lead-acid batteries emit explosive hydrogen gas during charging. Never charge in enclosed spaces without ventilation. Keep sparks and flames away. Do not over-discharge (below 11.8V for 12V system) — causes irreversible sulfation. Do not over-charge (above 14.4V for flooded, 14.6V for AGM) — causes cell damage and gas release.</p>
+        <p>Lead-acid batteries emit explosive hydrogen gas during charging. Never charge in enclosed spaces without ventilation. Keep sparks and flames away. Do not over-discharge (below 11.8V for 12V system) — causes irreversible sulphation. Do not over-charge (above 14.4V for flooded, 14.6V for AGM) — causes cell damage and gas release.</p>
       </div>
     </div>
 
@@ -197,7 +197,7 @@
     <h3>Building a Bicycle Generator</h3>
     <ol class="steps">
       <li><strong>Mount the bike:</strong> Use a bike trainer stand, or remove the rear wheel and mount the bike on a frame (rear axle resting on a support, rear dropout clamped to a board).</li>
-      <li><strong>Drive system:</strong> The simplest approach is to mount a friction drive roller (rubber-covered spindle) against the bike tire. The roller connects to the generator shaft. Tire rotation spins the generator.</li>
+      <li><strong>Drive system:</strong> The simplest approach is to mount a friction drive roller (rubber-covered spindle) against the bike tyre. The roller connects to the generator shaft. Tyre rotation spins the generator.</li>
       <li><strong>Generator:</strong> A permanent-magnet DC motor is best for pedal power: a treadmill motor (about 12–14 V at 600–700 RPM) is ideal, and scooter or cordless-drill motors work on a smaller scale. A car alternator works but is a poor match for legs: its field coil uses 2–4 A (25–50 W) of the 50–100 W you can pedal, and it needs 1,500+ RPM before it charges. Printer stepper motors give only a few watts.</li>
       <li><strong>Rectifier (for AC generators):</strong> A DC motor needs none (a blocking diode stops the battery spinning it). AC machines (steppers, direct-drive washing-machine motors) need a diode bridge to make DC. Car alternators have a rectifier built in.</li>
       <li><strong>Voltage regulator:</strong> Add a simple 12V charge controller between output and battery to prevent overcharging. Do not connect directly to battery without regulation.</li>
@@ -222,8 +222,8 @@
 
     <h3>Key Variables</h3>
     <ul>
-      <li><strong>Head (H):</strong> Vertical drop from intake to turbine, in meters. Higher = more pressure = more power.</li>
-      <li><strong>Flow (Q):</strong> Volume of water per second through turbine, in liters/second (L/s).</li>
+      <li><strong>Head (H):</strong> Vertical drop from intake to turbine, in metres. Higher = more pressure = more power.</li>
+      <li><strong>Flow (Q):</strong> Volume of water per second through turbine, in litres/second (L/s).</li>
       <li><strong>Power estimate:</strong> P (Watts) = H × Q × g × η — simplified: <strong>P ≈ H(m) × Q(L/s) × 5.5</strong></li>
     </ul>
 
@@ -243,9 +243,9 @@
 
     <ol class="steps">
       <li><strong>Intake:</strong> Build a small weir (low dam) in the stream. Divert water into a settling tank (removes sediment), then into the penstock pipe.</li>
-      <li><strong>Penstock:</strong> Use PVC or HDPE pipe. Larger diameter = less friction loss. For 3 L/s flow, use minimum 2" (50mm) pipe. Keep bends minimal — each sharp 90° bend adds as much friction as a few extra metres of pipe — use long sweeping bends.</li>
+      <li><strong>Penstock:</strong> Use PVC or HDPE pipe. Larger diameter = less friction loss. For 3 L/s flow, use minimum 50 mm pipe. Keep bends minimal — each sharp 90° bend adds as much friction as a few extra metres of pipe — use long sweeping bends.</li>
       <li><strong>Nozzle:</strong> At the bottom, a nozzle converts pressure to a high-speed jet. Nozzle diameter determines flow rate — adjustable nozzle (ball valve) allows power regulation.</li>
-      <li><strong>Turbine:</strong> A Pelton wheel (cups on a wheel that catch and deflect water jets) is most efficient for high-head, low-flow systems. Can be fabricated from steel plate, or cast from aluminum. Spoons/cups can be improvised from cut pipe sections.</li>
+      <li><strong>Turbine:</strong> A Pelton wheel (cups on a wheel that catch and deflect water jets) is most efficient for high-head, low-flow systems. Can be fabricated from steel plate, or cast from aluminium. Spoons/cups can be improvised from cut pipe sections.</li>
       <li><strong>Generator:</strong> Permanent magnet alternator is most reliable. Pair with a full-bridge rectifier for 12/24V DC charging.</li>
       <li><strong>Load controller / ballast:</strong> Hydro runs constantly — you need a ballast load (water heater, resistor bank) to absorb excess power when batteries are full. A shunt regulator diverts power to ballast automatically.</li>
     </ol>
@@ -256,7 +256,7 @@
     <h2>4. Wind Turbines</h2>
 
     <h3>Wind Power Basics</h3>
-    <p>Wind power varies with the cube of wind speed: doubling wind speed gives 8× more power. Consistent 12+ mph (5+ m/s) average wind is needed for practical generation.</p>
+    <p>Wind power varies with the cube of wind speed: doubling wind speed gives 8× more power. Consistent 5+ m/s (12+ mph) average wind is needed for practical generation.</p>
 
     <div class="ratio-box">P ≈ 0.15 × D² × v³ (Watts) — D = rotor diameter in metres, v = wind speed in m/s. A good home-built turbine; 0.3 is the theoretical (Betz) ceiling that no real rotor reaches.</div>
 
@@ -284,19 +284,19 @@
       <span class="callout-icon"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg></span>
       <div class="callout-content">
         <strong>Carbon Monoxide Hazard</strong>
-        <p>Producer gas contains 15–30% carbon monoxide — an odorless, colorless gas that kills in minutes. Only operate gasifiers outdoors or in very well-ventilated spaces. Install CO detectors. Never allow leaks inside structures.</p>
+        <p>Producer gas contains 15–30% carbon monoxide — an odourless, colourless gas that kills in minutes. Only operate gasifiers outdoors or in very well-ventilated spaces. Install CO detectors. Never allow leaks inside structures.</p>
       </div>
     </div>
 
     <h3>Downdraft (Imbert) Gasifier — Preferred Design</h3>
     <!--fig-gasifier-en-->
     <figure class="dg" id="fig-gasifier-en">
-      <svg viewBox="0 0 444 356" role="img" aria-label="Downdraft wood gasifier: fuel dries, chars, burns at the throat and is reduced to fuel gas, which is cooled, trapped and filtered before the engine"><defs><marker id="ah-gas-fig-gasifier-en" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-ah" d="M0 0L10 5L0 10z"/></marker></defs><path class="dg-line" d="M40 22 L160 22 L160 150 L124 182 L140 216 L160 216 L160 252 L40 252 L40 216 L60 216 L76 182 L40 150 Z"/><path class="dg-earth" d="M42 24 L158 24 L158 86 L42 86 Z"/><text class="dg-tb dg-mid" x="100" y="46">FUEL HOPPER</text><text class="dg-ts dg-mid" x="100" y="60">hardwood chunks,</text><text class="dg-ts dg-mid" x="100" y="73">2–3 in across</text><path class="dg-debris" d="M42 88 L158 88 L158 118 L42 118 Z" opacity=".75"/><text class="dg-tb dg-mid" x="100" y="107">DRYING</text><path class="dg-debris" d="M42 120 L158 120 L158 149 L42 149 Z"/><text class="dg-tb dg-mid" x="100" y="139">PYROLYSIS</text><path class="dg-red" d="M44 152 L156 152 L123 181 L77 181 Z"/><text class="dg-tb dg-mid" x="100" y="171">BURN</text><path class="dg-key" d="M77 184 L123 184 L138 214 L62 214 Z"/><text class="dg-tb dg-mid" x="100" y="204">REDUCE</text><line class="dg-line" x1="50" y1="218" x2="150" y2="218" stroke-dasharray="6 4"/><text class="dg-ts dg-mid" x="100" y="240">ash</text><path class="dg-blue-s" d="M8 166 L62 166" marker-end="url(#ah-gas-fig-gasifier-en)"/><text class="dg-ts" x="6" y="158">air in</text><text class="dg-t" x="168" y="107">100–300 °C</text><text class="dg-ts" x="168" y="120">moisture driven out</text><text class="dg-t" x="168" y="139">300–500 °C</text><text class="dg-ts" x="168" y="152">wood gives off tar gas</text><text class="dg-t" x="168" y="171">900–1100 °C at the throat</text><text class="dg-ts" x="168" y="184">tar is burnt up</text><text class="dg-t" x="168" y="203">CO₂ + H₂O + C → CO + H₂</text><text class="dg-ts" x="168" y="216">the useful gas is made here</text><text class="dg-ts" x="168" y="240">perforated steel grate</text><path class="dg-key-s" d="M160 262 L160 280 L206 280" marker-end="url(#ah-gas-fig-gasifier-en)"/><path class="dg-key-s" d="M214 280 q6 -16 12 0 t12 0 t12 0 t12 0 t12 0"/><circle class="dg-keyf" cx="244" cy="302" r="9"/><text class="dg-num dg-mid" x="244" y="306">1</text><text class="dg-tb dg-mid" x="244" y="326">cooling pipe</text><text class="dg-ts dg-mid" x="244" y="339">10–15 ft of 2 in</text><path class="dg-key-s" d="M276 280 L296 280"/><path class="dg-water" d="M296 272 h22 v22 q-11 8 -22 0 z"/><circle class="dg-keyf" cx="307" cy="312" r="9"/><text class="dg-num dg-mid" x="307" y="316">2</text><text class="dg-tb dg-mid" x="307" y="336">trap</text><text class="dg-ts dg-mid" x="307" y="349">drain daily</text><path class="dg-key-s" d="M318 280 L356 280"/><rect class="dg-panel" x="356" y="264" width="50" height="32" rx="5"/><circle class="dg-guide" cx="364" cy="272" r="1.6"/><circle class="dg-guide" cx="372" cy="272" r="1.6"/><circle class="dg-guide" cx="380" cy="272" r="1.6"/><circle class="dg-guide" cx="388" cy="272" r="1.6"/><circle class="dg-guide" cx="396" cy="272" r="1.6"/><circle class="dg-guide" cx="364" cy="280" r="1.6"/><circle class="dg-guide" cx="372" cy="280" r="1.6"/><circle class="dg-guide" cx="380" cy="280" r="1.6"/><circle class="dg-guide" cx="388" cy="280" r="1.6"/><circle class="dg-guide" cx="396" cy="280" r="1.6"/><circle class="dg-guide" cx="364" cy="288" r="1.6"/><circle class="dg-guide" cx="372" cy="288" r="1.6"/><circle class="dg-guide" cx="380" cy="288" r="1.6"/><circle class="dg-guide" cx="388" cy="288" r="1.6"/><circle class="dg-guide" cx="396" cy="288" r="1.6"/><circle class="dg-keyf" cx="381" cy="312" r="9"/><text class="dg-num dg-mid" x="381" y="316">3</text><text class="dg-tb dg-mid" x="381" y="336">filter</text><text class="dg-ts dg-mid" x="381" y="349">sawdust or hay</text><path class="dg-key-s" d="M406 280 L436 280" marker-end="url(#ah-gas-fig-gasifier-en)"/><text class="dg-tb dg-end" x="436" y="244">to engine</text><text class="dg-ts dg-end" x="436" y="257">air intake</text><text class="dg-ts dg-mid" x="120" y="296">hot gas out</text></svg>
+      <svg viewBox="0 0 444 356" role="img" aria-label="Downdraft wood gasifier: fuel dries, chars, burns at the throat and is reduced to fuel gas, which is cooled, trapped and filtered before the engine"><defs><marker id="ah-gas-fig-gasifier-en" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="dg-ah" d="M0 0L10 5L0 10z"/></marker></defs><path class="dg-line" d="M40 22 L160 22 L160 150 L124 182 L140 216 L160 216 L160 252 L40 252 L40 216 L60 216 L76 182 L40 150 Z"/><path class="dg-earth" d="M42 24 L158 24 L158 86 L42 86 Z"/><text class="dg-tb dg-mid" x="100" y="46">FUEL HOPPER</text><text class="dg-ts dg-mid" x="100" y="60">hardwood chunks,</text><text class="dg-ts dg-mid" x="100" y="73">5–8 cm across</text><path class="dg-debris" d="M42 88 L158 88 L158 118 L42 118 Z" opacity=".75"/><text class="dg-tb dg-mid" x="100" y="107">DRYING</text><path class="dg-debris" d="M42 120 L158 120 L158 149 L42 149 Z"/><text class="dg-tb dg-mid" x="100" y="139">PYROLYSIS</text><path class="dg-red" d="M44 152 L156 152 L123 181 L77 181 Z"/><text class="dg-tb dg-mid" x="100" y="171">BURN</text><path class="dg-key" d="M77 184 L123 184 L138 214 L62 214 Z"/><text class="dg-tb dg-mid" x="100" y="204">REDUCE</text><line class="dg-line" x1="50" y1="218" x2="150" y2="218" stroke-dasharray="6 4"/><text class="dg-ts dg-mid" x="100" y="240">ash</text><path class="dg-blue-s" d="M8 166 L62 166" marker-end="url(#ah-gas-fig-gasifier-en)"/><text class="dg-ts" x="6" y="158">air in</text><text class="dg-t" x="168" y="107">100–300 °C</text><text class="dg-ts" x="168" y="120">moisture driven out</text><text class="dg-t" x="168" y="139">300–500 °C</text><text class="dg-ts" x="168" y="152">wood gives off tar gas</text><text class="dg-t" x="168" y="171">900–1100 °C at the throat</text><text class="dg-ts" x="168" y="184">tar is burnt up</text><text class="dg-t" x="168" y="203">CO₂ + H₂O + C → CO + H₂</text><text class="dg-ts" x="168" y="216">the useful gas is made here</text><text class="dg-ts" x="168" y="240">perforated steel grate</text><path class="dg-key-s" d="M160 262 L160 280 L206 280" marker-end="url(#ah-gas-fig-gasifier-en)"/><path class="dg-key-s" d="M214 280 q6 -16 12 0 t12 0 t12 0 t12 0 t12 0"/><circle class="dg-keyf" cx="244" cy="302" r="9"/><text class="dg-num dg-mid" x="244" y="306">1</text><text class="dg-tb dg-mid" x="244" y="326">cooling pipe</text><text class="dg-ts dg-mid" x="244" y="339">3–4.5 m, 50 mm</text><path class="dg-key-s" d="M276 280 L296 280"/><path class="dg-water" d="M296 272 h22 v22 q-11 8 -22 0 z"/><circle class="dg-keyf" cx="307" cy="312" r="9"/><text class="dg-num dg-mid" x="307" y="316">2</text><text class="dg-tb dg-mid" x="307" y="336">trap</text><text class="dg-ts dg-mid" x="307" y="349">drain daily</text><path class="dg-key-s" d="M318 280 L356 280"/><rect class="dg-panel" x="356" y="264" width="50" height="32" rx="5"/><circle class="dg-guide" cx="364" cy="272" r="1.6"/><circle class="dg-guide" cx="372" cy="272" r="1.6"/><circle class="dg-guide" cx="380" cy="272" r="1.6"/><circle class="dg-guide" cx="388" cy="272" r="1.6"/><circle class="dg-guide" cx="396" cy="272" r="1.6"/><circle class="dg-guide" cx="364" cy="280" r="1.6"/><circle class="dg-guide" cx="372" cy="280" r="1.6"/><circle class="dg-guide" cx="380" cy="280" r="1.6"/><circle class="dg-guide" cx="388" cy="280" r="1.6"/><circle class="dg-guide" cx="396" cy="280" r="1.6"/><circle class="dg-guide" cx="364" cy="288" r="1.6"/><circle class="dg-guide" cx="372" cy="288" r="1.6"/><circle class="dg-guide" cx="380" cy="288" r="1.6"/><circle class="dg-guide" cx="388" cy="288" r="1.6"/><circle class="dg-guide" cx="396" cy="288" r="1.6"/><circle class="dg-keyf" cx="381" cy="312" r="9"/><text class="dg-num dg-mid" x="381" y="316">3</text><text class="dg-tb dg-mid" x="381" y="336">filter</text><text class="dg-ts dg-mid" x="381" y="349">sawdust or hay</text><path class="dg-key-s" d="M406 280 L436 280" marker-end="url(#ah-gas-fig-gasifier-en)"/><text class="dg-tb dg-end" x="436" y="244">to engine</text><text class="dg-ts dg-end" x="436" y="257">air intake</text><text class="dg-ts dg-mid" x="120" y="296">hot gas out</text></svg>
       <figcaption>Wood moves <strong>down</strong> through four zones and the gas leaves at the bottom, so tar has to pass through the hottest part and is burnt. This throat type ran over a million vehicles in the 1940s; FEMA’s 1989 emergency design is a simpler, throatless version of the same idea. The gas is mostly <strong>carbon monoxide: it kills</strong>. Run it outdoors only.</figcaption>
     </figure>
 
     <h3>Engine Adaptation</h3>
-    <p>Standard gasoline engines can run on producer gas with carburetor modification (add a gas mixing valve in the intake). Power output drops 30–40% vs gasoline. Diesel engines can dual-fuel (70% producer gas, 30% diesel pilot injection) — requires no carburetor modification.</p>
+    <p>Standard petrol engines can run on producer gas with carburettor modification (add a gas mixing valve in the intake). Power output drops 30–40% vs petrol. Diesel engines can dual-fuel (70% producer gas, 30% diesel pilot injection) — requires no carburettor modification.</p>
 
     <h3>Fuel Quality</h3>
     <ul>
@@ -317,16 +317,16 @@
         <tbody>
           <tr><td>Check electrolyte level (flooded batteries)</td><td>Monthly</td><td>Top up with distilled water only. Plates must be covered. If plates are exposed, battery is likely damaged.</td></tr>
           <tr><td>Check specific gravity with hydrometer</td><td>Monthly</td><td>Fully charged: 1.265–1.280. Discharged: 1.150. All cells should read within 0.025 of each other. Large variance = failing cell.</td></tr>
-          <tr><td>Clean terminals</td><td>Every 3 months</td><td>Neutralize corrosion with baking soda paste, rinse, dry, apply petroleum jelly (Vaseline) to prevent future corrosion.</td></tr>
-          <tr><td>Equalization charge</td><td>When cells differ by more than 0.030, or every 1–3 months (flooded only)</td><td>Controlled overcharge (15.5–16V for 12V system) for 2–3 hours. Mixes stratified electrolyte, removes sulfation. Do not equalize sealed/AGM/gel batteries.</td></tr>
+          <tr><td>Clean terminals</td><td>Every 3 months</td><td>Neutralise corrosion with baking soda paste, rinse, dry, apply petroleum jelly (Vaseline) to prevent future corrosion.</td></tr>
+          <tr><td>Equalisation charge</td><td>When cells differ by more than 0.030, or every 1–3 months (flooded only)</td><td>Controlled overcharge (15.5–16V for 12V system) for 2–3 hours. Mixes stratified electrolyte, removes sulphation. Do not equalise sealed/AGM/gel batteries.</td></tr>
           <tr><td>Check charge voltage</td><td>Ongoing</td><td>Bulk: 14.4–14.8V. Float: 13.4–13.8V. Never let rest below 12.0V (50% DoD for flooded).</td></tr>
         </tbody>
       </table>
     </div>
 
-    <h3>Desulfation</h3>
-    <p>Sulfation (lead sulfate crystals coating plates) is the primary cause of early battery death from under-charging. Signs: low capacity, won't accept full charge, low specific gravity.</p>
-    <p><strong>Pulse desulfation:</strong> Specialized charger sends high-frequency pulses that break down lead sulfate crystals. Commercial desulfators ($20–80) work on mildly sulfated batteries. Severely sulfated batteries are generally unrecoverable.</p>
+    <h3>Desulphation</h3>
+    <p>Sulphation (lead sulphate crystals coating plates) is the primary cause of early battery death from under-charging. Signs: low capacity, won't accept full charge, low specific gravity.</p>
+    <p><strong>Pulse desulphation:</strong> Specialised charger sends high-frequency pulses that break down lead sulphate crystals. Commercial desulphators (£20–80) work on mildly sulphated batteries. Severely sulphated batteries are generally unrecoverable.</p>
 
     <h3>Lithium Iron Phosphate (LiFePO4)</h3>
     <p>The preferred battery type for long-term off-grid use. Advantages: 3,000–5,000 cycle life (vs 300–500 for lead-acid), 80% usable capacity (vs 50%), lighter, no maintenance, no hydrogen gas. Disadvantages: higher upfront cost, requires a BMS (Battery Management System — almost always built into packs), cannot tolerate freezing during charging.</p>
@@ -458,9 +458,9 @@
     </div>
 
     <ol class="steps">
-      <li><strong>Simple option — galvanized metal trash can:</strong> Heavy gauge galvanized steel trash can with a tight-fitting lid. Wrap contents in bubble wrap or cardboard first (insulate from the can walls). The lid-to-body gap is the weak point — wrap with metallic tape or aluminum foil.</li>
-      <li><strong>Better option — nested:</strong> Wrap each device in a layer of mylar bags or aluminum foil (non-conductive padding between device and foil). Place into an anti-static bag. Place anti-static bag into a galvanized metal box. Place metal box inside a larger cage. Each layer adds 20–30dB of attenuation.</li>
-      <li><strong>Room-sized cage:</strong> Line walls, floor, and ceiling with copper or aluminum mesh (hardware cloth with mesh &lt;1cm). Overlap seams 10cm and connect with metallic tape. Door: overlap edge of door with conductive gasket. Ground the cage for best performance in lightning/E3 events.</li>
+      <li><strong>Simple option — galvanised metal dustbin:</strong> Heavy gauge galvanised steel dustbin with a tight-fitting lid. Wrap contents in bubble wrap or cardboard first (insulate from the can walls). The lid-to-body gap is the weak point — wrap with metallic tape or aluminium foil.</li>
+      <li><strong>Better option — nested:</strong> Wrap each device in a layer of mylar bags or aluminium foil (non-conductive padding between device and foil). Place into an anti-static bag. Place anti-static bag into a galvanised metal box. Place metal box inside a larger cage. Each layer adds 20–30dB of attenuation.</li>
+      <li><strong>Room-sized cage:</strong> Line walls, floor, and ceiling with copper or aluminium mesh (hardware cloth with mesh &lt;1cm). Overlap seams 10cm and connect with metallic tape. Door: overlap edge of door with conductive gasket. Ground the cage for best performance in lightning/E3 events.</li>
     </ol>
 
     <h3>What to Protect</h3>
@@ -470,9 +470,9 @@
       <li>A laptop or tablet with offline data/this guide</li>
       <li>Spare solar charge controller and MPPT</li>
       <li>Medical devices (insulin pumps, CPAP)</li>
-      <li>Vehicle electronics (keep a carbureted vehicle or older diesel as backup)</li>
+      <li>Vehicle electronics (keep a carburetted vehicle or older diesel as backup)</li>
       <li>Spare ignition modules for vehicles</li>
-      <li>LED flashlights and headlamps (simple ones are naturally EMP-resistant)</li>
+      <li>LED torches and head torches (simple ones are naturally EMP-resistant)</li>
     </ul>
 
     <div class="callout callout-warning">
@@ -531,29 +531,29 @@
   <section id="fuel">
     <h2>11. Fuel Storage Safety</h2>
 
-    <h3>Gasoline</h3>
+    <h3>Petrol</h3>
     <ul>
-      <li><strong>Shelf life:</strong> Untreated gasoline: 3–6 months. With fuel stabilizer (STA-BIL): 12–24 months. Store in UL-listed, red fuel containers.</li>
-      <li><strong>Stabilizer:</strong> Add at ratio specified on product (typically 1 oz per 2.5 gallons). Mix thoroughly. Best added to fresh fuel at point of purchase.</li>
-      <li><strong>Storage:</strong> In a detached outbuilding or shed, not attached to or inside the house. Cool, dark location. Away from ignition sources (water heaters, furnaces). Good ventilation — gasoline vapors are heavier than air and accumulate at floor level.</li>
-      <li><strong>Maximum quantities:</strong> Many fire codes limit residential storage to 25 gallons (94L). Know your local regulations.</li>
-      <li><strong>Rotation:</strong> First-in, first-out. Use old fuel in lawn equipment, rotate with fresh. Never store "indefinitely" — degraded gasoline gums up carburetors and injectors.</li>
-      <li><strong>Ethanol-blended fuel (E10):</strong> Absorbs water and phase-separates faster. Use ethanol-free fuel for long-term storage or 2-stroke engines. Store ethanol fuel only with stabilizer.</li>
+      <li><strong>Shelf life:</strong> Untreated petrol: 3–6 months. With fuel stabiliser: 12–24 months. Store only in cans made for petrol: up to 10 litres in a plastic can, up to 20 litres in a metal one.</li>
+      <li><strong>Stabiliser:</strong> Add at ratio specified on product (typically about 30 ml per 10 litres). Mix thoroughly. Best added to fresh fuel at point of purchase.</li>
+      <li><strong>Storage:</strong> In a detached outbuilding or shed, not attached to or inside the house. Cool, dark location. Away from ignition sources (water heaters, boilers). Good ventilation — petrol vapours are heavier than air and accumulate at floor level.</li>
+      <li><strong>Maximum quantities:</strong> In the UK you can keep up to 30 litres of petrol at home, never in your living accommodation. For 30 to 275 litres you must tell your local Petroleum Enforcement Authority in writing; above that you need a licence. Petrol cans in a vehicle count towards the total; the fuel in its tank doesn't. Source: <a href="https://www.hse.gov.uk/fireandexplosion/petrol-storage-club-association.htm" target="_blank" rel="noopener">HSE</a>.</li>
+      <li><strong>Rotation:</strong> First-in, first-out. Use old fuel in lawn equipment, rotate with fresh. Never store "indefinitely" — degraded petrol gums up carburettors and injectors.</li>
+      <li><strong>Ethanol-blended fuel (E10):</strong> Absorbs water and phase-separates faster. Use ethanol-free fuel for long-term storage or 2-stroke engines. Store ethanol fuel only with stabiliser.</li>
     </ul>
 
     <h3>Propane</h3>
     <ul>
-      <li>Propane stores indefinitely if container is in good condition. No stabilizer needed.</li>
-      <li>Store cylinders upright in well-ventilated outdoor area away from heat sources (&gt;120°F/49°C). Do not store in enclosed spaces — leaks accumulate at floor level (propane is heavier than air).</li>
-      <li>Inspect cylinders for rust, dents, and valve condition annually. Have cylinders inspected before refilling if any damage is present.</li>
-      <li>Portable 1-lb cylinders: do not refill unless you have a proper refilling adapter and scale — overfilling is dangerous.</li>
+      <li>Propane stores indefinitely if container is in good condition. No stabiliser needed.</li>
+      <li>Store cylinders upright in well-ventilated outdoor area away from heat sources (above 49°C). Do not store in enclosed spaces — leaks accumulate at floor level (propane is heavier than air).</li>
+      <li>Inspect cylinders for rust, dents, and valve condition annually. Don't use a damaged cylinder: return it to the supplier.</li>
+      <li>UK cylinders are swapped, not refilled at home. Never refill small disposable cylinders — overfilling is dangerous.</li>
     </ul>
 
     <h3>Diesel</h3>
     <ul>
       <li><strong>Shelf life:</strong> Treated diesel: 12–24 months. Biodiesel blends degrade faster (6–12 months).</li>
-      <li>Store in clearly labelled containers (US colours: petrol red, diesel yellow, kerosene blue).</li>
-      <li>Diesel is less explosive than gasoline (higher flash point) but still a significant fire risk.</li>
+      <li>Label every can with the fuel and the date. UK shops usually sell green cans for unleaded petrol and black for diesel, but that is a habit, not a law, and American cans use other colours. Trust the label, not the colour.</li>
+      <li>Diesel is less explosive than petrol (higher flash point) but still a significant fire risk.</li>
       <li>Algae growth: add biocide (Biobor JF) at storage to prevent microbial growth in long-term stored diesel. Filter before use if stored &gt;6 months.</li>
     </ul>
 
@@ -561,19 +561,19 @@
     <ul>
       <li>Season hardwood for minimum 6–12 months before burning. Freshly cut wood is 40–60% moisture — it doesn't burn efficiently and produces excessive creosote.</li>
       <li>Stack off the ground on rails/pallets. Cover top but leave sides open for airflow.</li>
-      <li>Store away from the house (insect and rodent harborage). Bring inside only what you'll burn that day.</li>
-      <li><strong>BTU comparison:</strong> Oak ≈ 29 million BTU/cord, Apple ≈ 27 million, Pine ≈ 17 million. Hardwoods are significantly more energy-dense.</li>
+      <li>Store away from the house (insect and rodent harbourage). Bring inside only what you'll burn that day.</li>
+      <li><strong>Heat comparison:</strong> Per stacked cubic metre: oak ≈ 2,350 kWh, apple ≈ 2,190 kWh, pine ≈ 1,380 kWh. Hardwoods are significantly more energy-dense.</li>
     </ul>
 
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Fuel</th><th>Container Color</th><th>Shelf Life (treated)</th><th>Storage Location</th><th>Fire Class</th></tr></thead>
+        <thead><tr><th>Fuel</th><th>Usual UK Container</th><th>Shelf Life (treated)</th><th>Storage Location</th><th>Fire Class</th></tr></thead>
         <tbody>
-          <tr><td>Gasoline</td><td>Red</td><td>12–24 months</td><td>Detached shed, ventilated</td><td>Class B</td></tr>
-          <tr><td>Diesel</td><td>Yellow (US)</td><td>12–24 months</td><td>Detached shed, ventilated</td><td>Class B</td></tr>
-          <tr><td>Propane</td><td>Gray/Silver cylinder</td><td>Indefinite</td><td>Outdoor, upright, ventilated</td><td>Class B</td></tr>
-          <tr><td>Kerosene</td><td>Blue</td><td>2–5 years</td><td>Detached shed, cool and dark</td><td>Class B</td></tr>
-          <tr><td>Ethanol (HEET)</td><td>Yellow bottle</td><td>1–2 years sealed</td><td>Same as gasoline</td><td>Class B</td></tr>
+          <tr><td>Petrol</td><td>Green can, labelled</td><td>12–24 months</td><td>Detached shed, ventilated</td><td>Class B</td></tr>
+          <tr><td>Diesel</td><td>Black can, labelled</td><td>12–24 months</td><td>Detached shed, ventilated</td><td>Class B</td></tr>
+          <tr><td>Propane</td><td>Red cylinder (butane is blue)</td><td>Indefinite</td><td>Outdoor, upright, ventilated</td><td>Class C</td></tr>
+          <tr><td>Kerosene (paraffin)</td><td>No set colour: label it</td><td>2–5 years</td><td>Detached shed, cool and dark</td><td>Class B</td></tr>
+          <tr><td>Ethanol (bioethanol fuel)</td><td>Original bottle</td><td>1–2 years sealed</td><td>Same as petrol</td><td>Class B</td></tr>
         </tbody>
       </table>
     </div>
@@ -582,7 +582,7 @@
       <span class="callout-icon"><svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 8h.01"/></svg></span>
       <div class="callout-content">
         <strong>Fire Extinguisher Requirements</strong>
-        <p>Keep an ABC dry chemical extinguisher (minimum 5 lb) in any fuel storage area. Mount it outside the storage building — if fire is inside, you shouldn't be entering to retrieve the extinguisher. Post "NO SMOKING / NO OPEN FLAME" signs. Keep a phone (or radio) accessible for calling help without entering a burning structure.</p>
+        <p>Keep an ABC dry powder extinguisher (at least 2.3 kg, so buy a 3 kg or 6 kg one) in any fuel storage area. Mount it outside the storage building — if fire is inside, you shouldn't be entering to retrieve the extinguisher. Post "NO SMOKING / NO OPEN FLAME" signs. Keep a phone (or radio) accessible for calling help without entering a burning structure.</p>
       </div>
     </div>
   </section>
@@ -591,7 +591,7 @@
   <section id="rocket-stove">
     <h2>12. Rocket Stoves</h2>
 
-    <p>A rocket stove burns small-diameter wood (pencil to wrist thickness) and puts roughly 25–40% of the wood’s heat into the pot, against about 10–15% for an open fire. It uses an L-shaped combustion chamber that creates a powerful natural draft, producing intense, clean heat with minimal smoke. After mastering the Faraday cage and solar panel, the rocket stove is the highest-impact energy build in a long-term survival scenario.</p>
+    <p>A rocket stove burns small-diameter wood (pencil to wrist thickness) and puts roughly 25–40% of the wood’s heat into the pot, against about 10–15% for an open fire. It uses an L-shaped combustion chamber that creates a powerful natural draught, producing intense, clean heat with minimal smoke. After mastering the Faraday cage and solar panel, the rocket stove is the highest-impact energy build in a long-term survival scenario.</p>
 
     <h3>Why Rocket Stoves Matter</h3>
     <ul>
@@ -603,7 +603,7 @@
 
     <h3>Basic L-Shaped Combustion Principle</h3>
 
-    <p>The key insight: the horizontal feed tube angles slightly downward at the L-junction, creating an air gap beneath the wood. Air is drawn through this gap, over the fuel, and into the vertical chimney — creating an intense, self-sustaining draft.</p>
+    <p>The key insight: the horizontal feed tube angles slightly downward at the L-junction, creating an air gap beneath the wood. Air is drawn through this gap, over the fuel, and into the vertical chimney — creating an intense, self-sustaining draught.</p>
 
     <h3>Brick Rocket Stove — Build Instructions</h3>
     <p><strong>Materials:</strong> 16–24 standard bricks, clay or fireclay mortar (or mud mortar for temporary builds), a metal grate or two parallel metal bars, a metal cooking ring (optional).</p>
@@ -624,7 +624,7 @@
       <li>Feed wood horizontally from the front. Push it in slowly — the fire should stay at the L-junction, not in the feed tube.</li>
       <li>Use dry, split wood. Wet or large-diameter wood dramatically reduces efficiency.</li>
       <li>Position the pot to cover most (but not all) of the chimney opening — this concentrates heat on the bottom while allowing gases to escape.</li>
-      <li>A properly operating rocket stove produces very little smoke. Heavy smoke means wet wood, poor air supply, or insufficient draft height.</li>
+      <li>A properly operating rocket stove produces very little smoke. Heavy smoke means wet wood, poor air supply, or insufficient draught height.</li>
     </ul>
 
     <div class="callout callout-info">
@@ -640,10 +640,10 @@
   <section id="solar-cooker">
     <h2>13. Solar Cookers</h2>
 
-    <p>A solar cooker uses concentrated or reflected sunlight to cook food with zero fuel. A well-designed solar box cooker reaches 120–150°C (250–300°F) — sufficient to cook, boil water, bake bread, and pasteurize water. A parabolic solar cooker reaches 250–400°C (480–750°F) — frying and boiling in minutes. Both can be built from salvaged materials in a few hours.</p>
+    <p>A solar cooker uses concentrated or reflected sunlight to cook food with zero fuel. A well-designed solar box cooker reaches 120–150°C (250–300°F) — sufficient to cook, boil water, bake bread, and pasteurise water. A parabolic solar cooker reaches 250–400°C (480–750°F) — frying and boiling in minutes. Both can be built from salvaged materials in a few hours.</p>
 
     <h3>Box Solar Cooker</h3>
-    <p><strong>Best for:</strong> Slow cooking, baking, pasteurizing water, low-supervision cooking. Less fire risk. Can be left unattended.</p>
+    <p><strong>Best for:</strong> Slow cooking, baking, pasteurising water, low-supervision cooking. Less fire risk. Can be left unattended.</p>
     <p><strong>Reaches:</strong> 120–150°C (250–300°F) in full sun.</p>
 
     <h4>Build</h4>
@@ -660,7 +660,7 @@
 
     <ol class="steps">
       <li>Make two nested boxes — inner box slightly smaller than outer. The gap between them (4–8cm) is filled with insulation: crumpled newspaper, dried grass, wool scraps, or straw.</li>
-      <li>Line the interior of the inner box with aluminum foil, glued shiny side up.</li>
+      <li>Line the interior of the inner box with aluminium foil, glued shiny side up.</li>
       <li>Paint the cooking pot flat black (absorbs maximum heat).</li>
       <li>Cover the top with a sheet of glass or clear plastic stretched tight. This creates the greenhouse effect — lets light in, traps heat.</li>
       <li>Make a reflective flap from cardboard + foil, hinged to the back of the box. Angle it to direct additional sunlight into the box opening.</li>
@@ -672,23 +672,23 @@
     <p><strong>Reaches:</strong> 250–400°C (480–750°F) at the focal point.</p>
 
     <ol class="steps">
-      <li>Make a parabolic dish from cardboard covered with foil, a satellite dish lined with mirrors or foil, or shaped aluminum sheeting. The dish should be at least 60cm (24") in diameter for useful cooking power.</li>
+      <li>Make a parabolic dish from cardboard covered with foil, a satellite dish lined with mirrors or foil, or shaped aluminium sheeting. The dish should be at least 60cm (24") in diameter for useful cooking power.</li>
       <li>Identify or calculate the focal point — where all reflected sunlight converges. For a parabolic dish the focal length is diameter² ÷ (16 × depth) — half the radius of curvature, not at its centre.</li>
       <li>Mount a cooking stand or arm to hold the pot at the focal point. Use a dark, thin-walled metal pot or pan for fastest heat transfer.</li>
-      <li>Point the dish directly at the sun. A 1-liter pot of water can boil in 20–30 minutes in good sun with a well-built dish.</li>
+      <li>Point the dish directly at the sun. A 1-litre pot of water can boil in 20–30 minutes in good sun with a well-built dish.</li>
       <li>Reposition every 10–15 minutes as the sun moves. Use long-handled pots or gloves — the focal point is genuinely dangerous to look at or touch.</li>
     </ol>
 
-    <h3>Water Pasteurization Indicator (WAPI)</h3>
-    <p>You don't need to boil water to make it safe — pasteurization at 65°C (149°F) kills all pathogens. A WAPI is a small tube with wax that melts at 68°C — when the wax has melted and pooled at the bottom, water is safe. Make one from a small plastic tube with a bead of wax sealed inside. Place it in the solar cooker pot — far less fuel required than boiling.</p>
+    <h3>Water Pasteurisation Indicator (WAPI)</h3>
+    <p>You don't need to boil water to make it safe — pasteurisation at 65°C (149°F) kills all pathogens. A WAPI is a small tube with wax that melts at 68°C — when the wax has melted and pooled at the bottom, water is safe. Make one from a small plastic tube with a bead of wax sealed inside. Place it in the solar cooker pot — far less fuel required than boiling.</p>
 
     <div class="table-wrap">
       <table>
         <thead><tr><th>Method</th><th>Build Time</th><th>Max Temp</th><th>Best For</th><th>Needs Watching?</th></tr></thead>
         <tbody>
-          <tr><td>Box cooker</td><td>2–4 hours</td><td>120–150°C</td><td>Slow cook, baking, pasteurization</td><td>Every 30–45 min</td></tr>
+          <tr><td>Box cooker</td><td>2–4 hours</td><td>120–150°C</td><td>Slow cook, baking, pasteurisation</td><td>Every 30–45 min</td></tr>
           <tr><td>Parabolic cooker</td><td>3–6 hours</td><td>250–400°C</td><td>Fast boiling, frying</td><td>Every 10–15 min</td></tr>
-          <tr><td>Panel cooker</td><td>1–2 hours</td><td>100–130°C</td><td>Slow heating, pasteurization</td><td>Every 30 min</td></tr>
+          <tr><td>Panel cooker</td><td>1–2 hours</td><td>100–130°C</td><td>Slow heating, pasteurisation</td><td>Every 30 min</td></tr>
         </tbody>
       </table>
     </div>
@@ -721,7 +721,7 @@
     <ol class="steps">
       <li>Bury a large container (concrete tank, plastic tank, or lined pit) — minimum 1,000L for reliable output. Must be completely airtight except for inlet and outlet pipes.</li>
       <li>Feed pipe enters the tank at bottom. Outlet overflow pipe exits at the same level to create hydraulic displacement (fresh slurry in pushes digested slurry out).</li>
-      <li>Place an inverted 200L drum over the gas collection opening. Weight it so it floats but stays centered. Connect a gas pipe from the drum's highest point to your stove.</li>
+      <li>Place an inverted 200L drum over the gas collection opening. Weight it so it floats but stays centred. Connect a gas pipe from the drum's highest point to your stove.</li>
       <li>Load the digester: 1 part fresh manure : 1 part water by volume. Ideal temperature is 35°C (95°F) — warmer = faster digestion. Below 15°C, digestion nearly stops.</li>
       <li>Allow 2–4 weeks for initial bacterial population to establish. First gas produced will contain high CO₂ — purge it before using (light and let it burn off, or vent).</li>
       <li>Daily loading: add fresh slurry each day equal to about 2–3% of tank volume (so material stays 30–60 days). Feed consistently — irregular loading disrupts bacterial balance.</li>
@@ -742,7 +742,7 @@
       </table>
     </div>
 
-    <p>The spent slurry from a biogas digester is an excellent fertilizer — pathogen-reduced and nutrient-rich. Apply directly to garden beds or compost. This closes the nutrient loop: waste → gas → fertilizer → food → waste.</p>
+    <p>The spent slurry from a biogas digester is an excellent fertiliser — pathogen-reduced and nutrient-rich. Apply directly to garden beds or compost. This closes the nutrient loop: waste → gas → fertiliser → food → waste.</p>
   </section>
 
   <hr>
