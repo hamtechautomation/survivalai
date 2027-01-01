@@ -1,7 +1,18 @@
 {
-  "version": "1.6.0",
-  "lastUpdated": "2026-12-30",
+  "version": "1.6.1",
+  "lastUpdated": "2027-01-01",
   "sections": [
+    {
+      "version": "1.6.1",
+      "date": "2027-01-01",
+      "title": "Safer salvage advice",
+      "changes": [
+        "Fix: Salvage guide: removed the steps for emptying capacitors, opening microwaves, reusing their transformers and taking lithium cells out of battery packs. It now says to leave them shut, and what to do with a damaged battery",
+        "Fix: Salvage guide: fridges, UPS units, asbestos and generator faults now have safer advice, and two generator repairs done on live wiring are gone",
+        "Fix: Energy guide: electronics repair now covers low-voltage boards only, and says to keep chargers and power supplies shut",
+        "If you downloaded an earlier package, please replace it: older copies still have the old advice"
+      ]
+    },
     {
       "version": "1.6.0",
       "date": "2026-12-30",
