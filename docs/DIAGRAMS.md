@@ -72,7 +72,7 @@ repeats the card's own steps, so the drawing and the text can't disagree.
 | Low blood sugar | `sugar` | ~15 g fast sugar (4 tablets / small juice / 1 tbsp honey), wait 15 min, repeat | ADA "15-15 rule"; NHS |
 | Broken bone | `fracture` | Splint covering the joint above and below, ties off the break, check pulse/feeling/movement before and after | St John Ambulance; Red Cross |
 | Snakebite | `snake` | Pen line and time at the swelling edge, repeated; limb still; no cut/suck/tourniquet/ice | WHO snakebite guidelines 2016 |
-| Poisoning | `poison` | By route: swallowed (rinse, don't induce vomiting), fumes (fresh air), skin and eyes (rinse 15–20 min); CO warning | NHS; US Poison Control |
+| Poisoning | `poison` | By route: swallowed (rinse, don't induce vomiting), fumes (fresh air), skin and eyes (rinse, call 999, keep rinsing); CO warning | NHS; US Poison Control |
 | Head injury | `head` | The eight danger signs from the card | NICE CG176 |
 | Diarrhoea & dehydration | `ors` | 1 L water + 6 level tsp sugar + ½ level tsp salt | WHO home ORS recipe |
 
