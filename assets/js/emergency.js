@@ -77,7 +77,7 @@
         ['Keep them warm and give sips of fluid', 'if they’re conscious and not vomiting — big burns lose a lot of fluid.']
       ],
       dont: ['No butter, toothpaste, oil, egg or creams.', 'Don’t pop blisters.', 'Don’t use ice.'],
-      watch: 'Urgent if: larger than their hand, on the face, hands, feet or groin, white/charred skin, or signs of an airway burn (singed nose hair, hoarse voice) — keep them upright.'
+      watch: 'Chemical on the skin? Rinse with lots of running water, call 999, and keep rinsing until help comes. Any burn is urgent if: larger than their hand, on the face, hands, feet or groin, white/charred skin, or signs of an airway burn (singed nose hair, hoarse voice) — keep them upright.'
     },
     {
       id: 'cold', title: 'Too cold', tile: 'Hypothermia — shivering, confused', icon: 'snow', tone: 'blue', fig: 'cold',
@@ -172,7 +172,7 @@
         ['Keep yourself safe first.', 'Fumes or gas? Open up or get them into fresh air. Chemicals on skin? Wear gloves.'],
         ['Not breathing? Start CPR.', 'Use a cloth over their mouth for breaths if there’s poison on their lips. Breathing but drowsy: lie them on their side.'],
         ['Find out what, how much and when.', 'Keep the bottle, packet, plant or mushroom — and any vomit.'],
-        ['On skin or in eyes: rinse with running water for 15–20 minutes.', 'Take off contaminated clothing first.'],
+        ['On skin or in eyes: rinse with lots of running water, call 999, and keep rinsing until help comes.', 'Take off splashed clothes. Nobody can come? Skin about an hour, eyes at least 20 minutes.'],
         ['Swallowed: rinse the mouth and keep them still and watched.', 'Corrosive (bleach, drain cleaner) and they can swallow: small sips of water only. Get advice from any medic, pharmacist or poison line you can reach.']
       ],
       dont: ['Don’t make them vomit — it burns twice and fuels get into the lungs.', 'No salt water, no milk “cures”, no fingers down the throat.'],

@@ -1,7 +1,17 @@
 {
-  "version": "1.6.1",
-  "lastUpdated": "2027-01-01",
+  "version": "1.6.2",
+  "lastUpdated": "2027-01-02",
   "sections": [
+    {
+      "version": "1.6.2",
+      "date": "2027-01-02",
+      "title": "Chemical splash advice corrected",
+      "changes": [
+        "Fix: chemical splashes, on the skin or in the eyes: the guides now say to call 999 and keep rinsing until help comes, as the NHS does. They used to say 15 to 20 minutes",
+        "Fix: the Poisoning and Burn emergency cards, and the Medical, Chemistry, Salvage and Disasters guides, all now give the same advice, and say how long to rinse if nobody can come",
+        "If you downloaded an earlier package, please replace it: older copies still have the old advice"
+      ]
+    },
     {
       "version": "1.6.1",
       "date": "2027-01-01",
