@@ -48,6 +48,10 @@
     .sheet--empty.plate:hover { transform: rotate(var(--rot)); }
 
     /* After the plates: where the QR codes go, and whose pictures these are */
+    .bk-free { border-top: 1px solid var(--border); padding: 3.5rem 0 4rem; display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 2rem 4rem; align-items: center; }
+    .bk-free h2 { font-size: clamp(1.8rem, 4vw, 2.3rem); }
+    .bk-free p { margin: 0 0 1rem; max-width: 56ch; }
+    .bk-free img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 3px; background: #fff; }
     .bk-after { border-top: 1px solid var(--border); padding: 3rem 0 3.5rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem 4rem; }
     .bk-after h2 { font-size: clamp(1.8rem, 4vw, 2.3rem); }
     .bk-after p { margin: 0 0 1rem; max-width: 50ch; }
@@ -69,7 +73,8 @@
       .plate, .plate:nth-child(even) { width: min(86%, 310px); margin-top: 0; justify-self: start; }
       .plate:nth-child(odd):not(:first-child) { margin-top: 0; }
       .plate:nth-child(even) { justify-self: end; }
-      .bk-after { grid-template-columns: 1fr; }
+      .bk-after, .bk-free { grid-template-columns: 1fr; }
+      .bk-free img { max-width: 240px; }
     }
     @media (prefers-reduced-motion: reduce) { .plate { transition: none; } .plate:hover { transform: rotate(var(--rot)); } }
   </style>
@@ -188,13 +193,24 @@
     </div>
   </section>
 
+  <section class="bk-free" id="household">
+    <img src="assets/media/household-logbook.webp" width="720" height="960" loading="lazy" alt="The first page of My Household Logbook, with a line drawing of the robot and spaces to write the household&rsquo;s name">
+    <div>
+      <h2>Free to print: My Household Logbook</h2>
+      <p>96 pages for your own home to fill in: who to call, how to turn the water off, your plans for a power cut, flood or fire, and three practice nights to try them out.</p>
+      <p>It&rsquo;s black and white, made for a home printer. Choose &ldquo;fit to page&rdquo; for A4, and print only the pages you need.</p>
+      <p><a class="btn btn-primary" href="https://bunkerbot.co.uk/downloads/my-household-logbook.pdf">Download the PDF (12 MB)</a></p>
+      <p>Free to print for your household. Once it&rsquo;s filled in, keep it somewhere private.</p>
+    </div>
+  </section>
+
   <section class="bk-after">
     <div>
       <h2>From the page to the library</h2>
       <p>Every plate has a QR code that opens its guide here. The guides are free to read in the library, online or off.</p>
       <a class="btn btn-outline" href="index.html">Open the library</a>
     </div>
-    <p class="bk-rights">The book&rsquo;s images are © the author, all rights reserved. They are not covered by the CC BY-SA licence that applies to the rest of this site, so please don&rsquo;t copy or share them.</p>
+    <p class="bk-rights">Bunker Bot&rsquo;s Logbook and its images are © the author, all rights reserved. They are not covered by the CC BY-SA licence that applies to the rest of this site, so please don&rsquo;t copy or share them.</p>
   </section>
 </main>
 

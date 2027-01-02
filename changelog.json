@@ -1,7 +1,15 @@
 {
-  "version": "1.6.3",
+  "version": "1.6.4",
   "lastUpdated": "2027-01-02",
   "sections": [
+    {
+      "version": "1.6.4",
+      "date": "2027-01-02",
+      "title": "Free Household Logbook",
+      "changes": [
+        "New: My Household Logbook, a free 96-page PDF to print and fill in: who to call, how to turn things off, plans for a power cut, flood or fire, and three practice nights. It's on the book page"
+      ]
+    },
     {
       "version": "1.6.3",
       "date": "2027-01-02",

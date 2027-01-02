@@ -95,6 +95,9 @@ EXCLUDES="--exclude .git/* --exclude .claude/* --exclude .superpowers/* --exclud
   --exclude BunkerBot_Local_Kit/* --exclude p/* --exclude logbook --exclude logbook/*"
 # No book/ here (deploying without the kit): leave the live book images alone rather than --delete them.
 if [ ! -d book ] || [ "${SITE_ONLY:-0}" = "1" ]; then EXCLUDES="$EXCLUDES --exclude book/*"; fi
+# The free Household Logbook PDF is put in downloads/ by hand once Josh approves a version (kit: household/out/household-full.pdf).
+# If it isn't on this machine, leave the live copy alone rather than --delete it.
+[ -f downloads/my-household-logbook.pdf ] || EXCLUDES="$EXCLUDES --exclude downloads/my-household-logbook.pdf"
 # BunkerBot_Local_Kit/ is the private book: never upload it. p/* are the book's QR landing pages, uploaded in
 # step 2b from the kit; excluding them here stops --delete from wiping them.
 # logbook/* is the online book (step 2c), also uploaded from the kit.
