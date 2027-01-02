@@ -76,7 +76,14 @@ command -v aws >/dev/null 2>&1 || { echo "AWS CLI not found — install it and r
 echo "0/3  Refreshing page furniture and facts, the book's web images, search metadata, sitemap.xml and llms.txt…"
 # book/ = web copies of the chosen plates and the cover, made from the private kit (BunkerBot_Local_Kit). It is
 # gitignored and left out of packages; the sync in step 1 uploads it. Without the kit, the book page shows placeholders.
-python3 tools/site.py && python3 tools/site.py book || exit 1
+python3 tools/site.py || exit 1
+# SITE_ONLY=1 publishes the website and leaves every live book page alone (its web images, QR pages and online book),
+# for a website fix while the book has changes nobody has approved yet.
+if [ "${SITE_ONLY:-0}" = "1" ]; then
+  echo "     SITE_ONLY=1: the book's pages stay as they are."
+else
+  python3 tools/site.py book || exit 1
+fi
 python3 tools/seo.py
 
 EXCLUDES="--exclude .git/* --exclude .claude/* --exclude .superpowers/* --exclude node_modules/* \
@@ -87,7 +94,7 @@ EXCLUDES="--exclude .git/* --exclude .claude/* --exclude .superpowers/* --exclud
   --exclude __pycache__/* --exclude */__pycache__/* \
   --exclude BunkerBot_Local_Kit/* --exclude p/* --exclude logbook --exclude logbook/*"
 # No book/ here (deploying without the kit): leave the live book images alone rather than --delete them.
-[ -d book ] || EXCLUDES="$EXCLUDES --exclude book/*"
+if [ ! -d book ] || [ "${SITE_ONLY:-0}" = "1" ]; then EXCLUDES="$EXCLUDES --exclude book/*"; fi
 # BunkerBot_Local_Kit/ is the private book: never upload it. p/* are the book's QR landing pages, uploaded in
 # step 2b from the kit; excluding them here stops --delete from wiping them.
 # logbook/* is the online book (step 2c), also uploaded from the kit.
@@ -108,14 +115,14 @@ echo "2/3  No-cache for the service worker (the update trigger)…"
 aws s3 cp sw.js "s3://$BUCKET/sw.js" \
   --content-type "application/javascript" --cache-control "no-cache" >/dev/null
 
-if [ -d book ]; then
+if [ -d book ] && [ "${SITE_ONLY:-0}" != "1" ]; then
   echo "2a   Book images: one-day cache, so a re-deploy after a book change shows the new plates…"
   aws s3 cp book "s3://$BUCKET/book" --recursive --content-type "image/jpeg" \
     --cache-control "public,max-age=86400" >/dev/null
 fi
 
 QR=BunkerBot_Local_Kit/plate/site/p
-if [ -d "$QR" ]; then
+if [ -d "$QR" ] && [ "${SITE_ONLY:-0}" != "1" ]; then
   echo "2b   Book QR pages: $QR -> s3://$BUCKET/p/N (no .html, so bunkerbot.co.uk/p/61 works)…"
   set +f   # globbing back on for this loop only (noglob is set above for $EXCLUDES)
   for f in "$QR"/*.html; do
@@ -131,7 +138,7 @@ fi
 # Every page under logbook/book/ is encrypted with a key made from that codeword (kit: plate/online.py), so the
 # files are unreadable without it. Built in the kit with: cd plate && .venv/bin/python online.py   (codeword in plate/codeword.txt)
 OB=BunkerBot_Local_Kit/plate/online
-if [ -f "$OB/index.html" ]; then
+if [ -f "$OB/index.html" ] && [ "${SITE_ONLY:-0}" != "1" ]; then
   if grep -rlq 'class="plate"' "$OB"; then echo "Online book: a page is not encrypted. Stopping."; exit 1; fi
   echo "2c   Online book: $OB -> s3://$BUCKET/logbook/ (encrypted pages)…"
   aws s3 sync "$OB" "s3://$BUCKET/logbook" --delete --exclude .DS_Store --exclude */.DS_Store \

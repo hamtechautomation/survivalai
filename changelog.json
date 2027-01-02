@@ -1,7 +1,17 @@
 {
-  "version": "1.6.2",
+  "version": "1.6.3",
   "lastUpdated": "2027-01-02",
   "sections": [
+    {
+      "version": "1.6.3",
+      "date": "2027-01-02",
+      "title": "Poisoning and petrol advice corrected",
+      "changes": [
+        "Fix: Poisoning: if someone has swallowed something harmful, the emergency card and the Medical guide now say to call 999 or go to A&E, and to give nothing to eat or drink, as the NHS does",
+        "Fix: Petrol at home: the 30 litre limit is for Great Britain. The guides now give Northern Ireland's lower limit too",
+        "If you downloaded an earlier package, please replace it: older copies still have the old advice"
+      ]
+    },
     {
       "version": "1.6.2",
       "date": "2027-01-02",
